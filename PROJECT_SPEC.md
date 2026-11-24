@@ -1,0 +1,183 @@
+# GrandLiftBarbell — Proje Dokümanı
+
+> Bu dosya projenin ürün tanımını, kapsamını ve yol haritasını içerir.
+> Yeni bir özellik geliştirmeden önce buraya bakılmalı; kararlar değiştikçe bu dosya güncellenmeli.
+
+## 1. Vizyon
+
+Kullanıcının antrenmanlarını kaydedip takip edebildiği bir Android spor uygulaması.
+Referans uygulama: **Hevy**. Temel fikir aynı: hızlı antrenman kaydı, hareket kütüphanesi,
+geçmiş takibi ve ilerleme görselleştirmesi. Farkımız: kas anatomisi görseli ve (son aşamada)
+kamera ile hareket formu değerlendirmesi.
+
+## 2. Mevcut Teknik Durum
+
+| Konu | Değer |
+|---|---|
+| Platform | Android (native) |
+| Dil | Kotlin 2.2.10 |
+| UI | Jetpack Compose + Material3 (Compose BOM 2026.02.01) |
+| Paket / applicationId | `com.example.grandliftbarbell` |
+| minSdk / targetSdk / compileSdk | 24 / 37 / 37 |
+| AGP | 9.4.1 |
+| Depo | https://github.com/OrkunKrv/GrandLiftBarbell (private, `main`) |
+
+Şu an projede sadece Android Studio'nun Compose şablonu var (`MainActivity` + `ui/theme`).
+Veri katmanı, navigasyon ve ekranlar henüz yok.
+
+## 3. Özellikler
+
+### 3.1 Antrenman günü (Workout) kaydı — ÇEKİRDEK
+- Kullanıcı bir antrenman günü oluşturur. Örnek: **"Push Day"**, içinde ~10 hareket.
+- Antrenman gününe hareket eklenir, çıkarılır, sıralanır.
+- Antrenman günü adı, notu ve tarihi vardır.
+- İki kavram ayrı tutulur (Hevy'deki gibi):
+  - **Rutin / şablon:** "Push Day" planı (hangi hareketler var).
+  - **Antrenman kaydı (session):** Belirli bir tarihte fiilen yapılan, gerçek ağırlık/tekrar değerleriyle kayıt.
+
+### 3.2 Hareket (Exercise) ve set kaydı
+Her hareket için kaydedilecek veriler:
+- **Set sayısı**
+- **Ağırlık** (kg veya lb; kullanıcı ayarlardan seçer, bkz. Kararlar)
+- **Tekrar sayısı**
+
+Not: Veriyi set başına bir satır olarak tutmak (set 1: 60 kg × 10, set 2: 60 kg × 8 …) hem
+"set sayısı" bilgisini hem de gerçek performansı doğru yakalar. "Set sayısı" = o hareketin set satırı adedi.
+
+**Hareket CRUD:**
+- Create: yeni hareket oluştur (ad, hedef kaslar, açıklama, ekipman).
+- Read: hareket listesi, arama/filtre (kas grubuna göre), detay ekranı.
+- Update: hareketi ve set değerlerini düzenle.
+- Delete: **soft delete**. Hareket listeden kalkar ama geçmiş antrenman kayıtları, ağırlık ve tekrar verileri korunur; geçmişte hareket adı görünmeye devam eder.
+- Başlangıçta hazır hareket listesi **yoktur**; kullanıcı tüm hareketleri sıfırdan ekler.
+- Hareket adları bilinen, standart hareket adlarıdır (Bench Press, Pull-Up vb.); uygulama kendi kafasından ad üretmez.
+  Aynı adlı hareket tekrar eklenmeye çalışılırsa (büyük/küçük harf farkı yok) yeni kayıt açılmaz:
+  aktif olan varsa uyarılır, soft delete edilmiş olan varsa **geri getirilir**.
+- **Silinenler ekranı:** soft delete edilen hareketler listelenir ve geri getirilebilir.
+
+**Vücut ağırlığı hareketleri (şınav, barfiks, dips…):**
+- Uygulama ilk açılışta kullanıcının **boyunu ve kilosunu** ister (onboarding). Bu kilo, vücut ağırlığı
+  hareketlerinin hacim hesabında kullanılır.
+- Efektif yük = `vücut ağırlığı + eklenen ağırlık` (örn. ağırlıklı barfiks). Hacim = `set × tekrar × efektif yük`.
+- Kullanıcı kilosunu ayarlardan güncelleyebilir. Her antrenman kaydına o günkü vücut ağırlığı yazılır
+  (snapshot); kilo değişince eski antrenmanların hacmi değişmez.
+
+### 3.3 Hareket detayı ve Muscle Anatomy görseli
+- Her hareketin açıklaması (nasıl yapılır, ipuçları) gösterilir.
+- Hareketin çalıştırdığı kaslar **"Muscle Anatomy" görseli** üzerinde vurgulanır:
+  - Ön ve arka vücut görünümü.
+  - **Birincil kaslar** (ana çalışan) ve **ikincil kaslar** (yardımcı) farklı renk/yoğunlukta.
+- İleride: hareket formu için **video** (hareket detayında oynatma).
+
+### 3.4 Geçmiş ve altıgen (hexagon) grafik
+- İdman yapılan günler kaydedilir ve takvim/liste olarak görüntülenir.
+- **Altıgen (radar) grafik:** 6 eksen = 6 kas bölgesi. Hangi bölgenin hangi yoğunlukla
+  çalıştığını gösterir. Seçilebilir dönem: son 7 gün / 30 gün / tümü.
+- 6 bölge (karar verildi): **Göğüs, Sırt, Omuz, Kol, Bacak, Karın/Core**.
+- Yoğunluk **hacme** göre hesaplanır: `set × tekrar × ağırlık` (ağırlık hesapta her zaman kg).
+  Birincil kas tam ağırlık, ikincil kas kısmi ağırlık (başlangıç önerisi 0.5) alır.
+  Bölge toplamları 0–100 arası normalize edilir (en yüksek bölge = 100).
+
+### 3.5 Kamera ile form analizi — EN SON
+- Kamera ile kullanıcının hareketi izlenir, form değerlendirilir.
+- Bu özellik **en son** yapılacak; diğer her şey bitmeden başlanmayacak.
+- Olası yaklaşım: pose estimation (ML Kit Pose Detection veya MediaPipe) ile eklem açıları
+  çıkarılıp hareket bazlı kurallarla (örn. squat'ta diz/kalça açısı) değerlendirmek.
+- Kamera izni, performans ve gizlilik (görüntü cihazda işlenir, yüklenmez) ayrıca ele alınacak.
+
+## 4. Veri Modeli (öneri)
+
+```
+MuscleGroup        // enum: CHEST, BACK, SHOULDERS, ARMS, LEGS, CORE (altıgen eksenleri)
+Muscle             // detay kas (pectoralis, deltoid...) -> bir MuscleGroup'a bağlı, anatomi görselindeki bölge
+
+Exercise           // id, name (benzersiz, büyük/küçük harf duyarsız), description, equipment, isBodyweight, videoUri?,
+                   // isDeleted, deletedAt?  (soft delete)
+ExerciseMuscle     // exerciseId, muscleId, role(PRIMARY|SECONDARY)
+
+Routine            // id, name ("Push Day"), note          (şablon)
+RoutineExercise    // routineId, exerciseId, order
+
+WorkoutSession     // id, routineId?, name, date, durationMin?, note, bodyWeightKg   (gerçek kayıt; o günkü kilo snapshot)
+SessionExercise    // id, sessionId, exerciseId, order
+SetEntry           // id, sessionExerciseId, setNumber, weightKg, reps   (ağırlık hep kg saklanır)
+
+UserProfile        // heightCm, bodyWeightKg, onboardingCompleted   (ilk açılışta girilir)
+UserSettings       // weightUnit (KG|LB)  (DataStore ile tutulabilir)
+```
+
+Depolama: yerel, **Room (SQLite)**. Hesap/bulut senkronizasyonu şimdilik kapsam dışı (karar: şimdilik yok).
+Ağırlık veritabanında her zaman **kg** saklanır; lb sadece gösterim/girişte dönüştürülür. Böylece birim
+değişince geçmiş veri bozulmaz ve hacim hesabı tutarlı kalır.
+
+## 5. Önerilen Mimari ve Teknoloji
+
+Henüz kararlaştırılmadı, öneridir:
+- **Mimari:** MVVM + Repository, tek `Activity`, Compose Navigation.
+- **Veritabanı:** Room (+ KSP).
+- **DI:** Hilt veya basit manuel DI (proje küçükken manuel yeterli).
+- **Asenkron:** Kotlin Coroutines + Flow.
+- **Anatomi görseli:** Biz oluşturacağız (lisans sorunu yok). Vektör vücut çizimi (ön ve arka);
+  her kas bölgesi ayrı Compose `Path` olarak çizilip birincil/ikincil role göre renklendirilir.
+- **Altıgen grafik:** Compose `Canvas` ile özel çizim (6 eksen radar) — harici kütüphane gerekmez.
+- **Video:** Media3 / ExoPlayer.
+- **Form analizi:** ML Kit Pose Detection veya MediaPipe + CameraX.
+
+Önerilen paket yapısı (`com.example.grandliftbarbell` altında):
+```
+data/        // Room entity, DAO, repository
+domain/      // model sınıfları, yoğunluk hesaplama
+ui/
+  workout/   // rutin ve antrenman kaydı ekranları
+  exercise/  // hareket listesi, detay, CRUD
+  history/   // geçmiş, altıgen grafik
+  anatomy/   // kas anatomisi bileşeni
+  theme/
+```
+
+Çok dillilik: `res/values/strings.xml` (İngilizce, varsayılan) + `res/values-tr/strings.xml` (Türkçe).
+Metinler koda gömülmeden string kaynaklarından okunur.
+
+## 6. Ekranlar (taslak)
+
+0. **Onboarding (ilk açılış):** boy ve kilo girişi, birim seçimi (kg/lb). Tamamlanmadan ana ekrana geçilmez.
+1. **Ana / Antrenman:** rutinler, "boş antrenman başlat".
+2. **Aktif antrenman:** hareket listesi, her harekette set satırları (ağırlık, tekrar, ✓).
+3. **Hareket kütüphanesi:** arama, kas filtresi, hareket ekle/düzenle/sil; "Silinenler" alt ekranı (geri getirme).
+4. **Hareket detayı:** açıklama, anatomi görseli, (sonra) video.
+5. **Geçmiş:** geçmiş antrenmanlar, takvim.
+6. **İstatistik:** altıgen grafik, dönem seçici.
+7. **(En son)** Form analizi kamera ekranı.
+
+## 7. Yol Haritası
+
+| Faz | İçerik | Durum |
+|---|---|---|
+| 0 | Proje kurulumu, GitHub reposu, bu doküman | Tamam |
+| 1 | Room altyapısı, onboarding (boy/kilo), Exercise CRUD (soft delete + geri getirme), hareket kütüphanesi, kg/lb ayarı, TR/EN stringler | Bekliyor |
+| 2 | Rutin ("Push Day") + antrenman kaydı (set/ağırlık/tekrar) | Bekliyor |
+| 3 | Kas anatomisi görseli + hareket detay ekranı | Bekliyor |
+| 4 | Geçmiş + altıgen grafik | Bekliyor |
+| 5 | Hareket formu videoları | Bekliyor |
+| 6 | Kamera ile form analizi | Bekliyor (en son) |
+
+## 8. Alınan Kararlar
+
+| # | Konu | Karar |
+|---|---|---|
+| 1 | Altıgen eksenleri | Göğüs, Sırt, Omuz, Kol, Bacak, Karın/Core |
+| 2 | Yoğunluk hesabı | Hacim (`set × tekrar × ağırlık`) |
+| 3 | Anatomi görseli | Kendimiz oluşturacağız (özel vektör çizim) |
+| 4 | Başlangıç hareket listesi | Yok; kullanıcı hareketleri sıfırdan ekler |
+| 5 | Hareket silme | Soft delete; geçmiş ağırlık/tekrar kayıtları korunur |
+| 6 | Birim | kg ve lb, kullanıcı seçer (depolama kg) |
+| 7 | Arayüz dili | Türkçe + İngilizce |
+| 8 | Hesap / bulut yedekleme | Şimdilik yok (yerel veri) |
+| 9 | Vücut ağırlığı hareketlerinde hacim | İlk açılışta girilen boy/kilo kullanılır; efektif yük = vücut ağırlığı + eklenen ağırlık |
+| 10 | Aynı adlı hareket | Hareket adları standarttır; aynı ad tekrar eklenmez, silinmiş olan geri getirilir |
+| 11 | Silinenler ekranı | Olacak |
+| 12 | Gösterim yuvarlaması | Ağırlıklar 1 ondalık gösterilir (örn. 135 lb = 61.2 kg) |
+
+## 9. Henüz Netleşmeyenler
+
+Şu an bloklayıcı açık soru yok. Geliştirirken çıkanlar buraya eklenecek.
