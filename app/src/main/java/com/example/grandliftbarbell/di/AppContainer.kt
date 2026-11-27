@@ -1,0 +1,54 @@
+package com.example.grandliftbarbell.di
+
+import com.example.grandliftbarbell.data.fake.FakeExerciseRepository
+import com.example.grandliftbarbell.data.fake.FakeRoutineRepository
+import com.example.grandliftbarbell.data.fake.FakeSettingsRepository
+import com.example.grandliftbarbell.data.fake.FakeUserProfileRepository
+import com.example.grandliftbarbell.data.fake.FakeWorkoutRepository
+import com.example.grandliftbarbell.data.fake.SampleData
+import com.example.grandliftbarbell.domain.repository.ExerciseRepository
+import com.example.grandliftbarbell.domain.repository.RoutineRepository
+import com.example.grandliftbarbell.domain.repository.SettingsRepository
+import com.example.grandliftbarbell.domain.repository.UserProfileRepository
+import com.example.grandliftbarbell.domain.repository.WorkoutRepository
+
+/**
+ * Manuel DI. Uygulama genelinde tek örnek ([com.example.grandliftbarbell.GrandLiftApplication.container]).
+ *
+ * Backend hazır olduğunda Room tabanlı bir implementasyon (örn. `RoomAppContainer(context)`) yazılıp
+ * Application'da [FakeAppContainer] yerine o verilir; UI tarafında başka bir şey değişmez.
+ */
+interface AppContainer {
+    val exerciseRepository: ExerciseRepository
+    val routineRepository: RoutineRepository
+    val workoutRepository: WorkoutRepository
+    val userProfileRepository: UserProfileRepository
+    val settingsRepository: SettingsRepository
+}
+
+/**
+ * Bellekte çalışan sahte repository'ler. Uygulama kapanınca veri kaybolur.
+ *
+ * @param withSampleData `true` ise örnek hareket/rutin/antrenman ve onboarding'i tamamlanmış profil ile açılır.
+ */
+class FakeAppContainer(withSampleData: Boolean = true) : AppContainer {
+
+    private val fakeExercises = FakeExerciseRepository(
+        initial = if (withSampleData) SampleData.exercises else emptyList(),
+    )
+    private val fakeWorkouts = FakeWorkoutRepository(
+        exercises = fakeExercises,
+        initial = if (withSampleData) SampleData.workouts() else emptyList(),
+    )
+
+    override val exerciseRepository: ExerciseRepository = fakeExercises
+    override val workoutRepository: WorkoutRepository = fakeWorkouts
+    override val routineRepository: RoutineRepository = FakeRoutineRepository(
+        exercises = fakeExercises,
+        initial = if (withSampleData) SampleData.routines else emptyList(),
+        onRoutineDeleted = fakeWorkouts::detachRoutine,
+    )
+    override val userProfileRepository: UserProfileRepository =
+        FakeUserProfileRepository(initial = if (withSampleData) SampleData.profile else null)
+    override val settingsRepository: SettingsRepository = FakeSettingsRepository()
+}

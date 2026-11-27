@@ -22,8 +22,18 @@ kamera ile hareket formu değerlendirmesi.
 | AGP | 9.4.1 |
 | Depo | https://github.com/OrkunKrv/GrandLiftBarbell (private, `main`) |
 
-Şu an projede sadece Android Studio'nun Compose şablonu var (`MainActivity` + `ui/theme`).
-Veri katmanı, navigasyon ve ekranlar henüz yok.
+Domain modelleri, repository arayüzleri (sözleşme) ve bellekte çalışan fake implementasyonlar hazır.
+Room implementasyonu, navigasyon ve ekranlar henüz yok.
+
+### İş bölümü
+- **Frontend:** Compose ekranları + ViewModel'ler (`ui/`).
+- **Backend:** Room entity/DAO + repository implementasyonları (`data/local/` önerilir).
+- **Sözleşme:** `domain/model/` ve `domain/repository/`. İki taraf da bunlara bağımlıdır; değişiklik
+  gerekiyorsa önce konuşulur. Arayüzlerdeki KDoc'lar implementasyonun uyması gereken kuralları içerir
+  (ad benzersizliği, soft delete, geri getirme vb.).
+- UI, backend hazır olana kadar `data/fake/` altındaki sahte repository'lerle çalışır
+  (`di/FakeAppContainer`). Backend hazır olunca `di/` altına Room tabanlı bir `AppContainer` yazılıp
+  `GrandLiftApplication` içinde değiştirilir. `FakeExerciseRepositoryTest` beklenen davranışı belgeler.
 
 ## 3. Özellikler
 
@@ -125,8 +135,13 @@ Henüz kararlaştırılmadı, öneridir:
 
 Önerilen paket yapısı (`com.example.grandliftbarbell` altında):
 ```
-data/        // Room entity, DAO, repository
-domain/      // model sınıfları, yoğunluk hesaplama
+data/
+  local/     // Room entity, DAO, repository implementasyonları (backend)
+  fake/      // bellekte çalışan sahte repository'ler + örnek veri (geliştirme/önizleme/test)
+di/          // AppContainer (manuel DI)
+domain/
+  model/     // model sınıfları, hacim hesabı
+  repository/// repository arayüzleri (frontend–backend sözleşmesi)
 ui/
   workout/   // rutin ve antrenman kaydı ekranları
   exercise/  // hareket listesi, detay, CRUD
@@ -177,6 +192,11 @@ Metinler koda gömülmeden string kaynaklarından okunur.
 | 10 | Aynı adlı hareket | Hareket adları standarttır; aynı ad tekrar eklenmez, silinmiş olan geri getirilir |
 | 11 | Silinenler ekranı | Olacak |
 | 12 | Gösterim yuvarlaması | Ağırlıklar 1 ondalık gösterilir (örn. 135 lb = 61.2 kg) |
+| 13 | Görsel tasarım | Hevy tarzı, koyu tema, nötr koyu griler + tek vurgu rengi (mavi). "AI yapımı" görünmemeli |
+| 14 | Kaslar | Sabit enum (`Muscle`, 18 bölge), her biri bir `MuscleGroup`'a bağlı; DB'de enum adı saklanır |
+| 15 | Tarih/saat | `java.time` (minSdk 24 için core library desugaring açık) |
+| 16 | Devam eden antrenman | ViewModel'de tutulur, "Bitir" ile kaydedilir (şimdilik yarım antrenman diske yazılmaz) |
+| 17 | Rutin silme | Gerçek silme; o rutinden yapılmış antrenmanlar kalır, `routineId` null olur |
 
 ## 9. Henüz Netleşmeyenler
 
