@@ -1,0 +1,119 @@
+package com.example.grandliftbarbell.ui
+
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.navigation.NavDestination
+import androidx.navigation.NavDestination.Companion.hasRoute
+import androidx.navigation.NavDestination.Companion.hierarchy
+import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.rememberNavController
+import com.example.grandliftbarbell.ui.home.HomeRoute
+import com.example.grandliftbarbell.ui.navigation.Routes
+import com.example.grandliftbarbell.ui.navigation.TopLevelDestination
+import com.example.grandliftbarbell.ui.profile.ProfileRoute
+import com.example.grandliftbarbell.ui.theme.GrandLiftTheme
+import com.example.grandliftbarbell.ui.workout.WorkoutTabRoute
+
+/** Uygulamanın kökü: alt bar + ekranlar arası geçiş. */
+@Composable
+fun GrandLiftApp(navController: NavHostController = rememberNavController()) {
+    val backStackEntry by navController.currentBackStackEntryAsState()
+    val currentDestination = backStackEntry?.destination
+    // Alt bar sadece sekme ekranlarında görünür; aktif antrenman, hareket detayı gibi ekranlarda gizlenir.
+    val showBottomBar = TopLevelDestination.entries.any { currentDestination.isOn(it) }
+
+    Scaffold(
+        bottomBar = {
+            if (showBottomBar) {
+                BottomBar(
+                    currentDestination = currentDestination,
+                    onSelect = { navController.navigateToTab(it) },
+                )
+            }
+        },
+    ) { innerPadding ->
+        NavHost(
+            navController = navController,
+            startDestination = Routes.Home,
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+                .consumeWindowInsets(innerPadding),
+        ) {
+            composable<Routes.Home> { HomeRoute() }
+            composable<Routes.Workout> {
+                WorkoutTabRoute(
+                    // TODO(faz 2): aktif antrenman ve rutin düzenleme ekranlarına yönlendir
+                    onStartEmptyWorkout = {},
+                    onNewRoutine = {},
+                    onStartRoutine = {},
+                )
+            }
+            composable<Routes.Profile> { ProfileRoute() }
+        }
+    }
+}
+
+@Composable
+private fun BottomBar(
+    currentDestination: NavDestination?,
+    onSelect: (TopLevelDestination) -> Unit,
+) {
+    Column {
+        HorizontalDivider(color = GrandLiftTheme.colors.divider)
+        NavigationBar(
+            containerColor = MaterialTheme.colorScheme.background,
+            tonalElevation = 0.dp,
+        ) {
+            TopLevelDestination.entries.forEach { tab ->
+                NavigationBarItem(
+                    selected = currentDestination.isOn(tab),
+                    onClick = { onSelect(tab) },
+                    icon = { Icon(painterResource(tab.icon), contentDescription = null) },
+                    label = { Text(stringResource(tab.label), style = MaterialTheme.typography.labelMedium) },
+                    colors = NavigationBarItemDefaults.colors(
+                        selectedIconColor = MaterialTheme.colorScheme.primary,
+                        selectedTextColor = MaterialTheme.colorScheme.primary,
+                        unselectedIconColor = GrandLiftTheme.colors.textTertiary,
+                        unselectedTextColor = GrandLiftTheme.colors.textTertiary,
+                        // Material'in hap şeklindeki seçili göstergesi yerine sadece renk değişimi
+                        indicatorColor = Color.Transparent,
+                    ),
+                )
+            }
+        }
+    }
+}
+
+private fun NavDestination?.isOn(tab: TopLevelDestination): Boolean =
+    this?.hierarchy?.any { it.hasRoute(tab.route::class) } == true
+
+/** Sekmeye geçer; her sekmenin kendi geri yığını ve kaydırma konumu korunur. */
+private fun NavHostController.navigateToTab(tab: TopLevelDestination) {
+    navigate(tab.route) {
+        popUpTo(graph.findStartDestination().id) { saveState = true }
+        launchSingleTop = true
+        restoreState = true
+    }
+}

@@ -1,3 +1,50 @@
 <resources>
-    <string name="app_name">Grand Lift Barbell</string>
+    <string name="app_name" translatable="false">Grand Lift Barbell</string>
+
+    <!-- Alt bar -->
+    <string name="tab_home">Home</string>
+    <string name="tab_workout">Workout</string>
+    <string name="tab_profile">Profile</string>
+
+    <!-- Ana sayfa -->
+    <string name="home_title">Home</string>
+    <string name="home_empty_title">No workouts yet</string>
+    <string name="home_empty_body">Workouts you finish will show up here.</string>
+
+    <!-- Antrenman sekmesi -->
+    <string name="workout_title">Workout</string>
+    <string name="workout_quick_start">Quick start</string>
+    <string name="workout_start_empty">Start empty workout</string>
+    <string name="workout_routines">Routines</string>
+    <string name="workout_new_routine">New routine</string>
+    <string name="workout_start_routine">Start routine</string>
+    <string name="workout_routines_empty">You haven\'t created a routine yet.</string>
+
+    <!-- Profil -->
+    <string name="profile_title">Profile</string>
+    <string name="profile_height">Height</string>
+    <string name="profile_body_weight">Body weight</string>
+
+    <!-- Antrenman kartı -->
+    <string name="stat_duration">Duration</string>
+    <string name="stat_volume">Volume</string>
+    <string name="stat_sets">Sets</string>
+    <plurals name="exercise_count">
+        <item quantity="one">%d exercise</item>
+        <item quantity="other">%d exercises</item>
+    </plurals>
+    <plurals name="more_exercises">
+        <item quantity="one">+%d more exercise</item>
+        <item quantity="other">+%d more exercises</item>
+    </plurals>
+    <string name="sets_times_exercise">%1$d × %2$s</string>
+
+    <!-- Birimler ve süre -->
+    <string name="unit_kg">kg</string>
+    <string name="unit_lb">lb</string>
+    <string name="unit_cm">cm</string>
+    <string name="duration_h_min">%1$dh %2$dmin</string>
+    <string name="duration_min">%dmin</string>
+    <string name="today">Today</string>
+    <string name="yesterday">Yesterday</string>
 </resources>

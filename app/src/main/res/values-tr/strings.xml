@@ -1,0 +1,48 @@
+<resources>
+    <!-- Alt bar -->
+    <string name="tab_home">Ana Sayfa</string>
+    <string name="tab_workout">Antrenman</string>
+    <string name="tab_profile">Profil</string>
+
+    <!-- Ana sayfa -->
+    <string name="home_title">Ana Sayfa</string>
+    <string name="home_empty_title">Henüz antrenman yok</string>
+    <string name="home_empty_body">Bitirdiğin antrenmanlar burada görünecek.</string>
+
+    <!-- Antrenman sekmesi -->
+    <string name="workout_title">Antrenman</string>
+    <string name="workout_quick_start">Hızlı başlat</string>
+    <string name="workout_start_empty">Boş antrenman başlat</string>
+    <string name="workout_routines">Rutinler</string>
+    <string name="workout_new_routine">Yeni rutin</string>
+    <string name="workout_start_routine">Rutini başlat</string>
+    <string name="workout_routines_empty">Henüz rutin oluşturmadın.</string>
+
+    <!-- Profil -->
+    <string name="profile_title">Profil</string>
+    <string name="profile_height">Boy</string>
+    <string name="profile_body_weight">Vücut ağırlığı</string>
+
+    <!-- Antrenman kartı -->
+    <string name="stat_duration">Süre</string>
+    <string name="stat_volume">Hacim</string>
+    <string name="stat_sets">Set</string>
+    <plurals name="exercise_count">
+        <item quantity="one">%d hareket</item>
+        <item quantity="other">%d hareket</item>
+    </plurals>
+    <plurals name="more_exercises">
+        <item quantity="one">+%d hareket daha</item>
+        <item quantity="other">+%d hareket daha</item>
+    </plurals>
+    <string name="sets_times_exercise">%1$d × %2$s</string>
+
+    <!-- Birimler ve süre -->
+    <string name="unit_kg">kg</string>
+    <string name="unit_lb">lb</string>
+    <string name="unit_cm">cm</string>
+    <string name="duration_h_min">%1$dsa %2$ddk</string>
+    <string name="duration_min">%ddk</string>
+    <string name="today">Bugün</string>
+    <string name="yesterday">Dün</string>
+</resources>

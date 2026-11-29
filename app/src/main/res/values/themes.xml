@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-
-    <style name="Theme.GrandLiftBarbell" parent="android:Theme.Material.Light.NoActionBar" />
+    <!-- Uygulama sadece koyu temada çalışır. Açılışta beyaz ekran yanıp sönmesin diye pencere de koyu. -->
+    <style name="Theme.GrandLiftBarbell" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/window_background</item>
+    </style>
 </resources>

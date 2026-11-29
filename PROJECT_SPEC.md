@@ -23,7 +23,8 @@ kamera ile hareket formu değerlendirmesi.
 | Depo | https://github.com/OrkunKrv/GrandLiftBarbell (private, `main`) |
 
 Domain modelleri, repository arayüzleri (sözleşme) ve bellekte çalışan fake implementasyonlar hazır.
-Room implementasyonu, navigasyon ve ekranlar henüz yok.
+Frontend iskeleti hazır: tema, navigasyon (alt bar: Ana Sayfa · Antrenman · Profil) ve fake veriyle çalışan
+ilk üç sekme ekranı. Room implementasyonu henüz yok.
 
 ### İş bölümü
 - **Frontend:** Compose ekranları + ViewModel'ler (`ui/`).
@@ -123,7 +124,7 @@ değişince geçmiş veri bozulmaz ve hacim hesabı tutarlı kalır.
 ## 5. Önerilen Mimari ve Teknoloji
 
 Henüz kararlaştırılmadı, öneridir:
-- **Mimari:** MVVM + Repository, tek `Activity`, Compose Navigation.
+- **Mimari:** MVVM + Repository, tek `Activity`, Compose Navigation (karar #19).
 - **Veritabanı:** Room (+ KSP).
 - **DI:** Hilt veya basit manuel DI (proje küçükken manuel yeterli).
 - **Asenkron:** Kotlin Coroutines + Flow.
@@ -192,11 +193,14 @@ Metinler koda gömülmeden string kaynaklarından okunur.
 | 10 | Aynı adlı hareket | Hareket adları standarttır; aynı ad tekrar eklenmez, silinmiş olan geri getirilir |
 | 11 | Silinenler ekranı | Olacak |
 | 12 | Gösterim yuvarlaması | Ağırlıklar 1 ondalık gösterilir (örn. 135 lb = 61.2 kg) |
-| 13 | Görsel tasarım | Hevy tarzı, koyu tema, nötr koyu griler + tek vurgu rengi (mavi). "AI yapımı" görünmemeli |
+| 13 | Görsel tasarım | Hevy tarzı, **sadece koyu tema** (sistem teması ve dynamic color dikkate alınmaz), lacivert tonlu koyu zeminler + tek vurgu rengi (mavi). Hevy'nin birebir kopyası gibi durmamalı, "AI yapımı" görünmemeli |
 | 14 | Kaslar | Sabit enum (`Muscle`, 18 bölge), her biri bir `MuscleGroup`'a bağlı; DB'de enum adı saklanır |
 | 15 | Tarih/saat | `java.time` (minSdk 24 için core library desugaring açık) |
 | 16 | Devam eden antrenman | ViewModel'de tutulur, "Bitir" ile kaydedilir (şimdilik yarım antrenman diske yazılmaz) |
 | 17 | Rutin silme | Gerçek silme; o rutinden yapılmış antrenmanlar kalır, `routineId` null olur |
+| 18 | Alt bar | Hevy gibi 3 sekme: **Ana Sayfa** (son antrenmanlar) · **Antrenman** (hızlı başlat + rutinler) · **Profil** (istatistik, hareketler, takvim, ayarlar girişleri) |
+| 19 | Navigasyon | Navigation Compose, type-safe route'lar (`ui/navigation/Routes.kt`) |
+| 20 | "Önceki" sütunu | Aktif antrenmanda geçen seferki ağırlık/tekrar gösterimi şimdilik yok, sonra eklenecek |
 
 ## 9. Henüz Netleşmeyenler
 

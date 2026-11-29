@@ -1,0 +1,68 @@
+package com.example.grandliftbarbell.ui.home
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.grandliftbarbell.R
+import com.example.grandliftbarbell.ui.common.EmptyState
+import com.example.grandliftbarbell.ui.common.TabHeader
+import com.example.grandliftbarbell.ui.preview.PreviewData
+import com.example.grandliftbarbell.ui.theme.GrandLiftBarbellTheme
+import com.example.grandliftbarbell.ui.theme.Spacing
+
+/** Ana sayfa: kullanıcının son antrenmanları, en yeni önce. (Hevy'deki akışın sosyal olmayan hali.) */
+@Composable
+fun HomeRoute(viewModel: HomeViewModel = viewModel(factory = HomeViewModel.Factory)) {
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    HomeScreen(state = state)
+}
+
+@Composable
+fun HomeScreen(state: HomeUiState, modifier: Modifier = Modifier) {
+    Column(modifier = modifier.fillMaxSize()) {
+        TabHeader(title = stringResource(R.string.home_title))
+        when {
+            state.isLoading -> Unit
+            state.workouts.isEmpty() -> EmptyState(
+                title = stringResource(R.string.home_empty_title),
+                body = stringResource(R.string.home_empty_body),
+                modifier = Modifier.fillMaxWidth(),
+            )
+            else -> LazyColumn(
+                contentPadding = PaddingValues(horizontal = Spacing.screen, vertical = Spacing.s),
+                verticalArrangement = Arrangement.spacedBy(Spacing.m),
+            ) {
+                items(state.workouts, key = { it.id }) { workout ->
+                    WorkoutSummaryCard(workout = workout, weightUnit = state.weightUnit)
+                }
+            }
+        }
+    }
+}
+
+@Preview(showBackground = true, backgroundColor = 0xFF0B111E)
+@Composable
+private fun HomeScreenPreview() {
+    GrandLiftBarbellTheme {
+        HomeScreen(HomeUiState(isLoading = false, workouts = PreviewData.workouts))
+    }
+}
+
+@Preview(showBackground = true, backgroundColor = 0xFF0B111E)
+@Composable
+private fun HomeScreenEmptyPreview() {
+    GrandLiftBarbellTheme {
+        HomeScreen(HomeUiState(isLoading = false))
+    }
+}
