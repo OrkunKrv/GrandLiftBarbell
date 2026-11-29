@@ -17,6 +17,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.grandliftbarbell.R
 import com.example.grandliftbarbell.ui.common.EmptyState
 import com.example.grandliftbarbell.ui.common.TabHeader
+import com.example.grandliftbarbell.ui.common.WorkoutSummaryCard
 import com.example.grandliftbarbell.ui.preview.PreviewData
 import com.example.grandliftbarbell.ui.theme.GrandLiftBarbellTheme
 import com.example.grandliftbarbell.ui.theme.Spacing

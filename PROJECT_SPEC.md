@@ -24,7 +24,7 @@ kamera ile hareket formu değerlendirmesi.
 
 Domain modelleri, repository arayüzleri (sözleşme) ve bellekte çalışan fake implementasyonlar hazır.
 Frontend iskeleti hazır: tema, navigasyon (alt bar: Ana Sayfa · Antrenman · Profil) ve fake veriyle çalışan
-ilk üç sekme ekranı. Room implementasyonu henüz yok.
+ilk üç sekme ekranı, hareket kütüphanesi (liste, detay, ekle/düzenle, sil, Silinenler). Room implementasyonu henüz yok.
 
 ### İş bölümü
 - **Frontend:** Compose ekranları + ViewModel'ler (`ui/`).
@@ -160,7 +160,7 @@ Metinler koda gömülmeden string kaynaklarından okunur.
 1. **Ana / Antrenman:** rutinler, "boş antrenman başlat".
 2. **Aktif antrenman:** hareket listesi, her harekette set satırları (ağırlık, tekrar, ✓).
 3. **Hareket kütüphanesi:** arama, kas filtresi, hareket ekle/düzenle/sil; "Silinenler" alt ekranı (geri getirme).
-4. **Hareket detayı:** açıklama, anatomi görseli, (sonra) video.
+4. **Hareket detayı:** kişinin bu hareketteki performansı: grafik, kişisel rekorlar, geçmiş setler (tarih, kilo × tekrar). Altta kaslar, açıklama, (sonra) anatomi görseli ve video.
 5. **Geçmiş:** geçmiş antrenmanlar, takvim.
 6. **İstatistik:** altıgen grafik, dönem seçici.
 7. **(En son)** Form analizi kamera ekranı.
@@ -170,7 +170,7 @@ Metinler koda gömülmeden string kaynaklarından okunur.
 | Faz | İçerik | Durum |
 |---|---|---|
 | 0 | Proje kurulumu, GitHub reposu, bu doküman | Tamam |
-| 1 | Room altyapısı, onboarding (boy/kilo), Exercise CRUD (soft delete + geri getirme), hareket kütüphanesi, kg/lb ayarı, TR/EN stringler | Bekliyor |
+| 1 | Room altyapısı, onboarding (boy/kilo), Exercise CRUD (soft delete + geri getirme), hareket kütüphanesi, kg/lb ayarı, TR/EN stringler | Devam ediyor (UI: hareket kütüphanesi hazır; onboarding, ayarlar ve Room bekliyor) |
 | 2 | Rutin ("Push Day") + antrenman kaydı (set/ağırlık/tekrar) | Bekliyor |
 | 3 | Kas anatomisi görseli + hareket detay ekranı | Bekliyor |
 | 4 | Geçmiş + altıgen grafik | Bekliyor |
@@ -201,6 +201,9 @@ Metinler koda gömülmeden string kaynaklarından okunur.
 | 18 | Alt bar | Hevy gibi 3 sekme: **Ana Sayfa** (son antrenmanlar) · **Antrenman** (hızlı başlat + rutinler) · **Profil** (istatistik, hareketler, takvim, ayarlar girişleri) |
 | 19 | Navigasyon | Navigation Compose, type-safe route'lar (`ui/navigation/Routes.kt`) |
 | 20 | "Önceki" sütunu | Aktif antrenmanda geçen seferki ağırlık/tekrar gösterimi şimdilik yok, sonra eklenecek |
+| 21 | Profil sekmesi | Boy/kilo, "Hareketler" girişi ve altında geçmişteki tüm antrenmanlar |
+| 22 | Hareket detayı ölçüleri | En ağır kilo, tahmini 1RM (Epley: yük × (1 + tekrar/30)), en iyi set hacmi, antrenman hacmi. Vücut ağırlığı hareketlerinde en çok tekrar, toplam tekrar, antrenman hacmi |
+| 23 | Silme arayüzde nerede | Detay ekranında değil, düzenleme formunun en altında. "Silinen hareketler" hareket listesinin altında küçük bir satır |
 
 ## 9. Henüz Netleşmeyenler
 

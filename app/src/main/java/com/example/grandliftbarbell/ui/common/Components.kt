@@ -59,8 +59,8 @@ fun SectionTitle(
 @Composable
 fun EmptyState(
     title: String,
-    body: String,
     modifier: Modifier = Modifier,
+    body: String? = null,
 ) {
     Column(
         modifier = modifier.padding(horizontal = Spacing.xxl, vertical = Spacing.xxl),
@@ -68,12 +68,14 @@ fun EmptyState(
         verticalArrangement = Arrangement.spacedBy(Spacing.xs),
     ) {
         Text(text = title, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
-        Text(
-            text = body,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-        )
+        if (body != null) {
+            Text(
+                text = body,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+            )
+        }
     }
 }
 

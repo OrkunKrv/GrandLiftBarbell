@@ -28,6 +28,10 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.example.grandliftbarbell.ui.exercise.deleted.DeletedExercisesRoute
+import com.example.grandliftbarbell.ui.exercise.detail.ExerciseDetailRoute
+import com.example.grandliftbarbell.ui.exercise.edit.ExerciseEditRoute
+import com.example.grandliftbarbell.ui.exercise.list.ExerciseListRoute
 import com.example.grandliftbarbell.ui.home.HomeRoute
 import com.example.grandliftbarbell.ui.navigation.Routes
 import com.example.grandliftbarbell.ui.navigation.TopLevelDestination
@@ -70,7 +74,42 @@ fun GrandLiftApp(navController: NavHostController = rememberNavController()) {
                     onStartRoutine = {},
                 )
             }
-            composable<Routes.Profile> { ProfileRoute() }
+            composable<Routes.Profile> {
+                ProfileRoute(onOpenExercises = { navController.navigate(Routes.ExerciseList) })
+            }
+
+            // Hareket kütüphanesi
+            composable<Routes.ExerciseList> {
+                ExerciseListRoute(
+                    onBack = navController::navigateUp,
+                    onExerciseClick = { navController.navigate(Routes.ExerciseDetail(it)) },
+                    onAddExercise = { navController.navigate(Routes.ExerciseEdit()) },
+                    onOpenDeleted = { navController.navigate(Routes.DeletedExercises) },
+                )
+            }
+            composable<Routes.ExerciseDetail> {
+                ExerciseDetailRoute(
+                    onBack = navController::navigateUp,
+                    onEdit = { navController.navigate(Routes.ExerciseEdit(it)) },
+                )
+            }
+            composable<Routes.ExerciseEdit> {
+                ExerciseEditRoute(
+                    onDone = navController::navigateUp,
+                    // Silinen hareketin detayına dönmek anlamsız; listeye kadar geri git.
+                    onDeleted = {
+                        if (!navController.popBackStack(Routes.ExerciseList, inclusive = false)) {
+                            navController.navigateUp()
+                        }
+                    },
+                )
+            }
+            composable<Routes.DeletedExercises> {
+                DeletedExercisesRoute(
+                    onBack = navController::navigateUp,
+                    onExerciseClick = { navController.navigate(Routes.ExerciseDetail(it)) },
+                )
+            }
         }
     }
 }

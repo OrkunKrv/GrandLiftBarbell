@@ -1,4 +1,4 @@
-package com.example.grandliftbarbell.ui.home
+package com.example.grandliftbarbell.ui.common
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -19,10 +19,6 @@ import com.example.grandliftbarbell.R
 import com.example.grandliftbarbell.domain.model.WeightUnit
 import com.example.grandliftbarbell.domain.model.WorkoutSession
 import com.example.grandliftbarbell.domain.model.volumeKg
-import com.example.grandliftbarbell.ui.common.formatDuration
-import com.example.grandliftbarbell.ui.common.formatVolume
-import com.example.grandliftbarbell.ui.common.formatWorkoutDate
-import com.example.grandliftbarbell.ui.common.unitLabel
 import com.example.grandliftbarbell.ui.preview.PreviewData
 import com.example.grandliftbarbell.ui.theme.GrandLiftBarbellTheme
 import com.example.grandliftbarbell.ui.theme.GrandLiftTheme

@@ -58,3 +58,10 @@ fun formatWorkoutDate(instant: Instant, zone: ZoneId = ZoneId.systemDefault()): 
         }
     }
 }
+
+/** Grafik ekseni gibi dar yerler için: "24 Kas" / "24 Nov". */
+@Composable
+fun formatShortDate(instant: Instant, zone: ZoneId = ZoneId.systemDefault()): String {
+    val locale = LocalConfiguration.current.locales[0]
+    return DateTimeFormatter.ofPattern("d MMM", locale).format(instant.atZone(zone))
+}

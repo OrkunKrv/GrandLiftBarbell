@@ -1,53 +1,136 @@
 package com.example.grandliftbarbell.ui.profile
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.grandliftbarbell.R
 import com.example.grandliftbarbell.domain.model.UserProfile
 import com.example.grandliftbarbell.domain.model.WeightUnit
+import com.example.grandliftbarbell.ui.common.EmptyState
+import com.example.grandliftbarbell.ui.common.SectionTitle
 import com.example.grandliftbarbell.ui.common.TabHeader
+import com.example.grandliftbarbell.ui.common.WorkoutSummaryCard
 import com.example.grandliftbarbell.ui.common.formatWeight
 import com.example.grandliftbarbell.ui.common.unitLabel
 import com.example.grandliftbarbell.ui.preview.PreviewData
 import com.example.grandliftbarbell.ui.theme.GrandLiftBarbellTheme
+import com.example.grandliftbarbell.ui.theme.GrandLiftTheme
 import com.example.grandliftbarbell.ui.theme.Spacing
 import com.example.grandliftbarbell.ui.theme.tabular
 
 /**
- * Profil sekmesi. Şimdilik sadece boy/kilo; sonraki adımlarda istatistik (altıgen grafik),
- * hareket kütüphanesi, takvim ve ayarlar girişleri buraya eklenecek (Hevy'deki gibi).
+ * Profil sekmesi: boy/kilo, alt ekranlara girişler ("Hareketler") ve geçmişteki tüm antrenmanlar.
+ * İstatistik (altıgen grafik), takvim ve ayarlar sonraki adımlarda menüye eklenecek.
  */
 @Composable
-fun ProfileRoute(viewModel: ProfileViewModel = viewModel(factory = ProfileViewModel.Factory)) {
+fun ProfileRoute(
+    onOpenExercises: () -> Unit,
+    viewModel: ProfileViewModel = viewModel(factory = ProfileViewModel.Factory),
+) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    ProfileScreen(state = state)
+    ProfileScreen(state = state, onOpenExercises = onOpenExercises)
 }
 
 @Composable
-fun ProfileScreen(state: ProfileUiState, modifier: Modifier = Modifier) {
-    Column(modifier = modifier.fillMaxSize()) {
-        TabHeader(title = stringResource(R.string.profile_title))
+fun ProfileScreen(state: ProfileUiState, onOpenExercises: () -> Unit, modifier: Modifier = Modifier) {
+    LazyColumn(
+        modifier = modifier.fillMaxSize(),
+        contentPadding = PaddingValues(bottom = Spacing.l),
+    ) {
+        item { TabHeader(title = stringResource(R.string.profile_title)) }
+
         state.profile?.let { profile ->
-            BodyStats(
-                profile = profile,
-                weightUnit = state.weightUnit,
-                modifier = Modifier.padding(horizontal = Spacing.screen, vertical = Spacing.s),
+            item {
+                BodyStats(
+                    profile = profile,
+                    weightUnit = state.weightUnit,
+                    modifier = Modifier.padding(horizontal = Spacing.screen, vertical = Spacing.s),
+                )
+            }
+        }
+
+        item {
+            Surface(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = Spacing.screen, vertical = Spacing.s),
+                color = MaterialTheme.colorScheme.surfaceContainer,
+                shape = MaterialTheme.shapes.medium,
+            ) {
+                Column {
+                    MenuRow(title = stringResource(R.string.profile_exercises), onClick = onOpenExercises)
+                }
+            }
+        }
+
+        if (state.isLoading) return@LazyColumn
+
+        item {
+            SectionTitle(
+                text = stringResource(R.string.profile_workouts),
+                modifier = Modifier.padding(start = Spacing.screen, end = Spacing.screen, top = Spacing.l, bottom = Spacing.xs),
             )
         }
+
+        if (state.workouts.isEmpty()) {
+            item {
+                EmptyState(
+                    title = stringResource(R.string.home_empty_title),
+                    body = stringResource(R.string.home_empty_body),
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+        } else {
+            items(state.workouts, key = { it.id }) { workout ->
+                WorkoutSummaryCard(
+                    workout = workout,
+                    weightUnit = state.weightUnit,
+                    modifier = Modifier.padding(horizontal = Spacing.screen, vertical = Spacing.xs + 2.dp),
+                )
+            }
+        }
+    }
+}
+
+/** Profil menüsündeki bir satır. Satırlar arasına bölücü koymak çağıranın işi. */
+@Composable
+private fun MenuRow(title: String, onClick: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .padding(horizontal = Spacing.l, vertical = Spacing.l),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(text = title, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+        Icon(
+            painter = painterResource(R.drawable.ic_chevron_right),
+            contentDescription = null,
+            tint = GrandLiftTheme.colors.textTertiary,
+            modifier = Modifier.size(20.dp),
+        )
     }
 }
 
@@ -90,6 +173,9 @@ private fun BodyStat(label: String, value: String) {
 @Composable
 private fun ProfileScreenPreview() {
     GrandLiftBarbellTheme {
-        ProfileScreen(ProfileUiState(profile = PreviewData.profile))
+        ProfileScreen(
+            ProfileUiState(isLoading = false, profile = PreviewData.profile, workouts = PreviewData.workouts),
+            onOpenExercises = {},
+        )
     }
 }

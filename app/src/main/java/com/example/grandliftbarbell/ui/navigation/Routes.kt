@@ -13,6 +13,18 @@ object Routes {
     @Serializable data object Home
     @Serializable data object Workout
     @Serializable data object Profile
+
+    // Hareket kütüphanesi
+    @Serializable data object ExerciseList
+    @Serializable data class ExerciseDetail(val exerciseId: Long)
+
+    /** [exerciseId] = [NEW] ise yeni hareket formu, değilse düzenleme. */
+    @Serializable data class ExerciseEdit(val exerciseId: Long = NEW) {
+        companion object {
+            const val NEW = 0L
+        }
+    }
+    @Serializable data object DeletedExercises
 }
 
 /** Alt bardaki sekmeler, Hevy'deki gibi: Ana Sayfa · Antrenman · Profil. */

@@ -45,4 +45,120 @@
     <string name="duration_min">%ddk</string>
     <string name="today">Bugün</string>
     <string name="yesterday">Dün</string>
+
+    <!-- Ortak aksiyonlar -->
+    <string name="action_back">Geri</string>
+    <string name="action_add_exercise">Hareket ekle</string>
+    <string name="action_edit">Düzenle</string>
+    <string name="action_delete">Sil</string>
+    <string name="action_save">Kaydet</string>
+    <string name="action_cancel">Vazgeç</string>
+    <string name="action_restore">Geri getir</string>
+    <string name="action_ok">Tamam</string>
+    <string name="action_clear">Temizle</string>
+
+    <!-- Profil menüsü -->
+    <string name="profile_exercises">Hareketler</string>
+    <string name="profile_workouts">Antrenmanlar</string>
+
+    <!-- Hareket listesi -->
+    <string name="exercises_title">Hareketler</string>
+    <string name="exercises_search">Hareket ara</string>
+    <string name="exercises_filter_all">Tümü</string>
+    <string name="exercises_deleted_footer">Silinen hareketler (%d)</string>
+    <string name="exercises_empty_title">Kütüphanen boş</string>
+    <string name="exercises_empty_body">Yaptığın hareketleri standart adlarıyla ekle, örneğin Bench Press.</string>
+    <string name="exercises_no_results">Aramana uyan hareket yok.</string>
+
+    <!-- Hareket detayı -->
+    <string name="exercise_records">Kişisel rekorlar</string>
+    <string name="exercise_history">Geçmiş</string>
+    <string name="exercise_about">Hakkında</string>
+    <string name="exercise_no_history">Bu hareketi henüz hiçbir antrenmanda yapmadın. Setlerin, rekorların ve gelişimin burada görünecek.</string>
+    <string name="exercise_delete_action">Hareketi sil</string>
+    <string name="metric_heaviest_weight">En ağır kilo</string>
+    <string name="metric_one_rep_max">Tahmini 1RM</string>
+    <string name="metric_best_set_volume">En iyi set hacmi</string>
+    <string name="metric_session_volume">Antrenman hacmi</string>
+    <string name="metric_most_reps">En çok tekrar</string>
+    <string name="metric_total_reps">Toplam tekrar</string>
+    <string name="weight_with_unit">%1$s %2$s</string>
+    <string name="set_weight_reps">%1$s × %2$d</string>
+    <string name="set_added_weight_reps">+%1$s × %2$d</string>
+    <plurals name="reps_count">
+        <item quantity="one">%d tekrar</item>
+        <item quantity="other">%d tekrar</item>
+    </plurals>
+    <string name="exercise_primary">Birincil</string>
+    <string name="exercise_secondary">İkincil</string>
+    <string name="exercise_description">Nasıl yapılır</string>
+    <string name="exercise_no_description">Henüz açıklama yok.</string>
+    <string name="exercise_bodyweight_label">Vücut ağırlığı</string>
+    <string name="exercise_deleted_banner">Bu hareket silindi. Geçmiş antrenmanlarda görünmeye devam eder.</string>
+    <string name="exercise_delete_title">Hareket silinsin mi?</string>
+    <string name="exercise_delete_body">Geçmiş antrenmanlarındaki setler korunur. Hareketi Silinenler ekranından geri getirebilirsin.</string>
+
+    <!-- Hareket formu -->
+    <string name="exercise_new_title">Yeni hareket</string>
+    <string name="exercise_edit_title">Hareketi düzenle</string>
+    <string name="exercise_name">Ad</string>
+    <string name="exercise_name_hint">örn. Bench Press</string>
+    <string name="exercise_equipment">Ekipman</string>
+    <string name="exercise_bodyweight">Vücut ağırlığı hareketi</string>
+    <string name="exercise_bodyweight_hint">Hacim hesaplanırken kilon yüke eklenir.</string>
+    <string name="exercise_muscles">Çalışan kaslar</string>
+    <string name="exercise_muscles_hint">Bir dokunuş birincil, iki dokunuş ikincil.</string>
+    <string name="exercise_description_hint">Başlangıç pozisyonu, hareket, ipuçları</string>
+    <string name="error_name_required">Bir ad gir.</string>
+    <string name="error_name_exists">Bu adda bir hareket zaten var.</string>
+    <string name="error_name_taken_deleted">Bu ad silinmiş bir harekete ait. Onu Silinenler ekranından geri getir ya da başka bir ad seç.</string>
+    <string name="error_primary_required">En az bir birincil kas seç.</string>
+    <string name="exercise_restored_title">Hareket geri getirildi</string>
+    <string name="exercise_restored_body">“%1$s” daha önce silinmişti, önceki bilgileriyle geri getirildi. Girdiğin bilgiler uygulanmadı.</string>
+
+    <!-- Silinenler -->
+    <string name="deleted_title">Silinen hareketler</string>
+    <string name="deleted_empty">Silinmiş hareket yok.</string>
+    <string name="deleted_on">%s tarihinde silindi</string>
+    <string name="deleted_restored_message">%s geri getirildi</string>
+
+    <!-- Kas grupları -->
+    <string name="group_chest">Göğüs</string>
+    <string name="group_back">Sırt</string>
+    <string name="group_shoulders">Omuz</string>
+    <string name="group_arms">Kol</string>
+    <string name="group_legs">Bacak</string>
+    <string name="group_core">Karın</string>
+
+    <!-- Kaslar -->
+    <string name="muscle_chest">Göğüs</string>
+    <string name="muscle_traps">Trapez</string>
+    <string name="muscle_upper_back">Üst sırt</string>
+    <string name="muscle_lats">Kanat (lat)</string>
+    <string name="muscle_lower_back">Bel</string>
+    <string name="muscle_front_delts">Ön omuz</string>
+    <string name="muscle_side_delts">Yan omuz</string>
+    <string name="muscle_rear_delts">Arka omuz</string>
+    <string name="muscle_biceps">Biceps</string>
+    <string name="muscle_triceps">Triceps</string>
+    <string name="muscle_forearms">Ön kol</string>
+    <string name="muscle_quadriceps">Ön bacak</string>
+    <string name="muscle_hamstrings">Arka bacak</string>
+    <string name="muscle_glutes">Kalça</string>
+    <string name="muscle_adductors">İç bacak</string>
+    <string name="muscle_calves">Baldır</string>
+    <string name="muscle_abs">Karın</string>
+    <string name="muscle_obliques">Yan karın</string>
+
+    <!-- Ekipman -->
+    <string name="equipment_none">Ekipmansız</string>
+    <string name="equipment_barbell">Halter</string>
+    <string name="equipment_dumbbell">Dambıl</string>
+    <string name="equipment_kettlebell">Kettlebell</string>
+    <string name="equipment_machine">Makine</string>
+    <string name="equipment_cable">Kablo</string>
+    <string name="equipment_plate">Plaka</string>
+    <string name="equipment_resistance_band">Direnç bandı</string>
+    <string name="equipment_suspension">Askı (TRX)</string>
+    <string name="equipment_other">Diğer</string>
 </resources>
