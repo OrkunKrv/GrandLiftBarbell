@@ -65,6 +65,7 @@ import com.example.grandliftbarbell.data.fake.SampleData
 import com.example.grandliftbarbell.domain.model.WeightUnit
 import com.example.grandliftbarbell.ui.common.EmptyState
 import com.example.grandliftbarbell.ui.common.GrandLiftTopBar
+import com.example.grandliftbarbell.ui.common.formatDuration
 import com.example.grandliftbarbell.ui.common.formatElapsed
 import com.example.grandliftbarbell.ui.common.formatVolume
 import com.example.grandliftbarbell.ui.common.unitLabel
@@ -137,7 +138,10 @@ fun ActiveWorkoutScreen(
         modifier = modifier,
         topBar = {
             GrandLiftTopBar(
-                title = state.routineName ?: stringResource(R.string.active_default_name),
+                title = when {
+                    state.isEdit -> stringResource(R.string.active_edit_title)
+                    else -> state.routineName ?: stringResource(R.string.active_default_name)
+                },
                 onBack = { dialog = WorkoutDialog.DISCARD },
                 backIcon = R.drawable.ic_close,
                 actions = {
@@ -149,7 +153,7 @@ fun ActiveWorkoutScreen(
                         modifier = Modifier
                             .padding(end = Spacing.s)
                             .height(36.dp),
-                    ) { Text(stringResource(R.string.active_finish)) }
+                    ) { Text(stringResource(if (state.isEdit) R.string.action_save else R.string.active_finish)) }
                 },
             )
         },
@@ -210,7 +214,10 @@ fun ActiveWorkoutScreen(
                         onClick = { dialog = WorkoutDialog.DISCARD },
                         modifier = Modifier.fillMaxWidth(),
                     ) {
-                        Text(stringResource(R.string.active_discard), color = MaterialTheme.colorScheme.error)
+                        Text(
+                            text = stringResource(if (state.isEdit) R.string.active_discard_changes else R.string.active_discard),
+                            color = MaterialTheme.colorScheme.error,
+                        )
                     }
                 }
             }
@@ -219,8 +226,8 @@ fun ActiveWorkoutScreen(
 
     when (dialog) {
         WorkoutDialog.DISCARD -> ConfirmDialog(
-            title = stringResource(R.string.active_discard_title),
-            body = stringResource(R.string.active_discard_body),
+            title = stringResource(if (state.isEdit) R.string.active_discard_changes_title else R.string.active_discard_title),
+            body = stringResource(if (state.isEdit) R.string.active_discard_changes_body else R.string.active_discard_body),
             confirm = stringResource(R.string.active_discard_confirm),
             destructive = true,
             onConfirm = {
@@ -230,9 +237,9 @@ fun ActiveWorkoutScreen(
             onDismiss = { dialog = null },
         )
         WorkoutDialog.FINISH -> ConfirmDialog(
-            title = stringResource(R.string.active_finish_title),
+            title = stringResource(if (state.isEdit) R.string.active_save_title else R.string.active_finish_title),
             body = pluralStringResource(R.plurals.active_pending_sets, state.pendingSets, state.pendingSets),
-            confirm = stringResource(R.string.active_finish),
+            confirm = stringResource(if (state.isEdit) R.string.action_save else R.string.active_finish),
             onConfirm = {
                 dialog = null
                 onFinish()
@@ -242,7 +249,13 @@ fun ActiveWorkoutScreen(
         WorkoutDialog.NOTHING_DONE -> AlertDialog(
             onDismissRequest = { dialog = null },
             title = { Text(stringResource(R.string.active_nothing_done_title)) },
-            text = { Text(stringResource(R.string.active_nothing_done_body)) },
+            text = {
+                Text(
+                    stringResource(
+                        if (state.isEdit) R.string.active_nothing_done_edit_body else R.string.active_nothing_done_body,
+                    ),
+                )
+            },
             confirmButton = { TextButton(onClick = { dialog = null }) { Text(stringResource(R.string.action_ok)) } },
             containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
         )
@@ -259,7 +272,12 @@ private fun StatsBar(state: ActiveWorkoutUiState) {
             .padding(horizontal = Spacing.screen, vertical = Spacing.m),
         horizontalArrangement = Arrangement.spacedBy(Spacing.xl),
     ) {
-        Stat(label = stringResource(R.string.stat_duration), value = elapsedText(state.startedAt), highlight = true)
+        if (state.isEdit) {
+            // Düzenlemede süre değişmez; kayıttaki değer gösterilir.
+            state.durationMinutes?.let { Stat(label = stringResource(R.string.stat_duration), value = formatDuration(it)) }
+        } else {
+            Stat(label = stringResource(R.string.stat_duration), value = elapsedText(state.startedAt), highlight = true)
+        }
         Stat(
             label = stringResource(R.string.stat_volume),
             value = "${formatVolume(state.volumeKg, state.weightUnit)} ${unitLabel(state.weightUnit)}",
@@ -358,7 +376,7 @@ private fun ExerciseBlock(
                     SetRow(
                         number = index + 1,
                         set = set,
-                        isInvalid = set.id in invalidSetIds,
+                        isInvalid = set.id in invalidSetIds || set.isDoneButInvalid,
                         onWeightChange = { onWeightChange(set.id, it) },
                         onRepsChange = { onRepsChange(set.id, it) },
                         onToggleDone = { onToggleDone(set.id) },

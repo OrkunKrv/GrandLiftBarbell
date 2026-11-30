@@ -38,13 +38,13 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.grandliftbarbell.R
 import com.example.grandliftbarbell.data.fake.SampleData
 import com.example.grandliftbarbell.domain.model.Exercise
-import com.example.grandliftbarbell.domain.model.SetEntry
 import com.example.grandliftbarbell.domain.model.WeightUnit
 import com.example.grandliftbarbell.ui.common.GrandLiftTopBar
 import com.example.grandliftbarbell.ui.common.LineChart
 import com.example.grandliftbarbell.ui.common.TopBarIconButton
 import com.example.grandliftbarbell.ui.common.formatShortDate
 import com.example.grandliftbarbell.ui.common.formatVolume
+import com.example.grandliftbarbell.ui.common.formatSet
 import com.example.grandliftbarbell.ui.common.formatWeight
 import com.example.grandliftbarbell.ui.common.formatWorkoutDate
 import com.example.grandliftbarbell.ui.common.label
@@ -64,6 +64,7 @@ import kotlin.math.roundToInt
 fun ExerciseDetailRoute(
     onBack: () -> Unit,
     onEdit: (exerciseId: Long) -> Unit,
+    onOpenWorkout: (workoutId: Long) -> Unit,
     viewModel: ExerciseDetailViewModel = viewModel(factory = ExerciseDetailViewModel.Factory),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -74,6 +75,7 @@ fun ExerciseDetailRoute(
         state = state,
         onBack = onBack,
         onEdit = onEdit,
+        onOpenWorkout = onOpenWorkout,
         onMetricSelect = viewModel::onMetricSelect,
         onRestore = viewModel::restore,
     )
@@ -88,6 +90,7 @@ fun ExerciseDetailScreen(
     state: ExerciseDetailUiState,
     onBack: () -> Unit,
     onEdit: (exerciseId: Long) -> Unit,
+    onOpenWorkout: (workoutId: Long) -> Unit,
     onMetricSelect: (ExerciseMetric) -> Unit,
     onRestore: () -> Unit,
     modifier: Modifier = Modifier,
@@ -141,7 +144,12 @@ fun ExerciseDetailScreen(
                     SectionTitle(stringResource(R.string.exercise_history))
                 }
                 items(state.sessions, key = { it.workoutId }) { session ->
-                    SessionCard(session = session, exercise = exercise, unit = state.weightUnit)
+                    SessionCard(
+                        session = session,
+                        exercise = exercise,
+                        unit = state.weightUnit,
+                        onClick = { onOpenWorkout(session.workoutId) },
+                    )
                 }
             }
 
@@ -302,8 +310,9 @@ private fun RecordsCard(records: List<PersonalRecord>, exercise: Exercise, unit:
 // ---------- Geçmiş ----------
 
 @Composable
-private fun SessionCard(session: ExerciseSession, exercise: Exercise, unit: WeightUnit) {
+private fun SessionCard(session: ExerciseSession, exercise: Exercise, unit: WeightUnit, onClick: () -> Unit) {
     Surface(
+        onClick = onClick,
         color = MaterialTheme.colorScheme.surfaceContainer,
         shape = MaterialTheme.shapes.medium,
         modifier = Modifier.fillMaxWidth(),
@@ -433,17 +442,6 @@ private fun formatAxisValue(value: Double, metric: ExerciseMetric, unit: WeightU
     else -> formatWeight(value, unit)
 }
 
-/** "60 kg × 10"; vücut ağırlığı hareketlerinde "+10 kg × 8" ya da "8 tekrar". */
-@Composable
-private fun formatSet(set: SetEntry, exercise: Exercise, unit: WeightUnit): String {
-    val weight = stringResource(R.string.weight_with_unit, formatWeight(set.weightKg, unit), unitLabel(unit))
-    return when {
-        !exercise.isBodyweight -> stringResource(R.string.set_weight_reps, weight, set.reps)
-        set.weightKg > 0 -> stringResource(R.string.set_added_weight_reps, weight, set.reps)
-        else -> pluralStringResource(R.plurals.reps_count, set.reps, set.reps)
-    }
-}
-
 // ---------- Önizleme ----------
 
 @Preview(showBackground = true, backgroundColor = 0xFF0B111E, heightDp = 1400)
@@ -463,7 +461,7 @@ private fun ExerciseDetailScreenPreview() {
                 selectedMetric = metric,
                 chart = chartPoints(metric, exercise, sessions),
             ),
-            onBack = {}, onEdit = {}, onMetricSelect = {}, onRestore = {},
+            onBack = {}, onEdit = {}, onOpenWorkout = {}, onMetricSelect = {}, onRestore = {},
         )
     }
 }
@@ -477,7 +475,7 @@ private fun ExerciseDetailNoHistoryPreview() {
                 isLoading = false,
                 exercise = SampleData.exercises.first().copy(deletedAt = Instant.now()),
             ),
-            onBack = {}, onEdit = {}, onMetricSelect = {}, onRestore = {},
+            onBack = {}, onEdit = {}, onOpenWorkout = {}, onMetricSelect = {}, onRestore = {},
         )
     }
 }

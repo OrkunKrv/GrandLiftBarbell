@@ -122,6 +122,18 @@
     <string name="active_nothing_done_title">Tamamlanan set yok</string>
     <string name="active_nothing_done_body">Antrenmanı kaydetmek için yaptığın setlerde ✓\'e dokun.</string>
 
+    <!-- Antrenman detayı -->
+    <string name="workout_body_weight">O günkü vücut ağırlığı: %s</string>
+    <string name="workout_exercise_deleted">Kütüphaneden silinmiş</string>
+    <string name="workout_delete_title">Antrenman silinsin mi?</string>
+    <string name="workout_delete_body">Bu antrenman ve bütün setleri silinir. Rekorlar ve grafikler buna göre güncellenir.</string>
+    <string name="active_edit_title">Antrenmanı düzenle</string>
+    <string name="active_save_title">Değişiklikler kaydedilsin mi?</string>
+    <string name="active_discard_changes">Değişiklikleri at</string>
+    <string name="active_discard_changes_title">Değişiklikler atılsın mı?</string>
+    <string name="active_discard_changes_body">Antrenman kaydedildiği gibi kalır.</string>
+    <string name="active_nothing_done_edit_body">Antrenmanda en az bir tamamlanmış set olmalı. Silmek istersen antrenman sayfasından sil.</string>
+
     <!-- Profil menüsü -->
     <string name="profile_exercises">Hareketler</string>
     <string name="profile_workouts">Antrenmanlar</string>

@@ -49,10 +49,16 @@ import com.example.grandliftbarbell.ui.theme.tabular
 fun ProfileRoute(
     onOpenExercises: () -> Unit,
     onOpenSettings: () -> Unit,
+    onWorkoutClick: (workoutId: Long) -> Unit,
     viewModel: ProfileViewModel = viewModel(factory = ProfileViewModel.Factory),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    ProfileScreen(state = state, onOpenExercises = onOpenExercises, onOpenSettings = onOpenSettings)
+    ProfileScreen(
+        state = state,
+        onOpenExercises = onOpenExercises,
+        onOpenSettings = onOpenSettings,
+        onWorkoutClick = onWorkoutClick,
+    )
 }
 
 @Composable
@@ -60,6 +66,7 @@ fun ProfileScreen(
     state: ProfileUiState,
     onOpenExercises: () -> Unit,
     onOpenSettings: () -> Unit,
+    onWorkoutClick: (workoutId: Long) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     LazyColumn(
@@ -116,6 +123,7 @@ fun ProfileScreen(
                 WorkoutSummaryCard(
                     workout = workout,
                     weightUnit = state.weightUnit,
+                    onClick = { onWorkoutClick(workout.id) },
                     modifier = Modifier.padding(horizontal = Spacing.screen, vertical = Spacing.xs + 2.dp),
                 )
             }
@@ -186,6 +194,7 @@ private fun ProfileScreenPreview() {
             ProfileUiState(isLoading = false, profile = PreviewData.profile, workouts = PreviewData.workouts),
             onOpenExercises = {},
             onOpenSettings = {},
+            onWorkoutClick = {},
         )
     }
 }

@@ -12,6 +12,7 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.navigation.toRoute
 import com.example.grandliftbarbell.domain.model.Exercise
 import com.example.grandliftbarbell.domain.model.WeightUnit
+import com.example.grandliftbarbell.domain.model.WorkoutSession
 import com.example.grandliftbarbell.domain.repository.ExerciseRepository
 import com.example.grandliftbarbell.domain.repository.RoutineRepository
 import com.example.grandliftbarbell.domain.repository.SettingsRepository
@@ -27,6 +28,10 @@ enum class WorkoutClosed { SAVED, DISCARDED }
 
 data class ActiveWorkoutUiState(
     val isLoading: Boolean = true,
+    /** Kaydedilmiş antrenmanı düzenleme modu: sayaç yok, "Kaydet" kaydı günceller. */
+    val isEdit: Boolean = false,
+    /** Düzenleme modunda kayıttaki süre; yeni antrenmanda süre [startedAt]'ten canlı hesaplanır. */
+    val durationMinutes: Int? = null,
     val routineId: Long? = null,
     /** Rutinden başlatıldıysa rutinin adı; boş antrenmanda `null` (ekran varsayılan adı yazar). */
     val routineName: String? = null,
@@ -49,6 +54,9 @@ data class ActiveWorkoutUiState(
 /**
  * Devam eden antrenman. Karar #16: bu ViewModel'de tutulur, sadece "Bitir" ile kaydedilir;
  * yarım antrenman diske yazılmaz. Ekran açık kaldığı sürece (hareket seçiciye gidip gelmek dahil) yaşar.
+ *
+ * Aynı ekran kaydedilmiş bir antrenmanı düzenlemek için de açılır ([Routes.ActiveWorkout.workoutId]).
+ * O modda sadece hareketler ve setler değişir; ad, tarih, süre ve o günkü kilo kayıttaki gibi kalır.
  */
 class ActiveWorkoutViewModel(
     savedStateHandle: SavedStateHandle,
@@ -59,11 +67,14 @@ class ActiveWorkoutViewModel(
     private val settingsRepository: SettingsRepository,
 ) : ViewModel() {
 
-    private val routineId = savedStateHandle.toRoute<Routes.ActiveWorkout>().routineId
-        .takeUnless { it == Routes.ActiveWorkout.EMPTY }
+    private val route = savedStateHandle.toRoute<Routes.ActiveWorkout>()
+    private val routineId = route.routineId.takeUnless { it == Routes.ActiveWorkout.EMPTY }
 
-    var uiState by mutableStateOf(ActiveWorkoutUiState(routineId = routineId))
+    var uiState by mutableStateOf(ActiveWorkoutUiState(isEdit = route.isEdit, routineId = routineId))
         private set
+
+    /** Düzenleme modunda açılan kayıt. */
+    private var original: WorkoutSession? = null
 
     private var nextId = 1L
     private fun newId() = nextId++
@@ -71,6 +82,10 @@ class ActiveWorkoutViewModel(
     init {
         viewModelScope.launch {
             val unit = settingsRepository.observeWeightUnit().first()
+            if (route.isEdit) {
+                loadForEdit(unit)
+                return@launch
+            }
             val bodyWeight = userProfileRepository.observeProfile().first()?.bodyWeightKg ?: 0.0
             val routine = routineId?.let { routineRepository.observeRoutine(it).first() }
             uiState = uiState.copy(
@@ -82,6 +97,24 @@ class ActiveWorkoutViewModel(
                 exercises = routine?.exercises.orEmpty().filterNot { it.isDeleted }.map(::newExercise),
             )
         }
+    }
+
+    private suspend fun loadForEdit(unit: WeightUnit) {
+        val workout = workoutRepository.observeWorkout(route.workoutId).first()
+        if (workout == null) {
+            uiState = uiState.copy(isLoading = false, closed = WorkoutClosed.DISCARDED)
+            return
+        }
+        original = workout
+        uiState = uiState.copy(
+            isLoading = false,
+            routineName = workout.name,
+            startedAt = workout.startedAt,
+            durationMinutes = workout.durationMinutes,
+            weightUnit = unit,
+            bodyWeightKg = workout.bodyWeightKg,
+            exercises = workout.toActiveExercises(unit, ::newId),
+        )
     }
 
     fun onWeightChange(exerciseId: Long, setId: Long, value: String) =
@@ -127,6 +160,14 @@ class ActiveWorkoutViewModel(
         val s = uiState
         if (s.isSaving || s.completedSets == 0) return
         uiState = s.copy(isSaving = true)
+        original?.let { workout ->
+            val edited = buildEditedDraft(workout, s.exercises, s.weightUnit)
+            viewModelScope.launch {
+                workoutRepository.updateWorkout(workout.id, edited)
+                uiState = uiState.copy(closed = WorkoutClosed.SAVED)
+            }
+            return
+        }
         val draft = buildWorkoutDraft(
             exercises = s.exercises,
             routineId = s.routineId,
@@ -156,17 +197,12 @@ class ActiveWorkoutViewModel(
         uiState = uiState.copy(exercises = uiState.exercises.map { if (it.id == exerciseId) it.change() else it })
     }
 
-    /** Tamamlanmış setin tekrarı silinirse set tamamlanmamışa döner; sayaçlar ve kayıt tutarlı kalsın. */
+    /**
+     * Tamamlanmış setin değeri düzenlenirken ✓ yerinde kalır (tekrarı silip yeniden yazmak seti düşürmesin).
+     * O sırada geçersizse kırmızı çerçeveyle gösterilir ve sayılmaz; bkz. [isCounted].
+     */
     private inline fun updateSet(exerciseId: Long, setId: Long, crossinline change: ActiveSet.() -> ActiveSet) {
-        updateExercise(exerciseId) {
-            copy(
-                sets = sets.map { set ->
-                    if (set.id != setId) return@map set
-                    val updated = set.change()
-                    if (updated.isDone && !SetRules.canComplete(updated)) updated.copy(isDone = false) else updated
-                },
-            )
-        }
+        updateExercise(exerciseId) { copy(sets = sets.map { if (it.id == setId) it.change() else it }) }
         if (setId in uiState.invalidSetIds) uiState = uiState.copy(invalidSetIds = uiState.invalidSetIds - setId)
     }
 

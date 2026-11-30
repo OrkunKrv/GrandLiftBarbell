@@ -1,5 +1,8 @@
 package com.example.grandliftbarbell.ui.common
 
+import java.text.NumberFormat
+import java.util.Locale
+
 /**
  * Sayı kutularının ortak filtreleri. Kurala uymayan karakter atılır; kullanıcı hata mesajı görmez,
  * sadece yazamaz. Ondalık ayracı nokta ya da virgül olabilir (TR klavyede virgül çıkar).
@@ -35,4 +38,15 @@ object NumberInput {
     }
 
     fun parseDecimal(text: String): Double? = text.replace(',', '.').toDoubleOrNull()
+
+    /**
+     * Sayıyı düzenleme kutusuna yazılacak hale getirir: gruplama yok, en fazla [maxDecimals] ondalık,
+     * sondaki sıfırlar atılır. 80.0 -> "80", 61.25 -> "61,25" (TR).
+     */
+    fun formatDecimal(value: Double, maxDecimals: Int, locale: Locale = Locale.getDefault()): String =
+        NumberFormat.getNumberInstance(locale).apply {
+            isGroupingUsed = false
+            minimumFractionDigits = 0
+            maximumFractionDigits = maxDecimals
+        }.format(value)
 }

@@ -25,7 +25,7 @@ kamera ile hareket formu değerlendirmesi.
 Domain modelleri, repository arayüzleri (sözleşme) ve bellekte çalışan fake implementasyonlar hazır.
 Frontend iskeleti hazır: tema, navigasyon (alt bar: Ana Sayfa · Antrenman · Profil) ve fake veriyle çalışan
 ilk üç sekme ekranı, hareket kütüphanesi (liste, detay, ekle/düzenle, sil, Silinenler), onboarding, Ayarlar,
-rutin oluşturma/düzenleme ve aktif antrenman kaydı.
+rutin oluşturma/düzenleme, aktif antrenman kaydı ve antrenman detayı (görüntüleme, düzenleme, silme).
 Room implementasyonu henüz yok.
 
 ### İş bölümü
@@ -173,7 +173,7 @@ Metinler koda gömülmeden string kaynaklarından okunur.
 |---|---|---|
 | 0 | Proje kurulumu, GitHub reposu, bu doküman | Tamam |
 | 1 | Room altyapısı, onboarding (boy/kilo), Exercise CRUD (soft delete + geri getirme), hareket kütüphanesi, kg/lb ayarı, TR/EN stringler | Devam ediyor (UI tamam: hareket kütüphanesi, onboarding, ayarlar; Room bekliyor) |
-| 2 | Rutin ("Push Day") + antrenman kaydı (set/ağırlık/tekrar) | Devam ediyor (UI hazır; antrenman detay ekranı ve Room bekliyor) |
+| 2 | Rutin ("Push Day") + antrenman kaydı (set/ağırlık/tekrar) | Devam ediyor (UI tamam; Room bekliyor) |
 | 3 | Kas anatomisi görseli + hareket detay ekranı | Bekliyor |
 | 4 | Geçmiş + altıgen grafik | Bekliyor |
 | 5 | Hareket formu videoları | Bekliyor |
@@ -211,8 +211,10 @@ Metinler koda gömülmeden string kaynaklarından okunur.
 | 26 | Ayarlar | Profil sekmesindeki menüden açılır: ağırlık birimi (anında uygulanır), boy ve kilo (dokununca düzenleme penceresi). Kilo değişince geçmiş antrenmanlar etkilenmez |
 | 27 | Hareket seçici | Rutin ve aktif antrenman aynı çoklu seçiciyi kullanır (arama + kas grubu filtresi); seçim sırası korunur. Seçiciden yeni hareket de oluşturulabilir |
 | 28 | Rutin formu | Ad ve en az bir hareket zorunlu. Sıra tutamaçtan sürüklenerek değişir. Aynı hareket rutine iki kez eklenmez. Sonradan silinen hareket rutinde "silinmiş" olarak görünür, rutin başlatılınca atlanır |
-| 29 | Aktif antrenman setleri | Rutinden başlayınca her harekete 1 boş set gelir; "Set ekle" bir önceki setin değerlerini kopyalar. Set sola kaydırılınca silinir. ✓ için tekrar ≥ 1 gerekir, boş ağırlık 0 sayılır. Ağırlık girişi 4 hane + 2 ondalık |
+| 29 | Aktif antrenman setleri | Rutinden başlayınca her harekete 1 boş set gelir; "Set ekle" bir önceki setin değerlerini kopyalar. Set sola kaydırılınca silinir. ✓ için tekrar ≥ 1 gerekir, boş ağırlık 0 sayılır. ✓'li setin değeri düzenlenirken ✓ kalır; o an geçersizse kırmızı çerçeveyle gösterilir ve sayılmaz. Ağırlık girişi 4 hane + 2 ondalık |
 | 30 | Antrenmanı bitirme | Sadece ✓'lenmiş setler kaydedilir; hiç seti tamamlanmamış hareket kayda girmez. Tamamlanmamış set varsa onay istenir, hiç tamamlanmış set yoksa kaydedilmez. Süre en az 1 dk. Kaydedince Ana Sayfa'ya geçilir. Geri tuşu iptal onayı sorar |
+| 31 | Antrenman detayı | Ana Sayfa, Profil ve hareket detayındaki geçmiş kartlarından açılır: tarih/saat, süre, hacim, set, hareket başına setler ve hacim; vücut ağırlığı hareketi varsa o günkü kilo. Hareket adı hareket detayını açar. Silme onaylı, gerçek silme |
+| 32 | Antrenman düzenleme | Ayrı form yok; aktif antrenman ekranı düzenleme modunda açılır (setler ✓'li, sayaç yok, "Kaydet"). Sadece hareketler ve setler değişir; ad, tarih, süre, not ve o günkü kilo kayıttaki gibi kalır. Değişmeyen setin kg değeri birebir korunur |
 
 ## 9. Henüz Netleşmeyenler
 

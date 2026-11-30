@@ -32,6 +32,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.toRoute
 import com.example.grandliftbarbell.ui.exercise.deleted.DeletedExercisesRoute
 import com.example.grandliftbarbell.ui.exercise.detail.ExerciseDetailRoute
 import com.example.grandliftbarbell.ui.exercise.edit.ExerciseEditRoute
@@ -48,6 +49,7 @@ import com.example.grandliftbarbell.ui.settings.SettingsRoute
 import com.example.grandliftbarbell.ui.theme.GrandLiftTheme
 import com.example.grandliftbarbell.ui.workout.WorkoutTabRoute
 import com.example.grandliftbarbell.ui.workout.active.ActiveWorkoutRoute
+import com.example.grandliftbarbell.ui.workout.detail.WorkoutDetailRoute
 
 /** Uygulamanın kökü. Profil yoksa (ilk açılış) onboarding, varsa ana uygulama. */
 @Composable
@@ -87,7 +89,9 @@ private fun MainApp(navController: NavHostController = rememberNavController()) 
                 .padding(innerPadding)
                 .consumeWindowInsets(innerPadding),
         ) {
-            composable<Routes.Home> { HomeRoute() }
+            composable<Routes.Home> {
+                HomeRoute(onWorkoutClick = { navController.navigate(Routes.WorkoutDetail(it)) })
+            }
             composable<Routes.Workout> {
                 WorkoutTabRoute(
                     onStartEmptyWorkout = { navController.navigate(Routes.ActiveWorkout()) },
@@ -100,6 +104,7 @@ private fun MainApp(navController: NavHostController = rememberNavController()) 
                 ProfileRoute(
                     onOpenExercises = { navController.navigate(Routes.ExerciseList) },
                     onOpenSettings = { navController.navigate(Routes.Settings) },
+                    onWorkoutClick = { navController.navigate(Routes.WorkoutDetail(it)) },
                 )
             }
             composable<Routes.Settings> { SettingsRoute(onBack = navController::navigateUp) }
@@ -117,6 +122,7 @@ private fun MainApp(navController: NavHostController = rememberNavController()) 
                 ExerciseDetailRoute(
                     onBack = navController::navigateUp,
                     onEdit = { navController.navigate(Routes.ExerciseEdit(it)) },
+                    onOpenWorkout = { navController.navigate(Routes.WorkoutDetail(it)) },
                 )
             }
             composable<Routes.ExerciseEdit> {
@@ -151,14 +157,22 @@ private fun MainApp(navController: NavHostController = rememberNavController()) 
                 )
             }
             composable<Routes.ActiveWorkout> { entry ->
+                val isEdit = entry.toRoute<Routes.ActiveWorkout>().isEdit
                 ActiveWorkoutRoute(
                     onClosed = { saved ->
                         navController.popBackStack()
-                        // Kaydedilen antrenman Ana Sayfa'da en üstte görünür.
-                        if (saved) navController.navigateToTab(TopLevelDestination.HOME)
+                        // Yeni antrenman Ana Sayfa'da en üstte görünür; düzenlemede detay ekranına dönülür.
+                        if (saved && !isEdit) navController.navigateToTab(TopLevelDestination.HOME)
                     },
                     onAddExercises = { navController.navigate(Routes.ExercisePicker) },
                     resultHandle = entry.savedStateHandle,
+                )
+            }
+            composable<Routes.WorkoutDetail> {
+                WorkoutDetailRoute(
+                    onBack = navController::navigateUp,
+                    onEdit = { navController.navigate(Routes.ActiveWorkout(workoutId = it)) },
+                    onExerciseClick = { navController.navigate(Routes.ExerciseDetail(it)) },
                 )
             }
             composable<Routes.DeletedExercises> {

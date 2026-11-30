@@ -11,6 +11,7 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
 import java.util.Locale
 
 /**
@@ -57,6 +58,16 @@ fun formatWorkoutDate(instant: Instant, zone: ZoneId = ZoneId.systemDefault()): 
             DateTimeFormatter.ofPattern(pattern, locale).format(date)
         }
     }
+}
+
+/** Antrenman detayının başlığı: "Pazartesi, 30 Kasım 2026 · 18:42" / "Monday, 30 November 2026 · 6:42 PM". */
+@Composable
+fun formatWorkoutDateTime(instant: Instant, zone: ZoneId = ZoneId.systemDefault()): String {
+    val locale = LocalConfiguration.current.locales[0]
+    val dateTime = instant.atZone(zone)
+    val date = DateTimeFormatter.ofPattern("EEEE, d MMMM yyyy", locale).format(dateTime)
+    val time = DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT).withLocale(locale).format(dateTime)
+    return "$date · $time"
 }
 
 /** Grafik ekseni gibi dar yerler için: "24 Kas" / "24 Nov". */

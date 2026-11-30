@@ -39,12 +39,20 @@ object Routes {
         }
     }
 
-    /** [routineId] = [EMPTY] ise boş antrenman, değilse o rutinden başlatılır. */
-    @Serializable data class ActiveWorkout(val routineId: Long = EMPTY) {
+    /**
+     * Antrenman kaydı ekranı, iki modda:
+     * - Yeni antrenman: [routineId] = [EMPTY] ise boş, değilse o rutinden başlatılır.
+     * - Düzenleme: [workoutId] doluysa kaydedilmiş antrenman açılır; sayaç yok, "Kaydet" günceller.
+     */
+    @Serializable data class ActiveWorkout(val routineId: Long = EMPTY, val workoutId: Long = EMPTY) {
+        val isEdit: Boolean get() = workoutId != EMPTY
+
         companion object {
             const val EMPTY = 0L
         }
     }
+
+    @Serializable data class WorkoutDetail(val workoutId: Long)
 }
 
 /** Alt bardaki sekmeler, Hevy'deki gibi: Ana Sayfa · Antrenman · Profil. */

@@ -29,13 +29,16 @@ import com.example.grandliftbarbell.ui.theme.Spacing
 
 /** Ana sayfa: kullanıcının son antrenmanları, en yeni önce. (Hevy'deki akışın sosyal olmayan hali.) */
 @Composable
-fun HomeRoute(viewModel: HomeViewModel = viewModel(factory = HomeViewModel.Factory)) {
+fun HomeRoute(
+    onWorkoutClick: (workoutId: Long) -> Unit,
+    viewModel: HomeViewModel = viewModel(factory = HomeViewModel.Factory),
+) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    HomeScreen(state = state)
+    HomeScreen(state = state, onWorkoutClick = onWorkoutClick)
 }
 
 @Composable
-fun HomeScreen(state: HomeUiState, modifier: Modifier = Modifier) {
+fun HomeScreen(state: HomeUiState, onWorkoutClick: (workoutId: Long) -> Unit, modifier: Modifier = Modifier) {
     val listState = rememberLazyListState()
     // Yeni antrenman listenin başına eklenince LazyColumn eski ilk kartta kalır ve yeni kayıt ekranın
     // üstünde gizli kalır. En üstteki kayıt değiştiyse başa dön; sekmeye geri dönünce konum korunur.
@@ -61,7 +64,11 @@ fun HomeScreen(state: HomeUiState, modifier: Modifier = Modifier) {
                 verticalArrangement = Arrangement.spacedBy(Spacing.m),
             ) {
                 items(state.workouts, key = { it.id }) { workout ->
-                    WorkoutSummaryCard(workout = workout, weightUnit = state.weightUnit)
+                    WorkoutSummaryCard(
+                        workout = workout,
+                        weightUnit = state.weightUnit,
+                        onClick = { onWorkoutClick(workout.id) },
+                    )
                 }
             }
         }
@@ -72,7 +79,7 @@ fun HomeScreen(state: HomeUiState, modifier: Modifier = Modifier) {
 @Composable
 private fun HomeScreenPreview() {
     GrandLiftBarbellTheme {
-        HomeScreen(HomeUiState(isLoading = false, workouts = PreviewData.workouts))
+        HomeScreen(HomeUiState(isLoading = false, workouts = PreviewData.workouts), onWorkoutClick = {})
     }
 }
 
@@ -80,6 +87,6 @@ private fun HomeScreenPreview() {
 @Composable
 private fun HomeScreenEmptyPreview() {
     GrandLiftBarbellTheme {
-        HomeScreen(HomeUiState(isLoading = false))
+        HomeScreen(HomeUiState(isLoading = false), onWorkoutClick = {})
     }
 }

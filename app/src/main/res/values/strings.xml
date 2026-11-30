@@ -124,6 +124,18 @@
     <string name="active_nothing_done_title">No completed sets</string>
     <string name="active_nothing_done_body">Tap ✓ on the sets you\'ve done to save this workout.</string>
 
+    <!-- Antrenman detayı -->
+    <string name="workout_body_weight">Body weight that day: %s</string>
+    <string name="workout_exercise_deleted">Deleted from your library</string>
+    <string name="workout_delete_title">Delete workout?</string>
+    <string name="workout_delete_body">This workout and all its sets will be removed. Records and charts update to match.</string>
+    <string name="active_edit_title">Edit workout</string>
+    <string name="active_save_title">Save changes?</string>
+    <string name="active_discard_changes">Discard changes</string>
+    <string name="active_discard_changes_title">Discard changes?</string>
+    <string name="active_discard_changes_body">The workout stays as it was saved.</string>
+    <string name="active_nothing_done_edit_body">A workout needs at least one completed set. To remove it, delete it from the workout page.</string>
+
     <!-- Profil menüsü -->
     <string name="profile_exercises">Exercises</string>
     <string name="profile_workouts">Workouts</string>
