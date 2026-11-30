@@ -74,6 +74,56 @@
     <string name="error_height_range">Enter a height between %1$d and %2$d cm.</string>
     <string name="error_weight_range">Enter a weight between %1$d and %2$d %3$s.</string>
 
+    <!-- Hareket seçici -->
+    <string name="picker_title">Add exercises</string>
+    <plurals name="picker_add">
+        <item quantity="one">Add %d exercise</item>
+        <item quantity="other">Add %d exercises</item>
+    </plurals>
+
+    <!-- Rutin formu -->
+    <string name="routine_new_title">New routine</string>
+    <string name="routine_edit_title">Edit routine</string>
+    <string name="routine_name">Routine name</string>
+    <string name="routine_name_hint">e.g. Push Day</string>
+    <string name="routine_note">Note (optional)</string>
+    <string name="routine_exercises">Exercises (%d)</string>
+    <string name="routine_reorder_hint">Drag the handle to reorder.</string>
+    <string name="routine_add_exercises">Add exercises</string>
+    <string name="routine_drag">Drag to reorder</string>
+    <string name="routine_exercise_deleted">Deleted exercise · skipped when you start this routine</string>
+    <string name="error_routine_exercises_required">Add at least one exercise.</string>
+    <string name="routine_delete_action">Delete routine</string>
+    <string name="routine_delete_title">Delete routine?</string>
+    <string name="routine_delete_body">Workouts you did from this routine are kept.</string>
+    <string name="action_remove">Remove</string>
+
+    <!-- Aktif antrenman -->
+    <string name="active_default_name">Workout</string>
+    <string name="active_finish">Finish</string>
+    <string name="active_empty_title">No exercises yet</string>
+    <string name="active_empty_body">Add the exercises you\'re doing and log each set as you go.</string>
+    <string name="active_add_exercise">Add exercise</string>
+    <string name="active_add_set">Add set</string>
+    <string name="active_col_set">SET</string>
+    <string name="active_col_reps">REPS</string>
+    <string name="active_set_done">Mark set done</string>
+    <string name="active_set_undo">Mark set not done</string>
+    <string name="active_delete_set">Delete set</string>
+    <string name="active_exercise_options">Exercise options</string>
+    <string name="active_remove_exercise">Remove exercise</string>
+    <string name="active_discard">Discard workout</string>
+    <string name="active_discard_title">Discard workout?</string>
+    <string name="active_discard_body">Nothing from this workout will be saved.</string>
+    <string name="active_discard_confirm">Discard</string>
+    <string name="active_finish_title">Finish workout?</string>
+    <plurals name="active_pending_sets">
+        <item quantity="one">%d set isn\'t marked done and won\'t be saved.</item>
+        <item quantity="other">%d sets aren\'t marked done and won\'t be saved.</item>
+    </plurals>
+    <string name="active_nothing_done_title">No completed sets</string>
+    <string name="active_nothing_done_body">Tap ✓ on the sets you\'ve done to save this workout.</string>
+
     <!-- Profil menüsü -->
     <string name="profile_exercises">Exercises</string>
     <string name="profile_workouts">Workouts</string>

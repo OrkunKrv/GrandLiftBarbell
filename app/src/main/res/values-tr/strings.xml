@@ -72,6 +72,56 @@
     <string name="error_height_range">%1$d ile %2$d cm arasında bir boy gir.</string>
     <string name="error_weight_range">%1$d ile %2$d %3$s arasında bir kilo gir.</string>
 
+    <!-- Hareket seçici -->
+    <string name="picker_title">Hareket ekle</string>
+    <plurals name="picker_add">
+        <item quantity="one">%d hareket ekle</item>
+        <item quantity="other">%d hareket ekle</item>
+    </plurals>
+
+    <!-- Rutin formu -->
+    <string name="routine_new_title">Yeni rutin</string>
+    <string name="routine_edit_title">Rutini düzenle</string>
+    <string name="routine_name">Rutin adı</string>
+    <string name="routine_name_hint">örn. Push Day</string>
+    <string name="routine_note">Not (isteğe bağlı)</string>
+    <string name="routine_exercises">Hareketler (%d)</string>
+    <string name="routine_reorder_hint">Sırayı değiştirmek için tutamaçtan sürükle.</string>
+    <string name="routine_add_exercises">Hareket ekle</string>
+    <string name="routine_drag">Sürükleyerek sırala</string>
+    <string name="routine_exercise_deleted">Silinmiş hareket · rutini başlatınca atlanır</string>
+    <string name="error_routine_exercises_required">En az bir hareket ekle.</string>
+    <string name="routine_delete_action">Rutini sil</string>
+    <string name="routine_delete_title">Rutin silinsin mi?</string>
+    <string name="routine_delete_body">Bu rutinle yaptığın antrenmanlar silinmez.</string>
+    <string name="action_remove">Kaldır</string>
+
+    <!-- Aktif antrenman -->
+    <string name="active_default_name">Antrenman</string>
+    <string name="active_finish">Bitir</string>
+    <string name="active_empty_title">Henüz hareket yok</string>
+    <string name="active_empty_body">Yaptığın hareketleri ekle, her seti yaptıkça kaydet.</string>
+    <string name="active_add_exercise">Hareket ekle</string>
+    <string name="active_add_set">Set ekle</string>
+    <string name="active_col_set">SET</string>
+    <string name="active_col_reps">TEKRAR</string>
+    <string name="active_set_done">Seti tamamla</string>
+    <string name="active_set_undo">Seti geri al</string>
+    <string name="active_delete_set">Seti sil</string>
+    <string name="active_exercise_options">Hareket seçenekleri</string>
+    <string name="active_remove_exercise">Hareketi kaldır</string>
+    <string name="active_discard">Antrenmanı iptal et</string>
+    <string name="active_discard_title">Antrenman iptal edilsin mi?</string>
+    <string name="active_discard_body">Bu antrenmandan hiçbir şey kaydedilmeyecek.</string>
+    <string name="active_discard_confirm">İptal et</string>
+    <string name="active_finish_title">Antrenman bitsin mi?</string>
+    <plurals name="active_pending_sets">
+        <item quantity="one">%d set tamamlanmadı, kaydedilmeyecek.</item>
+        <item quantity="other">%d set tamamlanmadı, kaydedilmeyecek.</item>
+    </plurals>
+    <string name="active_nothing_done_title">Tamamlanan set yok</string>
+    <string name="active_nothing_done_body">Antrenmanı kaydetmek için yaptığın setlerde ✓\'e dokun.</string>
+
     <!-- Profil menüsü -->
     <string name="profile_exercises">Hareketler</string>
     <string name="profile_workouts">Antrenmanlar</string>

@@ -7,7 +7,12 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -31,6 +36,16 @@ fun HomeRoute(viewModel: HomeViewModel = viewModel(factory = HomeViewModel.Facto
 
 @Composable
 fun HomeScreen(state: HomeUiState, modifier: Modifier = Modifier) {
+    val listState = rememberLazyListState()
+    // Yeni antrenman listenin başına eklenince LazyColumn eski ilk kartta kalır ve yeni kayıt ekranın
+    // üstünde gizli kalır. En üstteki kayıt değiştiyse başa dön; sekmeye geri dönünce konum korunur.
+    val topId = state.workouts.firstOrNull()?.id
+    var lastTopId by rememberSaveable { mutableStateOf<Long?>(null) }
+    LaunchedEffect(topId) {
+        if (topId != null && lastTopId != null && topId != lastTopId) listState.scrollToItem(0)
+        if (topId != null) lastTopId = topId
+    }
+
     Column(modifier = modifier.fillMaxSize()) {
         TabHeader(title = stringResource(R.string.home_title))
         when {
@@ -41,6 +56,7 @@ fun HomeScreen(state: HomeUiState, modifier: Modifier = Modifier) {
                 modifier = Modifier.fillMaxWidth(),
             )
             else -> LazyColumn(
+                state = listState,
                 contentPadding = PaddingValues(horizontal = Spacing.screen, vertical = Spacing.s),
                 verticalArrangement = Arrangement.spacedBy(Spacing.m),
             ) {

@@ -36,14 +36,18 @@ import com.example.grandliftbarbell.ui.exercise.deleted.DeletedExercisesRoute
 import com.example.grandliftbarbell.ui.exercise.detail.ExerciseDetailRoute
 import com.example.grandliftbarbell.ui.exercise.edit.ExerciseEditRoute
 import com.example.grandliftbarbell.ui.exercise.list.ExerciseListRoute
+import com.example.grandliftbarbell.ui.exercise.picker.ExercisePickerRoute
+import com.example.grandliftbarbell.ui.exercise.picker.PICKED_EXERCISES_KEY
 import com.example.grandliftbarbell.ui.home.HomeRoute
 import com.example.grandliftbarbell.ui.navigation.Routes
 import com.example.grandliftbarbell.ui.navigation.TopLevelDestination
 import com.example.grandliftbarbell.ui.onboarding.OnboardingRoute
 import com.example.grandliftbarbell.ui.profile.ProfileRoute
+import com.example.grandliftbarbell.ui.routine.RoutineEditRoute
 import com.example.grandliftbarbell.ui.settings.SettingsRoute
 import com.example.grandliftbarbell.ui.theme.GrandLiftTheme
 import com.example.grandliftbarbell.ui.workout.WorkoutTabRoute
+import com.example.grandliftbarbell.ui.workout.active.ActiveWorkoutRoute
 
 /** Uygulamanın kökü. Profil yoksa (ilk açılış) onboarding, varsa ana uygulama. */
 @Composable
@@ -86,10 +90,10 @@ private fun MainApp(navController: NavHostController = rememberNavController()) 
             composable<Routes.Home> { HomeRoute() }
             composable<Routes.Workout> {
                 WorkoutTabRoute(
-                    // TODO(faz 2): aktif antrenman ve rutin düzenleme ekranlarına yönlendir
-                    onStartEmptyWorkout = {},
-                    onNewRoutine = {},
-                    onStartRoutine = {},
+                    onStartEmptyWorkout = { navController.navigate(Routes.ActiveWorkout()) },
+                    onNewRoutine = { navController.navigate(Routes.RoutineEdit()) },
+                    onEditRoutine = { navController.navigate(Routes.RoutineEdit(it)) },
+                    onStartRoutine = { navController.navigate(Routes.ActiveWorkout(it)) },
                 )
             }
             composable<Routes.Profile> {
@@ -124,6 +128,37 @@ private fun MainApp(navController: NavHostController = rememberNavController()) 
                             navController.navigateUp()
                         }
                     },
+                )
+            }
+            composable<Routes.ExercisePicker> {
+                ExercisePickerRoute(
+                    onClose = navController::navigateUp,
+                    onDone = { ids ->
+                        navController.previousBackStackEntry?.savedStateHandle
+                            ?.set(PICKED_EXERCISES_KEY, ids.toLongArray())
+                        navController.navigateUp()
+                    },
+                    onCreateExercise = { navController.navigate(Routes.ExerciseEdit()) },
+                )
+            }
+
+            // Rutinler ve antrenman kaydı
+            composable<Routes.RoutineEdit> { entry ->
+                RoutineEditRoute(
+                    onDone = navController::navigateUp,
+                    onAddExercises = { navController.navigate(Routes.ExercisePicker) },
+                    resultHandle = entry.savedStateHandle,
+                )
+            }
+            composable<Routes.ActiveWorkout> { entry ->
+                ActiveWorkoutRoute(
+                    onClosed = { saved ->
+                        navController.popBackStack()
+                        // Kaydedilen antrenman Ana Sayfa'da en üstte görünür.
+                        if (saved) navController.navigateToTab(TopLevelDestination.HOME)
+                    },
+                    onAddExercises = { navController.navigate(Routes.ExercisePicker) },
+                    resultHandle = entry.savedStateHandle,
                 )
             }
             composable<Routes.DeletedExercises> {

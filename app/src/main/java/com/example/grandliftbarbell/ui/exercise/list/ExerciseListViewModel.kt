@@ -10,9 +10,9 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.grandliftbarbell.domain.model.Exercise
 import com.example.grandliftbarbell.domain.model.MuscleGroup
-import com.example.grandliftbarbell.domain.model.exerciseNameKey
 import com.example.grandliftbarbell.domain.repository.ExerciseRepository
 import com.example.grandliftbarbell.ui.common.appContainer
+import com.example.grandliftbarbell.ui.exercise.filterBy
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -45,13 +45,9 @@ class ExerciseListViewModel(repository: ExerciseRepository) : ViewModel() {
             snapshotFlow { query },
             snapshotFlow { selectedGroup },
         ) { all, deleted, q, group ->
-            val key = exerciseNameKey(q)
             ExerciseListUiState(
                 isLoading = false,
-                exercises = all.filter { exercise ->
-                    (key.isEmpty() || exerciseNameKey(exercise.name).contains(key)) &&
-                        (group == null || exercise.primaryMuscles.any { it.group == group })
-                },
+                exercises = all.filterBy(q, group),
                 totalCount = all.size,
                 selectedGroup = group,
                 deletedCount = deleted.size,

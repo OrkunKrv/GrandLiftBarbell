@@ -26,6 +26,25 @@ object Routes {
         }
     }
     @Serializable data object DeletedExercises
+
+    /** Çoklu hareket seçici. Sonucu çağıran ekrana `PICKED_EXERCISES_KEY` ile döner. */
+    @Serializable data object ExercisePicker
+
+    // Rutinler ve antrenman kaydı
+
+    /** [routineId] = [NEW] ise yeni rutin, değilse düzenleme. */
+    @Serializable data class RoutineEdit(val routineId: Long = NEW) {
+        companion object {
+            const val NEW = 0L
+        }
+    }
+
+    /** [routineId] = [EMPTY] ise boş antrenman, değilse o rutinden başlatılır. */
+    @Serializable data class ActiveWorkout(val routineId: Long = EMPTY) {
+        companion object {
+            const val EMPTY = 0L
+        }
+    }
 }
 
 /** Alt bardaki sekmeler, Hevy'deki gibi: Ana Sayfa · Antrenman · Profil. */

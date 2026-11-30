@@ -4,32 +4,20 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TextField
-import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -41,7 +29,8 @@ import com.example.grandliftbarbell.domain.model.MuscleGroup
 import com.example.grandliftbarbell.ui.common.EmptyState
 import com.example.grandliftbarbell.ui.common.GrandLiftTopBar
 import com.example.grandliftbarbell.ui.common.TopBarIconButton
-import com.example.grandliftbarbell.ui.common.label
+import com.example.grandliftbarbell.ui.exercise.ExerciseSearchField
+import com.example.grandliftbarbell.ui.exercise.MuscleGroupFilter
 import com.example.grandliftbarbell.ui.exercise.exerciseSubtitle
 import com.example.grandliftbarbell.ui.theme.GrandLiftBarbellTheme
 import com.example.grandliftbarbell.ui.theme.GrandLiftTheme
@@ -114,12 +103,12 @@ fun ExerciseListScreen(
                 return@Column
             }
 
-            SearchField(
+            ExerciseSearchField(
                 query = query,
                 onQueryChange = onQueryChange,
                 modifier = Modifier.padding(horizontal = Spacing.screen, vertical = Spacing.xs),
             )
-            GroupFilter(selected = state.selectedGroup, onClick = onGroupClick)
+            MuscleGroupFilter(selected = state.selectedGroup, onClick = onGroupClick)
 
             if (state.exercises.isEmpty()) {
                 EmptyState(
@@ -137,71 +126,6 @@ fun ExerciseListScreen(
             }
         }
     }
-}
-
-@Composable
-private fun SearchField(query: String, onQueryChange: (String) -> Unit, modifier: Modifier = Modifier) {
-    TextField(
-        value = query,
-        onValueChange = onQueryChange,
-        modifier = modifier.fillMaxWidth(),
-        placeholder = { Text(stringResource(R.string.exercises_search)) },
-        leadingIcon = { Icon(painterResource(R.drawable.ic_search), contentDescription = null) },
-        trailingIcon = {
-            if (query.isNotEmpty()) {
-                IconButton(onClick = { onQueryChange("") }) {
-                    Icon(painterResource(R.drawable.ic_close), contentDescription = stringResource(R.string.action_clear))
-                }
-            }
-        },
-        singleLine = true,
-        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-        shape = MaterialTheme.shapes.medium,
-        colors = TextFieldDefaults.colors(
-            focusedContainerColor = MaterialTheme.colorScheme.surfaceContainer,
-            unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainer,
-            focusedIndicatorColor = Color.Transparent,
-            unfocusedIndicatorColor = Color.Transparent,
-            unfocusedLeadingIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
-            focusedLeadingIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
-        ),
-    )
-}
-
-@Composable
-private fun GroupFilter(selected: MuscleGroup?, onClick: (MuscleGroup?) -> Unit) {
-    LazyRow(
-        contentPadding = PaddingValues(horizontal = Spacing.screen),
-        horizontalArrangement = Arrangement.spacedBy(Spacing.s),
-    ) {
-        item {
-            GroupChip(stringResource(R.string.exercises_filter_all), selected == null) { onClick(null) }
-        }
-        items(MuscleGroup.entries) { group ->
-            GroupChip(stringResource(group.label), selected == group) { onClick(group) }
-        }
-    }
-}
-
-@Composable
-private fun GroupChip(text: String, selected: Boolean, onClick: () -> Unit) {
-    FilterChip(
-        selected = selected,
-        onClick = onClick,
-        label = { Text(text) },
-        shape = MaterialTheme.shapes.small,
-        colors = FilterChipDefaults.filterChipColors(
-            selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-            selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
-            labelColor = MaterialTheme.colorScheme.onSurfaceVariant,
-        ),
-        border = FilterChipDefaults.filterChipBorder(
-            enabled = true,
-            selected = selected,
-            borderColor = MaterialTheme.colorScheme.outline,
-            selectedBorderColor = Color.Transparent,
-        ),
-    )
 }
 
 /** Alfabetik liste; her baş harf için küçük bir başlık. */

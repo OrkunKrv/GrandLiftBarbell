@@ -1,8 +1,8 @@
 package com.example.grandliftbarbell.ui.workout
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -15,12 +15,14 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -41,6 +43,7 @@ import com.example.grandliftbarbell.ui.theme.Spacing
 fun WorkoutTabRoute(
     onStartEmptyWorkout: () -> Unit,
     onNewRoutine: () -> Unit,
+    onEditRoutine: (routineId: Long) -> Unit,
     onStartRoutine: (routineId: Long) -> Unit,
     viewModel: WorkoutTabViewModel = viewModel(factory = WorkoutTabViewModel.Factory),
 ) {
@@ -49,6 +52,7 @@ fun WorkoutTabRoute(
         state = state,
         onStartEmptyWorkout = onStartEmptyWorkout,
         onNewRoutine = onNewRoutine,
+        onEditRoutine = onEditRoutine,
         onStartRoutine = onStartRoutine,
     )
 }
@@ -58,6 +62,7 @@ fun WorkoutTabScreen(
     state: WorkoutTabUiState,
     onStartEmptyWorkout: () -> Unit,
     onNewRoutine: () -> Unit,
+    onEditRoutine: (routineId: Long) -> Unit,
     onStartRoutine: (routineId: Long) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -107,6 +112,7 @@ fun WorkoutTabScreen(
             RoutineCard(
                 routine = routine,
                 onStart = { onStartRoutine(routine.id) },
+                onEdit = { onEditRoutine(routine.id) },
                 modifier = Modifier.padding(horizontal = Spacing.screen, vertical = Spacing.xs + 2.dp),
             )
         }
@@ -114,19 +120,30 @@ fun WorkoutTabScreen(
 }
 
 @Composable
-private fun RoutineCard(routine: Routine, onStart: () -> Unit, modifier: Modifier = Modifier) {
+private fun RoutineCard(routine: Routine, onStart: () -> Unit, onEdit: () -> Unit, modifier: Modifier = Modifier) {
     Surface(
         modifier = modifier.fillMaxWidth(),
         color = MaterialTheme.colorScheme.surfaceContainer,
         shape = MaterialTheme.shapes.medium,
     ) {
-        Column(modifier = Modifier.padding(Spacing.l)) {
-            Text(
-                text = routine.name,
-                style = MaterialTheme.typography.titleMedium,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
+        Column(modifier = Modifier.padding(start = Spacing.l, end = Spacing.xs, top = Spacing.xs, bottom = Spacing.l)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = routine.name,
+                    style = MaterialTheme.typography.titleMedium,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f),
+                )
+                IconButton(onClick = onEdit) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_edit),
+                        contentDescription = stringResource(R.string.routine_edit_title),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(18.dp),
+                    )
+                }
+            }
             if (routine.exercises.isNotEmpty()) {
                 Text(
                     text = routine.exercises.joinToString { it.name },
@@ -134,7 +151,7 @@ private fun RoutineCard(routine: Routine, onStart: () -> Unit, modifier: Modifie
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.padding(top = Spacing.xs),
+                    modifier = Modifier.padding(end = Spacing.m),
                 )
             }
             Button(
@@ -142,7 +159,7 @@ private fun RoutineCard(routine: Routine, onStart: () -> Unit, modifier: Modifie
                 shape = MaterialTheme.shapes.small,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(top = Spacing.m),
+                    .padding(top = Spacing.m, end = Spacing.m),
             ) {
                 Text(stringResource(R.string.workout_start_routine))
             }
@@ -176,6 +193,7 @@ private fun WorkoutTabScreenPreview() {
             state = WorkoutTabUiState(isLoading = false, routines = PreviewData.routines),
             onStartEmptyWorkout = {},
             onNewRoutine = {},
+            onEditRoutine = {},
             onStartRoutine = {},
         )
     }

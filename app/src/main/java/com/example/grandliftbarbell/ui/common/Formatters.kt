@@ -65,3 +65,12 @@ fun formatShortDate(instant: Instant, zone: ZoneId = ZoneId.systemDefault()): St
     val locale = LocalConfiguration.current.locales[0]
     return DateTimeFormatter.ofPattern("d MMM", locale).format(instant.atZone(zone))
 }
+
+/** Aktif antrenman sayacı: 245 -> "4:05", 3725 -> "1:02:05". */
+fun formatElapsed(totalSeconds: Long): String {
+    val s = totalSeconds.coerceAtLeast(0)
+    val h = s / 3600
+    val m = (s % 3600) / 60
+    val sec = s % 60
+    return if (h > 0) "%d:%02d:%02d".format(Locale.ROOT, h, m, sec) else "%d:%02d".format(Locale.ROOT, m, sec)
+}

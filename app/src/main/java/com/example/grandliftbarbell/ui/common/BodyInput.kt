@@ -20,39 +20,14 @@ object BodyInput {
     }
 
     /** Boy kutusu: sadece rakam, en fazla 3 hane. */
-    fun filterHeight(text: String): String = text.filter { it in '0'..'9' }.take(3)
+    fun filterHeight(text: String): String = NumberInput.filterInt(text, maxDigits = 3)
 
-    /**
-     * Kilo kutusu: en fazla 3 hane, tek ondalık ayracı (nokta ya da virgül; TR klavyede virgül çıkar)
-     * ve ayraçtan sonra en fazla 1 hane. Kurala uymayan karakterler atılır.
-     */
-    fun filterWeight(text: String): String {
-        val out = StringBuilder()
-        var intDigits = 0
-        var separatorSeen = false
-        var decimals = 0
-        for (c in text) {
-            when {
-                c in '0'..'9' && !separatorSeen -> if (intDigits < 3) {
-                    out.append(c)
-                    intDigits++
-                }
-                c in '0'..'9' -> if (decimals < 1) {
-                    out.append(c)
-                    decimals++
-                }
-                (c == '.' || c == ',') && !separatorSeen && intDigits > 0 -> {
-                    out.append(c)
-                    separatorSeen = true
-                }
-            }
-        }
-        return out.toString()
-    }
+    /** Kilo kutusu: en fazla 3 hane ve 1 ondalık. */
+    fun filterWeight(text: String): String = NumberInput.filterDecimal(text, maxIntDigits = 3, maxDecimals = 1)
 
     fun parseHeight(text: String): Int? = text.toIntOrNull()
 
-    fun parseWeight(text: String): Double? = text.replace(',', '.').toDoubleOrNull()
+    fun parseWeight(text: String): Double? = NumberInput.parseDecimal(text)
 
     fun isValidHeight(text: String): Boolean = parseHeight(text)?.let { it in HEIGHT_CM_RANGE } == true
 
