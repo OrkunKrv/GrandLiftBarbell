@@ -57,6 +57,21 @@
     <string name="action_ok">Tamam</string>
     <string name="action_clear">Temizle</string>
 
+    <!-- Onboarding -->
+    <string name="onboarding_title">Profilini oluştur</string>
+    <string name="onboarding_body">Barfiks, dips gibi vücut ağırlığı hareketlerinde hacim hesaplanırken kilon yüke eklenir. Bilgilerin sadece bu cihazda tutulur, sonra Ayarlar\'dan değiştirebilirsin.</string>
+    <string name="onboarding_start">Başla</string>
+
+    <!-- Ayarlar -->
+    <string name="settings_title">Ayarlar</string>
+    <string name="settings_units">Birimler</string>
+    <string name="settings_weight_unit">Ağırlık birimi</string>
+    <string name="settings_weight_unit_hint">Geçmiş antrenmanlar da bu birimle gösterilir.</string>
+    <string name="settings_body">Vücut</string>
+    <string name="settings_body_hint">Vücut ağırlığı hareketlerinin hacminde kullanılır. Geçmiş antrenmanlar o günkü kiloyla kalır.</string>
+    <string name="error_height_range">%1$d ile %2$d cm arasında bir boy gir.</string>
+    <string name="error_weight_range">%1$d ile %2$d %3$s arasında bir kilo gir.</string>
+
     <!-- Profil menüsü -->
     <string name="profile_exercises">Hareketler</string>
     <string name="profile_workouts">Antrenmanlar</string>

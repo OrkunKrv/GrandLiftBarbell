@@ -24,7 +24,8 @@ kamera ile hareket formu değerlendirmesi.
 
 Domain modelleri, repository arayüzleri (sözleşme) ve bellekte çalışan fake implementasyonlar hazır.
 Frontend iskeleti hazır: tema, navigasyon (alt bar: Ana Sayfa · Antrenman · Profil) ve fake veriyle çalışan
-ilk üç sekme ekranı, hareket kütüphanesi (liste, detay, ekle/düzenle, sil, Silinenler). Room implementasyonu henüz yok.
+ilk üç sekme ekranı, hareket kütüphanesi (liste, detay, ekle/düzenle, sil, Silinenler), onboarding ve Ayarlar.
+Room implementasyonu henüz yok.
 
 ### İş bölümü
 - **Frontend:** Compose ekranları + ViewModel'ler (`ui/`).
@@ -170,7 +171,7 @@ Metinler koda gömülmeden string kaynaklarından okunur.
 | Faz | İçerik | Durum |
 |---|---|---|
 | 0 | Proje kurulumu, GitHub reposu, bu doküman | Tamam |
-| 1 | Room altyapısı, onboarding (boy/kilo), Exercise CRUD (soft delete + geri getirme), hareket kütüphanesi, kg/lb ayarı, TR/EN stringler | Devam ediyor (UI: hareket kütüphanesi hazır; onboarding, ayarlar ve Room bekliyor) |
+| 1 | Room altyapısı, onboarding (boy/kilo), Exercise CRUD (soft delete + geri getirme), hareket kütüphanesi, kg/lb ayarı, TR/EN stringler | Devam ediyor (UI tamam: hareket kütüphanesi, onboarding, ayarlar; Room bekliyor) |
 | 2 | Rutin ("Push Day") + antrenman kaydı (set/ağırlık/tekrar) | Bekliyor |
 | 3 | Kas anatomisi görseli + hareket detay ekranı | Bekliyor |
 | 4 | Geçmiş + altıgen grafik | Bekliyor |
@@ -204,6 +205,9 @@ Metinler koda gömülmeden string kaynaklarından okunur.
 | 21 | Profil sekmesi | Boy/kilo, "Hareketler" girişi ve altında geçmişteki tüm antrenmanlar |
 | 22 | Hareket detayı ölçüleri | En ağır kilo, tahmini 1RM (Epley: yük × (1 + tekrar/30)), en iyi set hacmi, antrenman hacmi. Vücut ağırlığı hareketlerinde en çok tekrar, toplam tekrar, antrenman hacmi |
 | 23 | Silme arayüzde nerede | Detay ekranında değil, düzenleme formunun en altında. "Silinen hareketler" hareket listesinin altında küçük bir satır |
+| 24 | Onboarding akışı | Tek ekran: ağırlık birimi, boy (cm), kilo. Profil yoksa uygulama onboarding ile açılır, kaydedilince ana ekrana geçer. İlk seçili birim cihaz bölgesine göre (ABD vb. lb, diğerleri kg) |
+| 25 | Boy/kilo sınırları | Boy 100–250 cm (sadece cm). Kilo 30–300 kg / 66–660 lb, 1 ondalık; nokta ve virgül kabul edilir |
+| 26 | Ayarlar | Profil sekmesindeki menüden açılır: ağırlık birimi (anında uygulanır), boy ve kilo (dokununca düzenleme penceresi). Kilo değişince geçmiş antrenmanlar etkilenmez |
 
 ## 9. Henüz Netleşmeyenler
 

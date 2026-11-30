@@ -13,6 +13,7 @@ object Routes {
     @Serializable data object Home
     @Serializable data object Workout
     @Serializable data object Profile
+    @Serializable data object Settings
 
     // Hareket kütüphanesi
     @Serializable data object ExerciseList

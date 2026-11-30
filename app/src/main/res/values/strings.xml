@@ -59,6 +59,21 @@
     <string name="action_ok">OK</string>
     <string name="action_clear">Clear</string>
 
+    <!-- Onboarding -->
+    <string name="onboarding_title">Set up your profile</string>
+    <string name="onboarding_body">Your body weight is added to the load of bodyweight exercises like pull-ups and dips when volume is calculated. Everything stays on this device, and you can change it later in Settings.</string>
+    <string name="onboarding_start">Get started</string>
+
+    <!-- Ayarlar -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_units">Units</string>
+    <string name="settings_weight_unit">Weight unit</string>
+    <string name="settings_weight_unit_hint">Past workouts are shown in this unit too.</string>
+    <string name="settings_body">Body</string>
+    <string name="settings_body_hint">Used for bodyweight exercise volume. Past workouts keep the weight recorded on that day.</string>
+    <string name="error_height_range">Enter a height between %1$d and %2$d cm.</string>
+    <string name="error_weight_range">Enter a weight between %1$d and %2$d %3$s.</string>
+
     <!-- Profil menüsü -->
     <string name="profile_exercises">Exercises</string>
     <string name="profile_workouts">Workouts</string>

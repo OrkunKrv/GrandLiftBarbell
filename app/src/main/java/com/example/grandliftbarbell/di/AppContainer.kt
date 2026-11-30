@@ -29,9 +29,14 @@ interface AppContainer {
 /**
  * Bellekte çalışan sahte repository'ler. Uygulama kapanınca veri kaybolur.
  *
- * @param withSampleData `true` ise örnek hareket/rutin/antrenman ve onboarding'i tamamlanmış profil ile açılır.
+ * @param withSampleData `true` ise örnek hareket/rutin/antrenman ile açılır.
+ * @param skipOnboarding `true` ise onboarding'i tamamlanmış örnek profille açılır. Onboarding ekranını
+ * denemek için `FakeAppContainer(skipOnboarding = false)` verin.
  */
-class FakeAppContainer(withSampleData: Boolean = true) : AppContainer {
+class FakeAppContainer(
+    withSampleData: Boolean = true,
+    skipOnboarding: Boolean = withSampleData,
+) : AppContainer {
 
     private val fakeExercises = FakeExerciseRepository(
         initial = if (withSampleData) SampleData.exercises else emptyList(),
@@ -49,6 +54,6 @@ class FakeAppContainer(withSampleData: Boolean = true) : AppContainer {
         onRoutineDeleted = fakeWorkouts::detachRoutine,
     )
     override val userProfileRepository: UserProfileRepository =
-        FakeUserProfileRepository(initial = if (withSampleData) SampleData.profile else null)
+        FakeUserProfileRepository(initial = if (skipOnboarding) SampleData.profile else null)
     override val settingsRepository: SettingsRepository = FakeSettingsRepository()
 }

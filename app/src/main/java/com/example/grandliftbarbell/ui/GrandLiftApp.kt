@@ -1,5 +1,7 @@
 package com.example.grandliftbarbell.ui
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -19,6 +21,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavDestination
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavDestination.Companion.hierarchy
@@ -35,13 +39,27 @@ import com.example.grandliftbarbell.ui.exercise.list.ExerciseListRoute
 import com.example.grandliftbarbell.ui.home.HomeRoute
 import com.example.grandliftbarbell.ui.navigation.Routes
 import com.example.grandliftbarbell.ui.navigation.TopLevelDestination
+import com.example.grandliftbarbell.ui.onboarding.OnboardingRoute
 import com.example.grandliftbarbell.ui.profile.ProfileRoute
+import com.example.grandliftbarbell.ui.settings.SettingsRoute
 import com.example.grandliftbarbell.ui.theme.GrandLiftTheme
 import com.example.grandliftbarbell.ui.workout.WorkoutTabRoute
 
-/** Uygulamanın kökü: alt bar + ekranlar arası geçiş. */
+/** Uygulamanın kökü. Profil yoksa (ilk açılış) onboarding, varsa ana uygulama. */
 @Composable
-fun GrandLiftApp(navController: NavHostController = rememberNavController()) {
+fun GrandLiftApp(appViewModel: AppViewModel = viewModel(factory = AppViewModel.Factory)) {
+    val start by appViewModel.start.collectAsStateWithLifecycle()
+    when (start) {
+        // Room'dan profil okunana kadar boş zemin; onboarding bir an görünüp kaybolmasın.
+        AppStart.LOADING -> Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background))
+        AppStart.ONBOARDING -> OnboardingRoute()
+        AppStart.READY -> MainApp()
+    }
+}
+
+/** Alt bar + ekranlar arası geçiş. */
+@Composable
+private fun MainApp(navController: NavHostController = rememberNavController()) {
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = backStackEntry?.destination
     // Alt bar sadece sekme ekranlarında görünür; aktif antrenman, hareket detayı gibi ekranlarda gizlenir.
@@ -75,8 +93,12 @@ fun GrandLiftApp(navController: NavHostController = rememberNavController()) {
                 )
             }
             composable<Routes.Profile> {
-                ProfileRoute(onOpenExercises = { navController.navigate(Routes.ExerciseList) })
+                ProfileRoute(
+                    onOpenExercises = { navController.navigate(Routes.ExerciseList) },
+                    onOpenSettings = { navController.navigate(Routes.Settings) },
+                )
             }
+            composable<Routes.Settings> { SettingsRoute(onBack = navController::navigateUp) }
 
             // Hareket kütüphanesi
             composable<Routes.ExerciseList> {

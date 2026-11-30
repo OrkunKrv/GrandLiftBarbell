@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -41,20 +42,26 @@ import com.example.grandliftbarbell.ui.theme.Spacing
 import com.example.grandliftbarbell.ui.theme.tabular
 
 /**
- * Profil sekmesi: boy/kilo, alt ekranlara girişler ("Hareketler") ve geçmişteki tüm antrenmanlar.
- * İstatistik (altıgen grafik), takvim ve ayarlar sonraki adımlarda menüye eklenecek.
+ * Profil sekmesi: boy/kilo, alt ekranlara girişler ("Hareketler", "Ayarlar") ve geçmişteki tüm antrenmanlar.
+ * İstatistik (altıgen grafik) ve takvim sonraki adımlarda menüye eklenecek.
  */
 @Composable
 fun ProfileRoute(
     onOpenExercises: () -> Unit,
+    onOpenSettings: () -> Unit,
     viewModel: ProfileViewModel = viewModel(factory = ProfileViewModel.Factory),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    ProfileScreen(state = state, onOpenExercises = onOpenExercises)
+    ProfileScreen(state = state, onOpenExercises = onOpenExercises, onOpenSettings = onOpenSettings)
 }
 
 @Composable
-fun ProfileScreen(state: ProfileUiState, onOpenExercises: () -> Unit, modifier: Modifier = Modifier) {
+fun ProfileScreen(
+    state: ProfileUiState,
+    onOpenExercises: () -> Unit,
+    onOpenSettings: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     LazyColumn(
         modifier = modifier.fillMaxSize(),
         contentPadding = PaddingValues(bottom = Spacing.l),
@@ -81,6 +88,8 @@ fun ProfileScreen(state: ProfileUiState, onOpenExercises: () -> Unit, modifier: 
             ) {
                 Column {
                     MenuRow(title = stringResource(R.string.profile_exercises), onClick = onOpenExercises)
+                    HorizontalDivider(color = GrandLiftTheme.colors.divider, modifier = Modifier.padding(start = Spacing.l))
+                    MenuRow(title = stringResource(R.string.settings_title), onClick = onOpenSettings)
                 }
             }
         }
@@ -176,6 +185,7 @@ private fun ProfileScreenPreview() {
         ProfileScreen(
             ProfileUiState(isLoading = false, profile = PreviewData.profile, workouts = PreviewData.workouts),
             onOpenExercises = {},
+            onOpenSettings = {},
         )
     }
 }
