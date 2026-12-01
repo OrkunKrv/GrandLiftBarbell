@@ -106,6 +106,8 @@
     <string name="active_add_exercise">Add exercise</string>
     <string name="active_add_set">Add set</string>
     <string name="active_col_set">SET</string>
+    <string name="active_col_previous">PREVIOUS</string>
+    <string name="active_use_previous">Use previous values</string>
     <string name="active_col_reps">REPS</string>
     <string name="active_set_done">Mark set done</string>
     <string name="active_set_undo">Mark set not done</string>

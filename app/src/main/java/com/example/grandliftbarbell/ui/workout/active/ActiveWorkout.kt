@@ -9,6 +9,7 @@ import com.example.grandliftbarbell.domain.model.WorkoutDraft
 import com.example.grandliftbarbell.domain.model.WorkoutSession
 import com.example.grandliftbarbell.domain.model.volumeKg
 import com.example.grandliftbarbell.ui.common.NumberInput
+import com.example.grandliftbarbell.ui.exercise.detail.exerciseSessions
 import java.time.Duration
 import java.time.Instant
 import java.util.Locale
@@ -20,8 +21,9 @@ import java.util.Locale
  * kg'a çevirme sadece kaydederken yapılır. Vücut ağırlığı hareketlerinde [weight] eklenen ağırlıktır.
  *
  * @property id Ekrandaki kimlik (Compose key). Veritabanı id'si değil.
- * @property savedWeightKg Düzenlenen antrenmanda setin kayıtlı ağırlığı. Kutudaki metin hâlâ
- *   [savedWeightText] ise bu değer aynen kullanılır; yuvarlanmış metni geri çevirmek kg'ı kaydırırdı.
+ * @property savedWeightKg Kutuya hazır bir kg değerinden yazılan ağırlık (düzenlenen antrenmanın kaydı ya da
+ *   "Önceki" sütunundan doldurma). Kutudaki metin hâlâ [savedWeightText] ise bu değer aynen kullanılır;
+ *   yuvarlanmış metni geri çevirmek kg'ı kaydırırdı (örn. lb gösteriminde).
  */
 data class ActiveSet(
     val id: Long,
@@ -116,9 +118,7 @@ fun WorkoutSession.toActiveExercises(
         id = newId(),
         exercise = item.exercise,
         sets = item.sets.map { set ->
-            val text = NumberInput.formatDecimal(unit.fromKg(set.weightKg), maxDecimals = 2, locale = locale)
-                .takeUnless { set.weightKg == 0.0 }
-                .orEmpty()
+            val text = weightText(set.weightKg, unit, locale)
             ActiveSet(
                 id = newId(),
                 weight = text,
@@ -145,3 +145,30 @@ fun buildEditedDraft(original: WorkoutSession, exercises: List<ActiveExercise>, 
         bodyWeightKg = original.bodyWeightKg,
         exercises = exercises.completed(unit).map { SessionExerciseDraft(it.exercise.id, it.sets) },
     )
+
+/** Ağırlık kutusuna yazılacak metin, kullanıcının biriminde ve 2 ondalığa kadar. 0 kg boş kutu demek. */
+fun weightText(kg: Double, unit: WeightUnit, locale: Locale = Locale.getDefault()): String =
+    if (kg == 0.0) "" else NumberInput.formatDecimal(unit.fromKg(kg), maxDecimals = 2, locale = locale)
+
+/**
+ * "Önceki" sütunu: her hareketin, [before] anından önceki en yeni antrenmandaki setleri.
+ * Düzenlenen antrenmanın kendisi ([excludeWorkoutId]) sayılmaz. Aynı hareket o antrenmanda iki kez
+ * yapıldıysa setleri sırayla birleşir. Hareket daha önce hiç yapılmadıysa anahtarı yoktur.
+ */
+fun previousSets(
+    exerciseIds: Collection<Long>,
+    workouts: List<WorkoutSession>,
+    before: Instant,
+    excludeWorkoutId: Long? = null,
+): Map<Long, List<SetEntry>> {
+    val earlier = workouts.filter { it.startedAt < before && it.id != excludeWorkoutId }
+    return exerciseIds.toSet()
+        .mapNotNull { id -> exerciseSessions(id, earlier).firstOrNull()?.let { id to it.sets } }
+        .toMap()
+}
+
+/** Önceki setin değerlerini kutulara yazar. ✓ durumu değişmez; kg değeri yuvarlanmadan korunur. */
+fun ActiveSet.filledFrom(previous: SetEntry, unit: WeightUnit, locale: Locale = Locale.getDefault()): ActiveSet {
+    val text = weightText(previous.weightKg, unit, locale)
+    return copy(weight = text, reps = previous.reps.toString(), savedWeightKg = previous.weightKg, savedWeightText = text)
+}

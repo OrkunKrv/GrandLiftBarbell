@@ -162,4 +162,65 @@ class ActiveWorkoutTest {
         assertEquals(1, exercises.pendingSetCount())
         assertEquals(1, exercises.completed(WeightUnit.KG)[0].sets.size)
     }
+
+    // ---------- "Önceki" sütunu ----------
+
+    private fun workoutOn(id: Long, date: String, vararg items: SessionExercise) = WorkoutSession(
+        id = id, routineId = null, name = "W$id", startedAt = Instant.parse(date), durationMinutes = 60,
+        note = "", bodyWeightKg = 80.0, exercises = items.toList(),
+    )
+
+    @Test
+    fun `previous sets come from the latest earlier workout with the exercise`() {
+        val workouts = listOf(
+            workoutOn(3, "2026-11-28T10:00:00Z", SessionExercise(pullUp, listOf(SetEntry(0.0, 9)))),
+            workoutOn(2, "2026-11-25T10:00:00Z", SessionExercise(bench, listOf(SetEntry(70.0, 8), SetEntry(72.5, 6)))),
+            workoutOn(1, "2026-11-20T10:00:00Z", SessionExercise(bench, listOf(SetEntry(60.0, 10)))),
+        )
+        val previous = previousSets(listOf(bench.id, pullUp.id, 999L), workouts, before = Instant.parse("2026-12-01T10:00:00Z"))
+        assertEquals(listOf(SetEntry(70.0, 8), SetEntry(72.5, 6)), previous[bench.id])
+        assertEquals(listOf(SetEntry(0.0, 9)), previous[pullUp.id])
+        assertFalse(previous.containsKey(999L)) // hiç yapılmamış hareket
+    }
+
+    @Test
+    fun `editing a workout looks at the one before it, not at itself or later ones`() {
+        val edited = workoutOn(2, "2026-11-25T10:00:00Z", SessionExercise(bench, listOf(SetEntry(70.0, 8))))
+        val workouts = listOf(
+            workoutOn(3, "2026-11-28T10:00:00Z", SessionExercise(bench, listOf(SetEntry(80.0, 3)))),
+            edited,
+            workoutOn(1, "2026-11-20T10:00:00Z", SessionExercise(bench, listOf(SetEntry(60.0, 10)))),
+        )
+        val previous = previousSets(listOf(bench.id), workouts, before = edited.startedAt, excludeWorkoutId = edited.id)
+        assertEquals(listOf(SetEntry(60.0, 10)), previous[bench.id])
+    }
+
+    @Test
+    fun `same exercise twice in the previous workout is merged in order`() {
+        val workouts = listOf(
+            workoutOn(
+                1, "2026-11-20T10:00:00Z",
+                SessionExercise(bench, listOf(SetEntry(60.0, 10))),
+                SessionExercise(bench, listOf(SetEntry(50.0, 12))),
+            ),
+        )
+        val previous = previousSets(listOf(bench.id), workouts, before = Instant.parse("2026-12-01T10:00:00Z"))
+        assertEquals(listOf(SetEntry(60.0, 10), SetEntry(50.0, 12)), previous[bench.id])
+    }
+
+    @Test
+    fun `filling from previous keeps the exact kg even in lb`() {
+        val filled = ActiveSet(1, isDone = false).filledFrom(SetEntry(61.235, 5), WeightUnit.LB, Locale.US)
+        assertEquals("135", filled.weight)
+        assertEquals("5", filled.reps)
+        assertFalse(filled.isDone)
+        assertEquals(61.235, SetRules.toEntry(filled, WeightUnit.LB)!!.weightKg, 0.0)
+    }
+
+    @Test
+    fun `filling a bodyweight set without added weight leaves the box empty`() {
+        val filled = ActiveSet(1).filledFrom(SetEntry(0.0, 9), WeightUnit.KG, Locale.US)
+        assertEquals("", filled.weight)
+        assertEquals(0.0, SetRules.toEntry(filled, WeightUnit.KG)!!.weightKg, 0.0)
+    }
 }

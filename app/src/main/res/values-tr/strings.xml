@@ -104,6 +104,8 @@
     <string name="active_add_exercise">Hareket ekle</string>
     <string name="active_add_set">Set ekle</string>
     <string name="active_col_set">SET</string>
+    <string name="active_col_previous">ÖNCEKİ</string>
+    <string name="active_use_previous">Önceki değerleri kullan</string>
     <string name="active_col_reps">TEKRAR</string>
     <string name="active_set_done">Seti tamamla</string>
     <string name="active_set_undo">Seti geri al</string>

@@ -62,11 +62,14 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.grandliftbarbell.R
 import com.example.grandliftbarbell.data.fake.SampleData
+import com.example.grandliftbarbell.domain.model.Exercise
+import com.example.grandliftbarbell.domain.model.SetEntry
 import com.example.grandliftbarbell.domain.model.WeightUnit
 import com.example.grandliftbarbell.ui.common.EmptyState
 import com.example.grandliftbarbell.ui.common.GrandLiftTopBar
 import com.example.grandliftbarbell.ui.common.formatDuration
 import com.example.grandliftbarbell.ui.common.formatElapsed
+import com.example.grandliftbarbell.ui.common.formatSet
 import com.example.grandliftbarbell.ui.common.formatVolume
 import com.example.grandliftbarbell.ui.common.unitLabel
 import com.example.grandliftbarbell.ui.exercise.picker.PickedExercisesEffect
@@ -102,6 +105,7 @@ fun ActiveWorkoutRoute(
         onWeightChange = viewModel::onWeightChange,
         onRepsChange = viewModel::onRepsChange,
         onToggleDone = viewModel::toggleDone,
+        onFillFromPrevious = viewModel::fillFromPrevious,
     )
 }
 
@@ -119,6 +123,7 @@ fun ActiveWorkoutScreen(
     onWeightChange: (exerciseId: Long, setId: Long, value: String) -> Unit,
     onRepsChange: (exerciseId: Long, setId: Long, value: String) -> Unit,
     onToggleDone: (exerciseId: Long, setId: Long) -> Unit,
+    onFillFromPrevious: (exerciseId: Long, setId: Long) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var dialog by rememberSaveable { mutableStateOf<WorkoutDialog?>(null) }
@@ -185,6 +190,7 @@ fun ActiveWorkoutScreen(
             items(state.exercises, key = { it.id }) { item ->
                 ExerciseBlock(
                     item = item,
+                    previous = state.previous[item.exercise.id].orEmpty(),
                     unit = state.weightUnit,
                     invalidSetIds = state.invalidSetIds,
                     onRemoveExercise = { onRemoveExercise(item.id) },
@@ -193,6 +199,7 @@ fun ActiveWorkoutScreen(
                     onWeightChange = { setId, value -> onWeightChange(item.id, setId, value) },
                     onRepsChange = { setId, value -> onRepsChange(item.id, setId, value) },
                     onToggleDone = { onToggleDone(item.id, it) },
+                    onFillFromPrevious = { onFillFromPrevious(item.id, it) },
                 )
             }
 
@@ -318,9 +325,13 @@ private fun Stat(label: String, value: String, highlight: Boolean = false) {
 private val SetColumnWidth = 36.dp
 private val DoneColumnWidth = 40.dp
 
+/** "Önceki" sütunu, ağırlık ve tekrar kutularından biraz geniş: "72.5 × 10" sığsın. */
+private const val PreviousColumnWeight = 1.3f
+
 @Composable
 private fun ExerciseBlock(
     item: ActiveExercise,
+    previous: List<SetEntry>,
     unit: WeightUnit,
     invalidSetIds: Set<Long>,
     onRemoveExercise: () -> Unit,
@@ -329,6 +340,7 @@ private fun ExerciseBlock(
     onWeightChange: (setId: Long, value: String) -> Unit,
     onRepsChange: (setId: Long, value: String) -> Unit,
     onToggleDone: (setId: Long) -> Unit,
+    onFillFromPrevious: (setId: Long) -> Unit,
 ) {
     Column(modifier = Modifier.padding(top = Spacing.l)) {
         Row(
@@ -346,13 +358,14 @@ private fun ExerciseBlock(
             ExerciseMenu(onRemove = onRemoveExercise)
         }
 
-        // Sütun başlıkları: SET · KG · TEKRAR · ✓
+        // Sütun başlıkları: SET · ÖNCEKİ · KG · TEKRAR · ✓
         Row(
             modifier = Modifier.padding(horizontal = Spacing.screen, vertical = Spacing.xs),
             horizontalArrangement = Arrangement.spacedBy(Spacing.s),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             ColumnLabel(stringResource(R.string.active_col_set), Modifier.width(SetColumnWidth))
+            ColumnLabel(stringResource(R.string.active_col_previous), Modifier.weight(PreviousColumnWeight))
             // Birim etiketi her dilde "kg"/"lb"; ROOT ile büyütmek Türkçe "i" sorununa da takılmaz.
             val weightLabel = unitLabel(unit).uppercase(Locale.ROOT)
             ColumnLabel(
@@ -376,10 +389,14 @@ private fun ExerciseBlock(
                     SetRow(
                         number = index + 1,
                         set = set,
+                        previous = previous.getOrNull(index),
+                        exercise = item.exercise,
+                        unit = unit,
                         isInvalid = set.id in invalidSetIds || set.isDoneButInvalid,
                         onWeightChange = { onWeightChange(set.id, it) },
                         onRepsChange = { onRepsChange(set.id, it) },
                         onToggleDone = { onToggleDone(set.id) },
+                        onFillFromPrevious = { onFillFromPrevious(set.id) },
                     )
                 }
             }
@@ -473,10 +490,14 @@ private fun SwipeToDeleteSet(onDelete: () -> Unit, content: @Composable () -> Un
 private fun SetRow(
     number: Int,
     set: ActiveSet,
+    previous: SetEntry?,
+    exercise: Exercise,
+    unit: WeightUnit,
     isInvalid: Boolean,
     onWeightChange: (String) -> Unit,
     onRepsChange: (String) -> Unit,
     onToggleDone: () -> Unit,
+    onFillFromPrevious: () -> Unit,
 ) {
     val colors = GrandLiftTheme.colors
     Row(
@@ -492,6 +513,13 @@ private fun SetRow(
             style = MaterialTheme.typography.titleSmall.tabular,
             textAlign = TextAlign.Center,
             modifier = Modifier.width(SetColumnWidth),
+        )
+        PreviousCell(
+            previous = previous,
+            exercise = exercise,
+            unit = unit,
+            onClick = onFillFromPrevious,
+            modifier = Modifier.weight(PreviousColumnWeight),
         )
         SetInput(
             value = set.weight,
@@ -512,6 +540,41 @@ private fun SetRow(
             modifier = Modifier.weight(1f),
         )
         DoneButton(done = set.isDone, onClick = onToggleDone)
+    }
+}
+
+/**
+ * Geçen seferki aynı sıradaki set, soluk renkte. Dokununca değerleri bu setin kutularına yazılır.
+ * Geçen sefer bu kadar set yapılmadıysa (ya da hareket ilk kez yapılıyorsa) "—".
+ */
+@Composable
+private fun PreviousCell(
+    previous: SetEntry?,
+    exercise: Exercise,
+    unit: WeightUnit,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val style = MaterialTheme.typography.bodyMedium.tabular
+    val color = GrandLiftTheme.colors.textTertiary
+    if (previous == null) {
+        Text("—", style = style, color = color, textAlign = TextAlign.Center, modifier = modifier)
+        return
+    }
+    Box(
+        modifier = modifier
+            .height(34.dp)
+            .clip(MaterialTheme.shapes.small)
+            .clickable(onClickLabel = stringResource(R.string.active_use_previous), onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            text = formatSet(previous, exercise, unit, withUnit = false),
+            style = style,
+            color = color,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
     }
 }
 
@@ -627,10 +690,14 @@ private fun ActiveWorkoutScreenPreview() {
                     ActiveExercise(id = 2, exercise = pullUp, sets = listOf(ActiveSet(20, "", ""))),
                 ),
                 invalidSetIds = setOf(20),
+                previous = mapOf(
+                    bench.id to listOf(SetEntry(57.5, 10), SetEntry(57.5, 8)),
+                    pullUp.id to listOf(SetEntry(0.0, 9)),
+                ),
             ),
             onFinish = {}, onDiscard = {}, onAddExercises = {}, onRemoveExercise = {}, onAddSet = {},
             onRemoveSet = { _, _ -> }, onWeightChange = { _, _, _ -> }, onRepsChange = { _, _, _ -> },
-            onToggleDone = { _, _ -> },
+            onToggleDone = { _, _ -> }, onFillFromPrevious = { _, _ -> },
         )
     }
 }

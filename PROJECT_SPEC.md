@@ -202,7 +202,7 @@ Metinler koda gömülmeden string kaynaklarından okunur.
 | 17 | Rutin silme | Gerçek silme; o rutinden yapılmış antrenmanlar kalır, `routineId` null olur |
 | 18 | Alt bar | Hevy gibi 3 sekme: **Ana Sayfa** (son antrenmanlar) · **Antrenman** (hızlı başlat + rutinler) · **Profil** (istatistik, hareketler, takvim, ayarlar girişleri) |
 | 19 | Navigasyon | Navigation Compose, type-safe route'lar (`ui/navigation/Routes.kt`) |
-| 20 | "Önceki" sütunu | Aktif antrenmanda geçen seferki ağırlık/tekrar gösterimi şimdilik yok, sonra eklenecek |
+| 20 | "Önceki" sütunu | Aktif antrenmanda SET ile KG arasında. N. set, o hareketin yapıldığı bir önceki antrenmandaki N. seti gösterir (birimsiz: "60 × 10"); yoksa "—". Düzenlemede, düzenlenen kayıttan önceki antrenmana bakılır. Değere dokununca ağırlık ve tekrar kutulara yazılır (✓ değişmez) |
 | 21 | Profil sekmesi | Boy/kilo, "Hareketler" girişi ve altında geçmişteki tüm antrenmanlar |
 | 22 | Hareket detayı ölçüleri | En ağır kilo, tahmini 1RM (Epley: yük × (1 + tekrar/30)), en iyi set hacmi, antrenman hacmi. Vücut ağırlığı hareketlerinde en çok tekrar, toplam tekrar, antrenman hacmi |
 | 23 | Silme arayüzde nerede | Detay ekranında değil, düzenleme formunun en altında. "Silinen hareketler" hareket listesinin altında küçük bir satır |

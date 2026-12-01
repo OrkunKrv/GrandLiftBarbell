@@ -8,10 +8,14 @@ import com.example.grandliftbarbell.domain.model.Exercise
 import com.example.grandliftbarbell.domain.model.SetEntry
 import com.example.grandliftbarbell.domain.model.WeightUnit
 
-/** "60 kg × 10"; vücut ağırlığı hareketlerinde "+10 kg × 8" ya da "8 tekrar". */
+/**
+ * "60 kg × 10"; vücut ağırlığı hareketlerinde "+10 kg × 8" ya da "8 tekrar".
+ * [withUnit] `false` ise birim yazılmaz ("60 × 10"); birimin sütun başlığında olduğu dar yerler için.
+ */
 @Composable
-fun formatSet(set: SetEntry, exercise: Exercise, unit: WeightUnit): String {
-    val weight = stringResource(R.string.weight_with_unit, formatWeight(set.weightKg, unit), unitLabel(unit))
+fun formatSet(set: SetEntry, exercise: Exercise, unit: WeightUnit, withUnit: Boolean = true): String {
+    val number = formatWeight(set.weightKg, unit)
+    val weight = if (withUnit) stringResource(R.string.weight_with_unit, number, unitLabel(unit)) else number
     return when {
         !exercise.isBodyweight -> stringResource(R.string.set_weight_reps, weight, set.reps)
         set.weightKg > 0 -> stringResource(R.string.set_added_weight_reps, weight, set.reps)

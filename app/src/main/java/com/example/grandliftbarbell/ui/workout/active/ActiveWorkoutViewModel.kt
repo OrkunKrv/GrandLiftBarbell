@@ -11,6 +11,7 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.navigation.toRoute
 import com.example.grandliftbarbell.domain.model.Exercise
+import com.example.grandliftbarbell.domain.model.SetEntry
 import com.example.grandliftbarbell.domain.model.WeightUnit
 import com.example.grandliftbarbell.domain.model.WorkoutSession
 import com.example.grandliftbarbell.domain.repository.ExerciseRepository
@@ -40,6 +41,8 @@ data class ActiveWorkoutUiState(
     val weightUnit: WeightUnit = WeightUnit.KG,
     /** O günkü kilo (snapshot). Vücut ağırlığı hareketlerinin hacmi buna göre. */
     val bodyWeightKg: Double = 0.0,
+    /** "Önceki" sütunu: hareket id'si → bir önceki antrenmandaki setleri. Hiç yapılmamış hareketin anahtarı yok. */
+    val previous: Map<Long, List<SetEntry>> = emptyMap(),
     /** ✓'ye basılmış ama tekrarı girilmemiş setler; kutuları kırmızı çerçeveyle gösterilir. */
     val invalidSetIds: Set<Long> = emptySet(),
     val isSaving: Boolean = false,
@@ -76,12 +79,16 @@ class ActiveWorkoutViewModel(
     /** Düzenleme modunda açılan kayıt. */
     private var original: WorkoutSession? = null
 
+    /** "Önceki" sütunu için geçmiş antrenmanlar; ekran açılırken bir kez okunur. */
+    private var history: List<WorkoutSession> = emptyList()
+
     private var nextId = 1L
     private fun newId() = nextId++
 
     init {
         viewModelScope.launch {
             val unit = settingsRepository.observeWeightUnit().first()
+            history = workoutRepository.observeWorkouts().first()
             if (route.isEdit) {
                 loadForEdit(unit)
                 return@launch
@@ -95,7 +102,7 @@ class ActiveWorkoutViewModel(
                 bodyWeightKg = bodyWeight,
                 // Rutinde sonradan silinmiş hareketler antrenmana gelmez.
                 exercises = routine?.exercises.orEmpty().filterNot { it.isDeleted }.map(::newExercise),
-            )
+            ).withPrevious()
         }
     }
 
@@ -114,7 +121,7 @@ class ActiveWorkoutViewModel(
             weightUnit = unit,
             bodyWeightKg = workout.bodyWeightKg,
             exercises = workout.toActiveExercises(unit, ::newId),
-        )
+        ).withPrevious()
     }
 
     fun onWeightChange(exerciseId: Long, setId: Long, value: String) =
@@ -133,10 +140,28 @@ class ActiveWorkoutViewModel(
         updateSet(exerciseId, setId) { copy(isDone = !isDone) }
     }
 
-    /** Yeni set bir öncekinin ağırlık ve tekrarıyla gelir; çoğu zaman aynı değerle devam edilir. */
+    /** "Önceki" sütunundaki değere dokununca: geçen seferki aynı sıradaki setin değerleri kutulara yazılır. */
+    fun fillFromPrevious(exerciseId: Long, setId: Long) {
+        val item = uiState.exercises.find { it.id == exerciseId } ?: return
+        val index = item.sets.indexOfFirst { it.id == setId }
+        val previous = uiState.previous[item.exercise.id]?.getOrNull(index) ?: return
+        updateSet(exerciseId, setId) { filledFrom(previous, uiState.weightUnit) }
+    }
+
+    /**
+     * Yeni set bir öncekinin ağırlık ve tekrarıyla gelir; çoğu zaman aynı değerle devam edilir.
+     * Önceki setin yuvarlanmamış kg değeri de taşınır (metin aynı kaldıkça kullanılır, bkz. [ActiveSet]).
+     */
     fun addSet(exerciseId: Long) = updateExercise(exerciseId) {
         val last = sets.lastOrNull()
-        copy(sets = sets + ActiveSet(id = newId(), weight = last?.weight.orEmpty(), reps = last?.reps.orEmpty()))
+        val added = ActiveSet(
+            id = newId(),
+            weight = last?.weight.orEmpty(),
+            reps = last?.reps.orEmpty(),
+            savedWeightKg = last?.savedWeightKg,
+            savedWeightText = last?.savedWeightText,
+        )
+        copy(sets = sets + added)
     }
 
     fun removeSet(exerciseId: Long, setId: Long) = updateExercise(exerciseId) {
@@ -151,7 +176,7 @@ class ActiveWorkoutViewModel(
         viewModelScope.launch {
             val byId = exerciseRepository.observeActiveExercises().first().associateBy { it.id }
             val added = ids.mapNotNull(byId::get).map(::newExercise)
-            uiState = uiState.copy(exercises = uiState.exercises + added)
+            uiState = uiState.copy(exercises = uiState.exercises + added).withPrevious()
         }
     }
 
@@ -186,6 +211,19 @@ class ActiveWorkoutViewModel(
     fun discard() {
         uiState = uiState.copy(closed = WorkoutClosed.DISCARDED)
     }
+
+    /**
+     * Ekrandaki hareketlerin önceki setlerini hesaplar. Yeni antrenmanda şu andan önceki, düzenlemede
+     * kaydın tarihinden önceki en yeni antrenman kullanılır.
+     */
+    private fun ActiveWorkoutUiState.withPrevious(): ActiveWorkoutUiState = copy(
+        previous = previousSets(
+            exerciseIds = exercises.map { it.exercise.id },
+            workouts = history,
+            before = original?.startedAt ?: Instant.now(),
+            excludeWorkoutId = original?.id,
+        ),
+    )
 
     private fun newExercise(exercise: Exercise) = ActiveExercise(
         id = newId(),
