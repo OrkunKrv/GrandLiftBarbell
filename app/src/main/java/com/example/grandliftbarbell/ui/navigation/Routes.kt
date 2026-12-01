@@ -15,6 +15,10 @@ object Routes {
     @Serializable data object Profile
     @Serializable data object Settings
 
+    // Geçmiş ve istatistik (Profil menüsünden)
+    @Serializable data object Calendar
+    @Serializable data object Stats
+
     // Hareket kütüphanesi
     @Serializable data object ExerciseList
     @Serializable data class ExerciseDetail(val exerciseId: Long)

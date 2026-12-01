@@ -12,8 +12,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -27,7 +25,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
@@ -39,6 +36,7 @@ import com.example.grandliftbarbell.R
 import com.example.grandliftbarbell.data.fake.SampleData
 import com.example.grandliftbarbell.domain.model.Exercise
 import com.example.grandliftbarbell.domain.model.WeightUnit
+import com.example.grandliftbarbell.ui.common.ChoiceChip
 import com.example.grandliftbarbell.ui.common.GrandLiftTopBar
 import com.example.grandliftbarbell.ui.common.LineChart
 import com.example.grandliftbarbell.ui.common.TopBarIconButton
@@ -198,7 +196,7 @@ private fun ProgressCard(state: ExerciseDetailUiState, onMetricSelect: (Exercise
                 horizontalArrangement = Arrangement.spacedBy(Spacing.s),
             ) {
                 items(state.metrics) { m ->
-                    MetricChip(text = stringResource(m.label), selected = m == metric) { onMetricSelect(m) }
+                    ChoiceChip(text = stringResource(m.label), selected = m == metric) { onMetricSelect(m) }
                 }
             }
 
@@ -238,28 +236,6 @@ private fun ProgressCard(state: ExerciseDetailUiState, onMetricSelect: (Exercise
             }
         }
     }
-}
-
-@Composable
-private fun MetricChip(text: String, selected: Boolean, onClick: () -> Unit) {
-    FilterChip(
-        selected = selected,
-        onClick = onClick,
-        label = { Text(text) },
-        shape = MaterialTheme.shapes.small,
-        colors = FilterChipDefaults.filterChipColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-            selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-            selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
-            labelColor = MaterialTheme.colorScheme.onSurfaceVariant,
-        ),
-        border = FilterChipDefaults.filterChipBorder(
-            enabled = true,
-            selected = selected,
-            borderColor = Color.Transparent,
-            selectedBorderColor = Color.Transparent,
-        ),
-    )
 }
 
 // ---------- Rekorlar ----------

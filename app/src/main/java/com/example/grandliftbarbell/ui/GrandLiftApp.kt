@@ -33,6 +33,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
+import com.example.grandliftbarbell.ui.calendar.CalendarRoute
 import com.example.grandliftbarbell.ui.exercise.deleted.DeletedExercisesRoute
 import com.example.grandliftbarbell.ui.exercise.detail.ExerciseDetailRoute
 import com.example.grandliftbarbell.ui.exercise.edit.ExerciseEditRoute
@@ -46,6 +47,7 @@ import com.example.grandliftbarbell.ui.onboarding.OnboardingRoute
 import com.example.grandliftbarbell.ui.profile.ProfileRoute
 import com.example.grandliftbarbell.ui.routine.RoutineEditRoute
 import com.example.grandliftbarbell.ui.settings.SettingsRoute
+import com.example.grandliftbarbell.ui.stats.StatsRoute
 import com.example.grandliftbarbell.ui.theme.GrandLiftTheme
 import com.example.grandliftbarbell.ui.workout.WorkoutTabRoute
 import com.example.grandliftbarbell.ui.workout.active.ActiveWorkoutRoute
@@ -104,10 +106,19 @@ private fun MainApp(navController: NavHostController = rememberNavController()) 
                 ProfileRoute(
                     onOpenExercises = { navController.navigate(Routes.ExerciseList) },
                     onOpenSettings = { navController.navigate(Routes.Settings) },
+                    onOpenStats = { navController.navigate(Routes.Stats) },
+                    onOpenCalendar = { navController.navigate(Routes.Calendar) },
                     onWorkoutClick = { navController.navigate(Routes.WorkoutDetail(it)) },
                 )
             }
             composable<Routes.Settings> { SettingsRoute(onBack = navController::navigateUp) }
+            composable<Routes.Stats> { StatsRoute(onBack = navController::navigateUp) }
+            composable<Routes.Calendar> {
+                CalendarRoute(
+                    onBack = navController::navigateUp,
+                    onWorkoutClick = { navController.navigate(Routes.WorkoutDetail(it)) },
+                )
+            }
 
             // Hareket kütüphanesi
             composable<Routes.ExerciseList> {

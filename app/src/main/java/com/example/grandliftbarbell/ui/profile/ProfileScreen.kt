@@ -42,13 +42,15 @@ import com.example.grandliftbarbell.ui.theme.Spacing
 import com.example.grandliftbarbell.ui.theme.tabular
 
 /**
- * Profil sekmesi: boy/kilo, alt ekranlara girişler ("Hareketler", "Ayarlar") ve geçmişteki tüm antrenmanlar.
- * İstatistik (altıgen grafik) ve takvim sonraki adımlarda menüye eklenecek.
+ * Profil sekmesi: boy/kilo, alt ekranlara girişler (İstatistikler, Takvim, Hareketler, Ayarlar)
+ * ve geçmişteki tüm antrenmanlar.
  */
 @Composable
 fun ProfileRoute(
     onOpenExercises: () -> Unit,
     onOpenSettings: () -> Unit,
+    onOpenStats: () -> Unit,
+    onOpenCalendar: () -> Unit,
     onWorkoutClick: (workoutId: Long) -> Unit,
     viewModel: ProfileViewModel = viewModel(factory = ProfileViewModel.Factory),
 ) {
@@ -57,6 +59,8 @@ fun ProfileRoute(
         state = state,
         onOpenExercises = onOpenExercises,
         onOpenSettings = onOpenSettings,
+        onOpenStats = onOpenStats,
+        onOpenCalendar = onOpenCalendar,
         onWorkoutClick = onWorkoutClick,
     )
 }
@@ -66,6 +70,8 @@ fun ProfileScreen(
     state: ProfileUiState,
     onOpenExercises: () -> Unit,
     onOpenSettings: () -> Unit,
+    onOpenStats: () -> Unit,
+    onOpenCalendar: () -> Unit,
     onWorkoutClick: (workoutId: Long) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -94,9 +100,18 @@ fun ProfileScreen(
                 shape = MaterialTheme.shapes.medium,
             ) {
                 Column {
-                    MenuRow(title = stringResource(R.string.profile_exercises), onClick = onOpenExercises)
-                    HorizontalDivider(color = GrandLiftTheme.colors.divider, modifier = Modifier.padding(start = Spacing.l))
-                    MenuRow(title = stringResource(R.string.settings_title), onClick = onOpenSettings)
+                    val rows = listOf(
+                        R.string.stats_title to onOpenStats,
+                        R.string.calendar_title to onOpenCalendar,
+                        R.string.profile_exercises to onOpenExercises,
+                        R.string.settings_title to onOpenSettings,
+                    )
+                    rows.forEachIndexed { index, (title, onClick) ->
+                        if (index > 0) {
+                            HorizontalDivider(color = GrandLiftTheme.colors.divider, modifier = Modifier.padding(start = Spacing.l))
+                        }
+                        MenuRow(title = stringResource(title), onClick = onClick)
+                    }
                 }
             }
         }
@@ -194,6 +209,8 @@ private fun ProfileScreenPreview() {
             ProfileUiState(isLoading = false, profile = PreviewData.profile, workouts = PreviewData.workouts),
             onOpenExercises = {},
             onOpenSettings = {},
+            onOpenStats = {},
+            onOpenCalendar = {},
             onWorkoutClick = {},
         )
     }

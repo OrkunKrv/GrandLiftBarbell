@@ -175,7 +175,7 @@ Metinler koda gömülmeden string kaynaklarından okunur.
 | 1 | Room altyapısı, onboarding (boy/kilo), Exercise CRUD (soft delete + geri getirme), hareket kütüphanesi, kg/lb ayarı, TR/EN stringler | Devam ediyor (UI tamam: hareket kütüphanesi, onboarding, ayarlar; Room bekliyor) |
 | 2 | Rutin ("Push Day") + antrenman kaydı (set/ağırlık/tekrar) | Devam ediyor (UI tamam; Room bekliyor) |
 | 3 | Kas anatomisi görseli + hareket detay ekranı | Bekliyor |
-| 4 | Geçmiş + altıgen grafik | Bekliyor |
+| 4 | Geçmiş + altıgen grafik | Devam ediyor (UI tamam: istatistik, takvim; Room bekliyor) |
 | 5 | Hareket formu videoları | Bekliyor |
 | 6 | Kamera ile form analizi | Bekliyor (en son) |
 
@@ -215,6 +215,9 @@ Metinler koda gömülmeden string kaynaklarından okunur.
 | 30 | Antrenmanı bitirme | Sadece ✓'lenmiş setler kaydedilir; hiç seti tamamlanmamış hareket kayda girmez. Tamamlanmamış set varsa onay istenir, hiç tamamlanmış set yoksa kaydedilmez. Süre en az 1 dk. Kaydedince Ana Sayfa'ya geçilir. Geri tuşu iptal onayı sorar |
 | 31 | Antrenman detayı | Ana Sayfa, Profil ve hareket detayındaki geçmiş kartlarından açılır: tarih/saat, süre, hacim, set, hareket başına setler ve hacim; vücut ağırlığı hareketi varsa o günkü kilo. Hareket adı hareket detayını açar. Silme onaylı, gerçek silme |
 | 32 | Antrenman düzenleme | Ayrı form yok; aktif antrenman ekranı düzenleme modunda açılır (setler ✓'li, sayaç yok, "Kaydet"). Sadece hareketler ve setler değişir; ad, tarih, süre, not ve o günkü kilo kayıttaki gibi kalır. Değişmeyen setin kg değeri birebir korunur |
+| 33 | Kas grubu payı | Hareket, grupta birincil kası varsa hacminin tamamını, sadece ikincil kası varsa yarısını o gruba yazar. Aynı gruptaki birden fazla kas ayrıca sayılmaz (Squat bacağa hacmini bir kez yazar) |
+| 34 | İstatistik ekranı | Profil menüsünden açılır. Dönem: son 7 gün / son 30 gün (varsayılan) / tümü; gün sayısına bugün dahil. Üstte özet (antrenman, hacim, set), altıgen grafik, altta grup başına hacim (çoktan aza) |
+| 35 | Takvim | Profil menüsünden açılır. Ay görünümü; haftanın ilk günü cihaz bölgesine göre. Antrenmanlı günler işaretli ve dokunulabilir: dokununca altta o günün antrenmanları, seçim yoksa ayın tümü. Bu aydan ileriye, ilk antrenmanın ayından geriye gidilmez |
 
 ## 9. Henüz Netleşmeyenler
 

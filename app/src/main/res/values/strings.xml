@@ -140,6 +140,29 @@
     <string name="profile_exercises">Exercises</string>
     <string name="profile_workouts">Workouts</string>
 
+    <!-- İstatistik -->
+    <string name="stats_title">Statistics</string>
+    <string name="stats_period_week">Last 7 days</string>
+    <string name="stats_period_month">Last 30 days</string>
+    <string name="stats_period_all">All time</string>
+    <string name="stats_workouts">Workouts</string>
+    <string name="stats_muscle_groups">Muscle groups</string>
+    <string name="stats_secondary_hint">Secondary muscles count for half of an exercise\'s volume.</string>
+    <string name="stats_empty_title">No workouts in this period</string>
+    <string name="stats_empty_body">Finish a workout and you\'ll see which muscle groups you trained.</string>
+    <string name="stats_chart_description">Training balance by muscle group, out of 100: %s</string>
+
+    <!-- Takvim -->
+    <string name="calendar_title">Calendar</string>
+    <string name="calendar_previous_month">Previous month</string>
+    <string name="calendar_next_month">Next month</string>
+    <string name="calendar_show_month">Whole month</string>
+    <string name="calendar_empty_month">No workouts this month.</string>
+    <plurals name="calendar_month_workouts">
+        <item quantity="one">%d workout this month</item>
+        <item quantity="other">%d workouts this month</item>
+    </plurals>
+
     <!-- Hareket listesi -->
     <string name="exercises_title">Exercises</string>
     <string name="exercises_search">Search exercises</string>

@@ -138,6 +138,29 @@
     <string name="profile_exercises">Hareketler</string>
     <string name="profile_workouts">Antrenmanlar</string>
 
+    <!-- İstatistik -->
+    <string name="stats_title">İstatistikler</string>
+    <string name="stats_period_week">Son 7 gün</string>
+    <string name="stats_period_month">Son 30 gün</string>
+    <string name="stats_period_all">Tümü</string>
+    <string name="stats_workouts">Antrenman</string>
+    <string name="stats_muscle_groups">Kas grupları</string>
+    <string name="stats_secondary_hint">İkincil kaslar, hareketin hacminin yarısıyla sayılır.</string>
+    <string name="stats_empty_title">Bu dönemde antrenman yok</string>
+    <string name="stats_empty_body">Antrenman bitirdikçe hangi kas gruplarını çalıştırdığın burada görünür.</string>
+    <string name="stats_chart_description">Kas gruplarına göre çalışma dengesi, 100 üzerinden: %s</string>
+
+    <!-- Takvim -->
+    <string name="calendar_title">Takvim</string>
+    <string name="calendar_previous_month">Önceki ay</string>
+    <string name="calendar_next_month">Sonraki ay</string>
+    <string name="calendar_show_month">Tüm ay</string>
+    <string name="calendar_empty_month">Bu ay antrenman yok.</string>
+    <plurals name="calendar_month_workouts">
+        <item quantity="one">Bu ay %d antrenman</item>
+        <item quantity="other">Bu ay %d antrenman</item>
+    </plurals>
+
     <!-- Hareket listesi -->
     <string name="exercises_title">Hareketler</string>
     <string name="exercises_search">Hareket ara</string>
