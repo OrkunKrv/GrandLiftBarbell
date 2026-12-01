@@ -174,7 +174,7 @@ Metinler koda gömülmeden string kaynaklarından okunur.
 | 0 | Proje kurulumu, GitHub reposu, bu doküman | Tamam |
 | 1 | Room altyapısı, onboarding (boy/kilo), Exercise CRUD (soft delete + geri getirme), hareket kütüphanesi, kg/lb ayarı, TR/EN stringler | Devam ediyor (UI tamam: hareket kütüphanesi, onboarding, ayarlar; Room bekliyor) |
 | 2 | Rutin ("Push Day") + antrenman kaydı (set/ağırlık/tekrar) | Devam ediyor (UI tamam; Room bekliyor) |
-| 3 | Kas anatomisi görseli + hareket detay ekranı | Bekliyor |
+| 3 | Kas anatomisi görseli + hareket detay ekranı | Tamam (anatomi görseli hareket detayında; video Faz 5) |
 | 4 | Geçmiş + altıgen grafik | Devam ediyor (UI tamam: istatistik, takvim; Room bekliyor) |
 | 5 | Hareket formu videoları | Bekliyor |
 | 6 | Kamera ile form analizi | Bekliyor (en son) |
@@ -218,6 +218,7 @@ Metinler koda gömülmeden string kaynaklarından okunur.
 | 33 | Kas grubu payı | Hareket, grupta birincil kası varsa hacminin tamamını, sadece ikincil kası varsa yarısını o gruba yazar. Aynı gruptaki birden fazla kas ayrıca sayılmaz (Squat bacağa hacmini bir kez yazar) |
 | 34 | İstatistik ekranı | Profil menüsünden açılır. Dönem: son 7 gün / son 30 gün (varsayılan) / tümü; gün sayısına bugün dahil. Üstte özet (antrenman, hacim, set), altıgen grafik, altta grup başına hacim (çoktan aza) |
 | 35 | Takvim | Profil menüsünden açılır. Ay görünümü; haftanın ilk günü cihaz bölgesine göre. Antrenmanlı günler işaretli ve dokunulabilir: dokununca altta o günün antrenmanları, seçim yoksa ayın tümü. Bu aydan ileriye, ilk antrenmanın ayından geriye gidilmez |
+| 36 | Anatomi görseli stili | Ön + arka figür yan yana, kaslar aralarında ince boşluk bırakan ayrı parçalar (stilize harita, gerçekçi çizim değil). Birincil kas vurgu renginde, ikincil kas pasif renk ile vurgu arasında, takip edilmeyen kaslar (tibialis, kalça yanı) pasif. Hareket detayında "Hakkında" bölümünün başında, kas etiketlerinin üstünde |
 
 ## 9. Henüz Netleşmeyenler
 

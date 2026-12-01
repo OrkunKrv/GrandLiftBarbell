@@ -49,6 +49,7 @@ import com.example.grandliftbarbell.ui.common.label
 import com.example.grandliftbarbell.ui.common.unitLabel
 import com.example.grandliftbarbell.ui.exercise.MuscleRole
 import com.example.grandliftbarbell.ui.exercise.MuscleTagRow
+import com.example.grandliftbarbell.ui.exercise.anatomy.MuscleMap
 import com.example.grandliftbarbell.ui.exercise.exerciseSubtitle
 import com.example.grandliftbarbell.ui.preview.PreviewData
 import com.example.grandliftbarbell.ui.theme.GrandLiftBarbellTheme
@@ -335,7 +336,17 @@ private fun SessionCard(session: ExerciseSession, exercise: Exercise, unit: Weig
 private fun About(exercise: Exercise) {
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
         if (exercise.primaryMuscles.isNotEmpty() || exercise.secondaryMuscles.isNotEmpty()) {
-            // TODO(faz 3): kas anatomisi görseli buraya gelecek.
+            Surface(
+                color = MaterialTheme.colorScheme.surfaceContainer,
+                shape = MaterialTheme.shapes.medium,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                MuscleMap(
+                    primary = exercise.primaryMuscles,
+                    secondary = exercise.secondaryMuscles,
+                    modifier = Modifier.padding(horizontal = Spacing.xxl + Spacing.l, vertical = Spacing.l),
+                )
+            }
             Column(verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
                 MuscleTagRow(exercise.primaryMuscles, MuscleRole.PRIMARY)
                 if (exercise.secondaryMuscles.isNotEmpty()) {

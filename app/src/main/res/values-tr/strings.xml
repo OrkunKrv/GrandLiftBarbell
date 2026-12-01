@@ -189,6 +189,8 @@
         <item quantity="one">%d tekrar</item>
         <item quantity="other">%d tekrar</item>
     </plurals>
+    <string name="anatomy_front">Ön</string>
+    <string name="anatomy_back">Arka</string>
     <string name="exercise_primary">Birincil</string>
     <string name="exercise_secondary">İkincil</string>
     <string name="exercise_description">Nasıl yapılır</string>

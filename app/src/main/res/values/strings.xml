@@ -191,6 +191,8 @@
         <item quantity="one">%d rep</item>
         <item quantity="other">%d reps</item>
     </plurals>
+    <string name="anatomy_front">Front</string>
+    <string name="anatomy_back">Back</string>
     <string name="exercise_primary">Primary</string>
     <string name="exercise_secondary">Secondary</string>
     <string name="exercise_description">How to do it</string>
