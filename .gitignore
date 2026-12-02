@@ -1,15 +1,40 @@
-*.iml
+# Gradle ve derleme çıktıları
 .gradle
-/local.properties
+build/
+/captures
+.externalNativeBuild
+.cxx
+
+# Kotlin 2.x derleyici oturum dizini
+.kotlin/
+
+# Makineye özel
+local.properties
+*.iml
+.DS_Store
+
+# İmzalama anahtarları — depoya asla girmemeli
+*.jks
+*.keystore
+
+# Paketlenmiş çıktı, profil ve çökme dökümleri
+*.apk
+*.aab
+*.hprof
+/app/release/
+
+# IDE. Paylaşmak istediklerimiz (compiler.xml, vcs.xml, runConfigurations.xml,
+# inspectionProfiles/, AndroidProjectSystem.xml) takip ediliyor; aşağıdakiler makineye
+# özel ya da her Gradle sync'inde değişip gürültü üretiyor.
+/.idea/.name
 /.idea/caches
 /.idea/libraries
 /.idea/modules.xml
 /.idea/workspace.xml
 /.idea/navEditor.xml
 /.idea/assetWizardSettings.xml
-.DS_Store
-/build
-/captures
-.externalNativeBuild
-.cxx
-local.properties
+/.idea/gradle.xml
+/.idea/misc.xml
+/.idea/deploymentTargetSelector.xml
+/.idea/deploymentTargetDropDown.xml
+/.idea/shelf/
