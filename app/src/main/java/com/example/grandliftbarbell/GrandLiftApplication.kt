@@ -2,7 +2,7 @@ package com.example.grandliftbarbell
 
 import android.app.Application
 import com.example.grandliftbarbell.di.AppContainer
-import com.example.grandliftbarbell.di.FakeAppContainer
+import com.example.grandliftbarbell.di.RoomAppContainer
 
 class GrandLiftApplication : Application() {
 
@@ -11,7 +11,7 @@ class GrandLiftApplication : Application() {
 
     override fun onCreate() {
         super.onCreate()
-        // TODO(backend): Room implementasyonu hazır olunca burada gerçek container verilecek.
-        container = FakeAppContainer()
+        // Örnek veriyle denemek için: FakeAppContainer() (veri uygulama kapanınca kaybolur).
+        container = RoomAppContainer(this)
     }
 }

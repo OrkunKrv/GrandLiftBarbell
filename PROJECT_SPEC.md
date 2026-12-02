@@ -20,23 +20,34 @@ kamera ile hareket formu değerlendirmesi.
 | Paket / applicationId | `com.example.grandliftbarbell` |
 | minSdk / targetSdk / compileSdk | 24 / 37 / 37 |
 | AGP | 9.4.1 |
+| Veritabanı | Room 2.8.5 (+ KSP 2.2.10-2.0.2), şema sürüm 1 |
+| Ayarlar | DataStore Preferences 1.3.0 |
+| Test | JUnit4 + coroutines-test; Room/DataStore testleri Robolectric 4.18.1 ile JVM'de koşar |
 | Depo | https://github.com/OrkunKrv/GrandLiftBarbell (private, `main`) |
 
 Domain modelleri, repository arayüzleri (sözleşme) ve bellekte çalışan fake implementasyonlar hazır.
-Frontend iskeleti hazır: tema, navigasyon (alt bar: Ana Sayfa · Antrenman · Profil) ve fake veriyle çalışan
-ilk üç sekme ekranı, hareket kütüphanesi (liste, detay, ekle/düzenle, sil, Silinenler), onboarding, Ayarlar,
+Frontend iskeleti hazır: tema, navigasyon (alt bar: Ana Sayfa · Antrenman · Profil) ve ilk üç sekme ekranı,
+hareket kütüphanesi (liste, detay, ekle/düzenle, sil, Silinenler), onboarding, Ayarlar,
 rutin oluşturma/düzenleme, aktif antrenman kaydı ve antrenman detayı (görüntüleme, düzenleme, silme).
-Room implementasyonu henüz yok.
+Backend hazır: `data/local/` altında Room şeması, DAO'lar ve beş repository implementasyonu,
+`data/prefs/` altında DataStore ayarları, `di/RoomAppContainer` ile bağlanmış durumda. Veri artık kalıcı.
+
+> Build notu: AGP 9'un dahili Kotlin desteği eklentilerin `kotlin.sourceSets` üzerinden kaynak
+> eklemesini reddediyor, KSP'nin ürettiği kod böyle eklendiği için `gradle.properties` içinde
+> `android.disallowKotlinSourceSets=false` var. Flag kalkarsa Room codegen'i derlemeye girmez.
 
 ### İş bölümü
 - **Frontend:** Compose ekranları + ViewModel'ler (`ui/`).
-- **Backend:** Room entity/DAO + repository implementasyonları (`data/local/` önerilir).
+- **Backend:** Room entity/DAO + repository implementasyonları (`data/local/`), ayarlar (`data/prefs/`).
 - **Sözleşme:** `domain/model/` ve `domain/repository/`. İki taraf da bunlara bağımlıdır; değişiklik
   gerekiyorsa önce konuşulur. Arayüzlerdeki KDoc'lar implementasyonun uyması gereken kuralları içerir
   (ad benzersizliği, soft delete, geri getirme vb.).
-- UI, backend hazır olana kadar `data/fake/` altındaki sahte repository'lerle çalışır
-  (`di/FakeAppContainer`). Backend hazır olunca `di/` altına Room tabanlı bir `AppContainer` yazılıp
-  `GrandLiftApplication` içinde değiştirilir. `FakeExerciseRepositoryTest` beklenen davranışı belgeler.
+- Uygulama `di/RoomAppContainer` kullanır. `data/fake/` altındaki sahte repository'ler
+  (`di/FakeAppContainer`) Compose önizlemeleri, örnek veriyle deneme ve testler için duruyor;
+  ikisi de aynı `AppContainer` arayüzünü verdiği için `GrandLiftApplication` içinde tek satırla değişir.
+- `ExerciseRepositoryContractTest` sözleşmeyi test olarak yazar ve **hem fake hem Room**
+  implementasyonuna uygulanır (`FakeExerciseRepositoryTest`, `RoomExerciseRepositoryTest`).
+  Sözleşme değişirse tek yerde değişir ve iki implementasyonu birden zorlar.
 
 ## 3. Özellikler
 
@@ -98,7 +109,9 @@ Not: Veriyi set başına bir satır olarak tutmak (set 1: 60 kg × 10, set 2: 60
   çıkarılıp hareket bazlı kurallarla (örn. squat'ta diz/kalça açısı) değerlendirmek.
 - Kamera izni, performans ve gizlilik (görüntü cihazda işlenir, yüklenmez) ayrıca ele alınacak.
 
-## 4. Veri Modeli (öneri)
+## 4. Veri Modeli
+
+Domain modelleri (`domain/model/`) — frontend bunları görür:
 
 ```
 MuscleGroup        // enum: CHEST, BACK, SHOULDERS, ARMS, LEGS, CORE (altıgen eksenleri)
@@ -115,20 +128,48 @@ WorkoutSession     // id, routineId?, name, date, durationMin?, note, bodyWeight
 SessionExercise    // id, sessionId, exerciseId, order
 SetEntry           // id, sessionExerciseId, setNumber, weightKg, reps   (ağırlık hep kg saklanır)
 
-UserProfile        // heightCm, bodyWeightKg, onboardingCompleted   (ilk açılışta girilir)
-UserSettings       // weightUnit (KG|LB)  (DataStore ile tutulabilir)
+UserProfile        // heightCm, bodyWeightKg   (ilk açılışta girilir; kayıt yoksa onboarding bitmemiştir)
+UserSettings       // weightUnit (KG|LB)  (DataStore)
 ```
+
+Room tabloları (`data/local/Entities.kt`) — şema sürüm 1, dosyası `app/schemas/` altında:
+
+```
+exercises           // id, name, nameKey (UNIQUE index), description, equipment, isBodyweight,
+                    // videoUri?, deletedAt?            (kayıt asla gerçekten silinmez)
+exercise_muscles    // (exerciseId, muscle) PK, role    -> exercises ON DELETE CASCADE
+routines            // id, name, note
+routine_exercises   // (routineId, exerciseId) PK, position  -> ikisi de CASCADE
+workouts            // id, routineId?, name, startedAt, durationMinutes?, note, bodyWeightKg
+                    //                                  -> routines ON DELETE SET NULL
+workout_exercises   // id, workoutId, exerciseId, position   -> CASCADE
+workout_sets        // id, workoutExerciseId, setNumber, weightKg, reps  -> CASCADE
+user_profile        // id=0 (tek satır), heightCm, bodyWeightKg
+```
+
+Veritabanı kararları:
+- **Ad benzersizliği** `exercises.nameKey` üzerindeki unique index ile veritabanı seviyesinde garanti.
+  `nameKey = exerciseNameKey(name)`; index silinmiş kayıtları da kapsar, yani aynı ad iki kez olamaz.
+- **Rutin silme** gerçek silmedir; `workouts.routineId` foreign key'i `ON DELETE SET NULL` olduğu için
+  o rutinden yapılmış antrenmanlar kendiliğinden korunur (karar 17 iş mantığında değil, şemada).
+- **Enum'lar** sütunlarda ad olarak saklanır ve `Mappers.kt` içinde çözülür. Bilinmeyen ad çökertmez:
+  ekipman `OTHER` olur, tanınmayan kas atlanır. Mevcut sabitlerin adı değiştirilmemeli.
+- `Instant` alanları epoch **milisaniye** olarak tutulur (`Converters`); `Instant.now()`'un nanosaniyesi
+  kaydedilirken kırpılır.
+- Sıra bilgisi `position` sütununda; `@Relation` sıra garanti etmediği için okurken ona göre sıralanır.
 
 Depolama: yerel, **Room (SQLite)**. Hesap/bulut senkronizasyonu şimdilik kapsam dışı (karar: şimdilik yok).
 Ağırlık veritabanında her zaman **kg** saklanır; lb sadece gösterim/girişte dönüştürülür. Böylece birim
 değişince geçmiş veri bozulmaz ve hacim hesabı tutarlı kalır.
 
-## 5. Önerilen Mimari ve Teknoloji
+Şema değişince `AppDatabase.VERSION` artırılır ve bir `Migration` yazılır; sürüm artırmadan tablo
+değiştirmek kurulu uygulamalarda çökmeye yol açar.
 
-Henüz kararlaştırılmadı, öneridir:
+## 5. Mimari ve Teknoloji
+
 - **Mimari:** MVVM + Repository, tek `Activity`, Compose Navigation (karar #19).
-- **Veritabanı:** Room (+ KSP).
-- **DI:** Hilt veya basit manuel DI (proje küçükken manuel yeterli).
+- **Veritabanı:** Room + KSP; ayarlar DataStore Preferences.
+- **DI:** manuel (`di/AppContainer`); proje bu boyutta Hilt'e gerek duymuyor.
 - **Asenkron:** Kotlin Coroutines + Flow.
 - **Anatomi görseli:** Biz oluşturacağız (lisans sorunu yok). Vektör vücut çizimi (ön ve arka);
   her kas bölgesi ayrı Compose `Path` olarak çizilip birincil/ikincil role göre renklendirilir.
@@ -136,12 +177,13 @@ Henüz kararlaştırılmadı, öneridir:
 - **Video:** Media3 / ExoPlayer.
 - **Form analizi:** ML Kit Pose Detection veya MediaPipe + CameraX.
 
-Önerilen paket yapısı (`com.example.grandliftbarbell` altında):
+Paket yapısı (`com.example.grandliftbarbell` altında):
 ```
 data/
   local/     // Room entity, DAO, repository implementasyonları (backend)
+  prefs/     // DataStore ayarları (ağırlık birimi)
   fake/      // bellekte çalışan sahte repository'ler + örnek veri (geliştirme/önizleme/test)
-di/          // AppContainer (manuel DI)
+di/          // AppContainer: RoomAppContainer (uygulama) + FakeAppContainer (önizleme/test)
 domain/
   model/     // model sınıfları, hacim hesabı
   repository/// repository arayüzleri (frontend–backend sözleşmesi)
@@ -172,10 +214,10 @@ Metinler koda gömülmeden string kaynaklarından okunur.
 | Faz | İçerik | Durum |
 |---|---|---|
 | 0 | Proje kurulumu, GitHub reposu, bu doküman | Tamam |
-| 1 | Room altyapısı, onboarding (boy/kilo), Exercise CRUD (soft delete + geri getirme), hareket kütüphanesi, kg/lb ayarı, TR/EN stringler | Devam ediyor (UI tamam: hareket kütüphanesi, onboarding, ayarlar; Room bekliyor) |
-| 2 | Rutin ("Push Day") + antrenman kaydı (set/ağırlık/tekrar) | Devam ediyor (UI tamam; Room bekliyor) |
+| 1 | Room altyapısı, onboarding (boy/kilo), Exercise CRUD (soft delete + geri getirme), hareket kütüphanesi, kg/lb ayarı, TR/EN stringler | Tamam |
+| 2 | Rutin ("Push Day") + antrenman kaydı (set/ağırlık/tekrar) | Tamam |
 | 3 | Kas anatomisi görseli + hareket detay ekranı | Tamam (anatomi görseli hareket detayında; video Faz 5) |
-| 4 | Geçmiş + altıgen grafik | Devam ediyor (UI tamam: istatistik, takvim; Room bekliyor) |
+| 4 | Geçmiş + altıgen grafik | Tamam (istatistik, takvim) |
 | 5 | Hareket formu videoları | Bekliyor |
 | 6 | Kamera ile form analizi | Bekliyor (en son) |
 
@@ -219,7 +261,15 @@ Metinler koda gömülmeden string kaynaklarından okunur.
 | 34 | İstatistik ekranı | Profil menüsünden açılır. Dönem: son 7 gün / son 30 gün (varsayılan) / tümü; gün sayısına bugün dahil. Üstte özet (antrenman, hacim, set), altıgen grafik, altta grup başına hacim (çoktan aza) |
 | 35 | Takvim | Profil menüsünden açılır. Ay görünümü; haftanın ilk günü cihaz bölgesine göre. Antrenmanlı günler işaretli ve dokunulabilir: dokununca altta o günün antrenmanları, seçim yoksa ayın tümü. Bu aydan ileriye, ilk antrenmanın ayından geriye gidilmez |
 | 36 | Anatomi görseli stili | Ön + arka figür yan yana, kaslar aralarında ince boşluk bırakan ayrı parçalar (stilize harita, gerçekçi çizim değil). Birincil kas vurgu renginde, ikincil kas pasif renk ile vurgu arasında, takip edilmeyen kaslar (tibialis, kalça yanı) pasif. Hareket detayında "Hakkında" bölümünün başında, kas etiketlerinin üstünde |
+| 37 | Veri katmanı | Room (şema sürüm 1) + ayarlar için DataStore, manuel DI (`RoomAppContainer`). Kurallar iş mantığında değil mümkün olduğunca şemada: ad benzersizliği unique index, rutin silindiğinde `workouts.routineId` için `ON DELETE SET NULL`, alt tablolar için cascade. Ayrıntı bölüm 4'te |
+| 38 | Sözleşme testi | `ExerciseRepositoryContractTest` hem fake hem Room implementasyonuna uygulanır; iki taraf aynı davranışı vermek zorunda |
 
 ## 9. Henüz Netleşmeyenler
 
 Şu an bloklayıcı açık soru yok. Geliştirirken çıkanlar buraya eklenecek.
+
+Backend tarafında ileride ele alınacaklar (bloklayıcı değil):
+- **Migration:** şema sürüm 1 yayına girmeden serbestçe değişebilir. İlk sürüm kullanıcıya ulaştıktan
+  sonra her şema değişikliği `Migration` + `MigrationTestHelper` testi gerektirir.
+- **Devam eden antrenman** hâlâ sadece ViewModel'de (karar 16). Uygulama arada kapanırsa kayıp;
+  istenirse ayrı bir "taslak antrenman" tablosu eklenebilir.
