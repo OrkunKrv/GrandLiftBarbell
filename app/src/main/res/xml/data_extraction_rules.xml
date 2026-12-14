@@ -1,19 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?><!--
-   Sample data extraction rules file; uncomment and customize as necessary.
-   See https://developer.android.com/about/versions/12/backup-restore#xml-changes
-   for details.
+   API 31+ yedekleme/aktarma kuralları. API 31 öncesi backup_rules.xml kullanır.
 -->
 <data-extraction-rules>
     <cloud-backup>
-        <!-- TODO: Use <include> and <exclude> to control what is backed up.
-        <include .../>
-        <exclude .../>
-        -->
+        <!-- Bkz. backup_rules.xml: videolar 25 MB'lık yedek kotasını aşıp veritabanının da
+             yedeklenmemesine yol açar. -->
+        <exclude domain="file" path="exercise_videos" />
     </cloud-backup>
-    <!--
-    <device-transfer>
-        <include .../>
-        <exclude .../>
-    </device-transfer>
-    -->
+    <!-- device-transfer bilerek kısıtlanmadı: cihaz değiştirirken kota yok, videolar da gelsin. -->
 </data-extraction-rules>
