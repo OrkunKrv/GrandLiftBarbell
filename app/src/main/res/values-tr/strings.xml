@@ -213,6 +213,17 @@
     <string name="exercise_muscles">Çalışan kaslar</string>
     <string name="exercise_muscles_hint">Bir dokunuş birincil, iki dokunuş ikincil.</string>
     <string name="exercise_description_hint">Başlangıç pozisyonu, hareket, ipuçları</string>
+    <string name="exercise_video">Form videosu</string>
+    <string name="exercise_video_hint">Kendi setini çek ya da galerinden bir video seç.</string>
+    <string name="exercise_video_pick">Galeriden seç</string>
+    <string name="exercise_video_record">Kamerayla çek</string>
+    <string name="exercise_video_replace">Değiştir</string>
+    <string name="exercise_video_remove">Kaldır</string>
+    <string name="exercise_video_copying">Video ekleniyor…</string>
+    <string name="exercise_video_error_title">Video eklenmedi</string>
+    <string name="exercise_video_too_large">Bu video 200 MB\'den büyük. Daha kısa bir video seç.</string>
+    <string name="exercise_video_failed">Video okunamadı. Tekrar seçmeyi dene.</string>
+    <string name="exercise_video_fullscreen">Tam ekran oynat</string>
     <string name="error_name_required">Bir ad gir.</string>
     <string name="error_name_exists">Bu adda bir hareket zaten var.</string>
     <string name="error_name_taken_deleted">Bu ad silinmiş bir harekete ait. Onu Silinenler ekranından geri getir ya da başka bir ad seç.</string>

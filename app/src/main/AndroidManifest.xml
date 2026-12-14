@@ -24,6 +24,20 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- Kamerayla video çekerken hedef dosyayı kamera uygulamasına verebilmek için.
+             CAMERA izni bilerek tanımlanmadı: tanımlanırsa ACTION_VIDEO_CAPTURE çalışma zamanı izni
+             istemeye başlar. Faz 6'da (form analizi) kamera izni eklenirse bu akışa da izin
+             kontrolü gerekecek. -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
     </application>
 
 </manifest>

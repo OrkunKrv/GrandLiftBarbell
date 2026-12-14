@@ -215,6 +215,17 @@
     <string name="exercise_muscles">Muscles worked</string>
     <string name="exercise_muscles_hint">Tap once for primary, twice for secondary.</string>
     <string name="exercise_description_hint">Setup, movement, cues</string>
+    <string name="exercise_video">Form video</string>
+    <string name="exercise_video_hint">Record your own set or pick a clip from your gallery.</string>
+    <string name="exercise_video_pick">Pick from gallery</string>
+    <string name="exercise_video_record">Record</string>
+    <string name="exercise_video_replace">Replace</string>
+    <string name="exercise_video_remove">Remove</string>
+    <string name="exercise_video_copying">Adding video…</string>
+    <string name="exercise_video_error_title">Video not added</string>
+    <string name="exercise_video_too_large">This video is larger than 200 MB. Pick a shorter clip.</string>
+    <string name="exercise_video_failed">The video could not be read. Try picking it again.</string>
+    <string name="exercise_video_fullscreen">Play fullscreen</string>
     <string name="error_name_required">Enter a name.</string>
     <string name="error_name_exists">An exercise with this name already exists.</string>
     <string name="error_name_taken_deleted">This name belongs to a deleted exercise. Restore it from Deleted or choose another name.</string>

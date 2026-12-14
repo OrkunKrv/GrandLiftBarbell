@@ -1,11 +1,13 @@
 package com.example.grandliftbarbell.di
 
+import android.content.Context
 import com.example.grandliftbarbell.data.fake.FakeExerciseRepository
 import com.example.grandliftbarbell.data.fake.FakeRoutineRepository
 import com.example.grandliftbarbell.data.fake.FakeSettingsRepository
 import com.example.grandliftbarbell.data.fake.FakeUserProfileRepository
 import com.example.grandliftbarbell.data.fake.FakeWorkoutRepository
 import com.example.grandliftbarbell.data.fake.SampleData
+import com.example.grandliftbarbell.data.media.ExerciseVideoStore
 import com.example.grandliftbarbell.domain.repository.ExerciseRepository
 import com.example.grandliftbarbell.domain.repository.RoutineRepository
 import com.example.grandliftbarbell.domain.repository.SettingsRepository
@@ -24,16 +26,23 @@ interface AppContainer {
     val workoutRepository: WorkoutRepository
     val userProfileRepository: UserProfileRepository
     val settingsRepository: SettingsRepository
+
+    /** Hareket videolarının dosya deposu; repository'ler sadece jetonu saklar. */
+    val exerciseVideoStore: ExerciseVideoStore
 }
 
 /**
  * Bellekte çalışan sahte repository'ler. Uygulama kapanınca veri kaybolur.
  *
+ * Videolar burada da gerçek dosya deposunu kullanır: dosya işlemlerinin sahtesini yazmak yerine
+ * uygulamanın kendi alanına yazmak daha az sürpriz üretiyor.
+ *
  * @param withSampleData `true` ise örnek hareket/rutin/antrenman ile açılır.
  * @param skipOnboarding `true` ise onboarding'i tamamlanmış örnek profille açılır. Onboarding ekranını
- * denemek için `FakeAppContainer(skipOnboarding = false)` verin.
+ * denemek için `FakeAppContainer(context, skipOnboarding = false)` verin.
  */
 class FakeAppContainer(
+    context: Context,
     withSampleData: Boolean = true,
     skipOnboarding: Boolean = withSampleData,
 ) : AppContainer {
@@ -56,4 +65,5 @@ class FakeAppContainer(
     override val userProfileRepository: UserProfileRepository =
         FakeUserProfileRepository(initial = if (skipOnboarding) SampleData.profile else null)
     override val settingsRepository: SettingsRepository = FakeSettingsRepository()
+    override val exerciseVideoStore: ExerciseVideoStore = ExerciseVideoStore(context)
 }

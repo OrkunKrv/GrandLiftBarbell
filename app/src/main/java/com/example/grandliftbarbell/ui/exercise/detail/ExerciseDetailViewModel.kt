@@ -1,5 +1,6 @@
 package com.example.grandliftbarbell.ui.exercise.detail
 
+import android.net.Uri
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.createSavedStateHandle
@@ -7,6 +8,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.navigation.toRoute
+import com.example.grandliftbarbell.data.media.ExerciseVideoStore
 import com.example.grandliftbarbell.domain.model.Exercise
 import com.example.grandliftbarbell.domain.model.WeightUnit
 import com.example.grandliftbarbell.domain.repository.ExerciseRepository
@@ -34,6 +36,8 @@ data class ExerciseDetailUiState(
     /** Seçili ölçünün grafiği, eski → yeni. */
     val chart: List<ChartPoint> = emptyList(),
     val weightUnit: WeightUnit = WeightUnit.KG,
+    /** Form videosu. Hareketin videosu yoksa ya da dosyası kaybolmuşsa `null`. */
+    val videoUri: Uri? = null,
 )
 
 class ExerciseDetailViewModel(
@@ -41,6 +45,7 @@ class ExerciseDetailViewModel(
     private val exerciseRepository: ExerciseRepository,
     workoutRepository: WorkoutRepository,
     settingsRepository: SettingsRepository,
+    private val videoStore: ExerciseVideoStore,
 ) : ViewModel() {
 
     private val exerciseId = savedStateHandle.toRoute<Routes.ExerciseDetail>().exerciseId
@@ -70,6 +75,8 @@ class ExerciseDetailViewModel(
                 selectedMetric = metric,
                 chart = chartPoints(metric, exercise, sessions),
                 weightUnit = unit,
+                // Jetonu URI'ye çevirmek tek bir "dosya duruyor mu" kontrolü; ayrı iş parçacığı gerektirmiyor.
+                videoUri = videoStore.resolve(exercise.videoUri),
             )
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ExerciseDetailUiState())
 
@@ -91,6 +98,7 @@ class ExerciseDetailViewModel(
                     c.exerciseRepository,
                     c.workoutRepository,
                     c.settingsRepository,
+                    c.exerciseVideoStore,
                 )
             }
         }

@@ -9,6 +9,7 @@ import com.example.grandliftbarbell.data.local.RoomExerciseRepository
 import com.example.grandliftbarbell.data.local.RoomRoutineRepository
 import com.example.grandliftbarbell.data.local.RoomUserProfileRepository
 import com.example.grandliftbarbell.data.local.RoomWorkoutRepository
+import com.example.grandliftbarbell.data.media.ExerciseVideoStore
 import com.example.grandliftbarbell.data.prefs.DataStoreSettingsRepository
 import com.example.grandliftbarbell.domain.repository.ExerciseRepository
 import com.example.grandliftbarbell.domain.repository.RoutineRepository
@@ -36,4 +37,5 @@ class RoomAppContainer(context: Context) : AppContainer {
         RoomUserProfileRepository(database.userProfileDao())
     override val settingsRepository: SettingsRepository =
         DataStoreSettingsRepository(context.settingsDataStore)
+    override val exerciseVideoStore: ExerciseVideoStore = ExerciseVideoStore(context)
 }
