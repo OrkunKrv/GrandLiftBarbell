@@ -54,7 +54,9 @@ import com.example.grandliftbarbell.ui.exercise.ExerciseVideo
 import com.example.grandliftbarbell.ui.exercise.ExerciseVideoDialog
 import com.example.grandliftbarbell.ui.exercise.MuscleRole
 import com.example.grandliftbarbell.ui.exercise.MuscleTagRow
+import com.example.grandliftbarbell.ui.exercise.anatomy.ExerciseFormDemo
 import com.example.grandliftbarbell.ui.exercise.anatomy.MuscleMap
+import com.example.grandliftbarbell.ui.exercise.anatomy.formDemoFor
 import com.example.grandliftbarbell.ui.exercise.exerciseSubtitle
 import com.example.grandliftbarbell.ui.preview.PreviewData
 import com.example.grandliftbarbell.ui.theme.GrandLiftBarbellTheme
@@ -340,11 +342,21 @@ private fun SessionCard(session: ExerciseSession, exercise: Exercise, unit: Weig
 @Composable
 private fun About(exercise: Exercise, videoUri: Uri?) {
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
+        // Önce kullanıcının kendi videosu; yoksa hareketin adına karşılık gelen yerleşik animasyon.
+        val formDemo = if (videoUri == null) remember(exercise.name) { formDemoFor(exercise.name) } else null
         if (videoUri != null) {
             var fullscreen by rememberSaveable { mutableStateOf(false) }
             ExerciseVideo(uri = videoUri, onClick = { fullscreen = true }, playing = !fullscreen)
             if (fullscreen) {
                 ExerciseVideoDialog(uri = videoUri, onDismiss = { fullscreen = false })
+            }
+        } else if (formDemo != null) {
+            Surface(
+                color = MaterialTheme.colorScheme.surfaceContainer,
+                shape = MaterialTheme.shapes.medium,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                ExerciseFormDemo(demo = formDemo, modifier = Modifier.padding(Spacing.m))
             }
         }
         if (exercise.primaryMuscles.isNotEmpty() || exercise.secondaryMuscles.isNotEmpty()) {
