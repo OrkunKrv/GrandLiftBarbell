@@ -170,6 +170,7 @@
     <string name="exercises_deleted_footer">Silinen hareketler (%d)</string>
     <string name="exercises_empty_title">Kütüphanen boş</string>
     <string name="exercises_empty_body">Yaptığın hareketleri standart adlarıyla ekle, örneğin Bench Press.</string>
+    <string name="exercises_add_starters">%d standart hareketi ekle</string>
     <string name="exercises_no_results">Aramana uyan hareket yok.</string>
 
     <!-- Hareket detayı -->

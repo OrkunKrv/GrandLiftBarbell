@@ -54,6 +54,7 @@ fun ExerciseListRoute(
         onBack = onBack,
         onExerciseClick = onExerciseClick,
         onAddExercise = onAddExercise,
+        onAddStarters = viewModel::onAddStarterExercises,
         onOpenDeleted = onOpenDeleted,
     )
 }
@@ -67,6 +68,7 @@ fun ExerciseListScreen(
     onBack: () -> Unit,
     onExerciseClick: (exerciseId: Long) -> Unit,
     onAddExercise: () -> Unit,
+    onAddStarters: () -> Unit,
     onOpenDeleted: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -99,7 +101,7 @@ fun ExerciseListScreen(
                     body = stringResource(R.string.exercises_empty_body),
                     modifier = Modifier.fillMaxWidth(),
                 )
-                DeletedFooter(count = state.deletedCount, onClick = onOpenDeleted)
+                Footer(state, onAddStarters, onOpenDeleted)
                 return@Column
             }
 
@@ -121,7 +123,7 @@ fun ExerciseListScreen(
                 ExerciseList(
                     exercises = state.exercises,
                     onExerciseClick = onExerciseClick,
-                    footer = { DeletedFooter(count = state.deletedCount, onClick = onOpenDeleted) },
+                    footer = { Footer(state, onAddStarters, onOpenDeleted) },
                 )
             }
         }
@@ -162,6 +164,34 @@ private fun ExerciseList(
             }
         }
         item(key = "footer") { footer() }
+    }
+}
+
+/** Listenin altındaki satırlar: standart paket ve Silinenler. İkisi de gerekmiyorsa hiç çıkmaz. */
+@Composable
+private fun Footer(
+    state: ExerciseListUiState,
+    onAddStarters: () -> Unit,
+    onOpenDeleted: () -> Unit,
+) {
+    Column {
+        StarterFooter(count = state.missingStarters, onClick = onAddStarters)
+        DeletedFooter(count = state.deletedCount, onClick = onOpenDeleted)
+    }
+}
+
+/**
+ * Standart paketten eksik hareket varsa görünen satır (karar 43). Kütüphane boşken de, yarım
+ * doluyken de aynı yerde: paketten tek bir hareket eksik olsa bile buradan eklenir.
+ */
+@Composable
+private fun StarterFooter(count: Int, onClick: () -> Unit) {
+    if (count == 0) return
+    TextButton(
+        onClick = onClick,
+        modifier = Modifier.padding(horizontal = Spacing.s, vertical = Spacing.xs),
+    ) {
+        Text(text = stringResource(R.string.exercises_add_starters, count))
     }
 }
 
@@ -220,6 +250,7 @@ private fun ExerciseListScreenPreview() {
             onBack = {},
             onExerciseClick = {},
             onAddExercise = {},
+            onAddStarters = {},
             onOpenDeleted = {},
         )
     }

@@ -2,6 +2,7 @@ package com.example.grandliftbarbell.ui.exercise.anatomy
 
 import androidx.compose.ui.geometry.Offset
 import com.example.grandliftbarbell.domain.model.STANDARD_EXERCISE_NAMES
+import com.example.grandliftbarbell.domain.model.STARTER_EXERCISES
 import com.example.grandliftbarbell.domain.model.exerciseNameKey
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -62,6 +63,16 @@ class FormDemoTest {
         val reachable = STANDARD_EXERCISE_NAMES.mapNotNull { formDemoFor(it) }.distinct()
 
         assertEquals(demos().size, reachable.size)
+    }
+
+    @Test
+    fun everyStarterExerciseHasADemo() {
+        // Standart paketin işi animasyonlu hareketleri kütüphaneye sokmak: biri animasyonsuz
+        // kalıyorsa ya yazım kaymıştır ya da pakete animasyonu olmayan bir hareket girmiştir.
+        val withDemo = STARTER_EXERCISES.mapNotNull { formDemoFor(it.name) }.distinct()
+
+        assertEquals(STARTER_EXERCISES.size, withDemo.size)
+        assertEquals(demos().size, withDemo.size)
     }
 
     @Test

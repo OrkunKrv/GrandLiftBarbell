@@ -172,6 +172,7 @@
     <string name="exercises_deleted_footer">Deleted exercises (%d)</string>
     <string name="exercises_empty_title">Your library is empty</string>
     <string name="exercises_empty_body">Add the exercises you do, using their standard names like Bench Press.</string>
+    <string name="exercises_add_starters">Add %d standard exercises</string>
     <string name="exercises_no_results">No exercises match your search.</string>
 
     <!-- Hareket detayı -->

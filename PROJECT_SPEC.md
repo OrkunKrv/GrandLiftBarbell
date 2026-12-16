@@ -76,9 +76,11 @@ Not: Veriyi set başına bir satır olarak tutmak (set 1: 60 kg × 10, set 2: 60
 - Read: hareket listesi, arama/filtre (kas grubuna göre), detay ekranı.
 - Update: hareketi ve set değerlerini düzenle.
 - Delete: **soft delete**. Hareket listeden kalkar ama geçmiş antrenman kayıtları, ağırlık ve tekrar verileri korunur; geçmişte hareket adı görünmeye devam eder.
-- Başlangıçta hazır hareket listesi **yoktur**; kullanıcı tüm hareketleri sıfırdan ekler.
-- Yeni hareket formunda standart adlar **önerilir** (karar 42). Öneri hareket oluşturmaz, sadece ad
-  alanını doldurur; kullanıcı istediği adı yazmakta serbest.
+- Kütüphane **boş başlar**; hareketleri kullanıcı ekler, uygulama kendiliğinden hareket oluşturmaz.
+  Hızlandıran iki şey var, ikisi de kullanıcı dokunmadan çalışmaz:
+  - Yeni hareket formunda standart adlar **önerilir** (karar 42); öneri sadece ad alanını doldurur.
+  - Hareket listesinin altındaki satırla **standart paket** eklenir (karar 43): animasyonu olan yedi
+    hareket, kaslarıyla ve ekipmanıyla.
 - Hareket adları bilinen, standart hareket adlarıdır (Bench Press, Pull-Up vb.); uygulama kendi kafasından ad üretmez.
   Aynı adlı hareket tekrar eklenmeye çalışılırsa (büyük/küçük harf farkı yok) yeni kayıt açılmaz:
   aktif olan varsa uyarılır, soft delete edilmiş olan varsa **geri getirilir**.
@@ -236,7 +238,7 @@ Metinler koda gömülmeden string kaynaklarından okunur.
 | 1 | Altıgen eksenleri | Göğüs, Sırt, Omuz, Kol, Bacak, Karın/Core |
 | 2 | Yoğunluk hesabı | Hacim (`set × tekrar × ağırlık`) |
 | 3 | Anatomi görseli | Kendimiz oluşturacağız (özel vektör çizim) |
-| 4 | Başlangıç hareket listesi | Yok; kullanıcı hareketleri sıfırdan ekler |
+| 4 | Başlangıç hareket listesi | Kütüphane boş başlar, kullanıcı hareketleri kendi ekler. Uygulama kendiliğinden hareket oluşturmaz — karar 43'teki paket de ancak kullanıcı isterse eklenir |
 | 5 | Hareket silme | Soft delete; geçmiş ağırlık/tekrar kayıtları korunur |
 | 6 | Birim | kg ve lb, kullanıcı seçer (depolama kg) |
 | 7 | Arayüz dili | Türkçe + İngilizce |
@@ -275,6 +277,7 @@ Metinler koda gömülmeden string kaynaklarından okunur.
 | 40 | Yerleşik form animasyonu | Videosu olmayan harekette, adı katalogdakilerden birine denk geliyorsa animasyon gösterilir. Eşleşme `exerciseNameKey` ile, yaygın İngilizce/Türkçe yazımlar katalogda; veritabanına hiçbir şey yazılmaz. Eşleşme yoksa hiçbir şey gösterilmez (yanlış hareketi göstermektense boş kalsın) |
 | 41 | Animasyonun çizimi | Yandan görünüş, eklem keyframe'leri (şekil değil eklem yeri saklanır), aradaki kareler interpolasyonla. Çalışan uzuv bir ton açık çizilir. Kutu harekete göre değişir: yatan hareketler geniş (200×120), ayakta/asılı olanlar dar ve yüksek (130×160); ekranda yükseklik sabit, dar olan ortalanır |
 | 42 | Ad önerisi | Yeni hareket formunda ad alanının altında standart hareket adları önerilir (`domain/model/StandardExerciseNames.kt`). Hazır hareket listesi değil (karar 4): veritabanına hiçbir şey yazılmaz, dokunulmadıkça hareket oluşmaz. Kütüphanede zaten olan adlar önerilmez. Liste tek dil (İngilizce), animasyonu olanlar başta; animasyon ada göre eşleştiği için (karar 40) öneri olmadan bulunamıyordu |
+| 43 | Standart hareket paketi | Hareket listesinin altında "N standart hareketi ekle" satırı: dokununca animasyonu olan yedi hareket (`domain/model/StarterExercises.kt`) kaslarıyla ve ekipmanıyla eklenir. Kendiliğinden eklenmez, karar 4 duruyor. Satır sadece pakette eksik hareket varsa görünür; var olan ada dokunulmaz, silinmiş olan geri gelir (karar 10). Açıklama alanı boş: açıklama tek dile çivilenirdi |
 
 ## 9. Henüz Netleşmeyenler
 

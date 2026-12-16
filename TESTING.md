@@ -121,6 +121,15 @@ Her maddenin amacı yanında yazıyor; bir şey patlarsa nereye bakılacağı be
     listesindeki yazım animasyon katalogundaki anahtarla birebir aynı.*
 38. Hareketi **düzenlemeye** aç → öneri çıkmamalı; sadece yeni hareket eklerken var.
 
+### N — Standart hareket paketi
+39. Veriyi temizle, onboarding'i geç, Hareketler'i aç → boş kütüphanede "7 standart hareketi ekle"
+    satırı olmalı. Dokun → yedi hareket kaslarıyla ve ekipmanıyla listeye gelmeli, satır kaybolmalı.
+    *Karar 43.*
+40. Eklenen hareketlerin her birinin detayında **yerleşik animasyon** çıkmalı. *Paketin asıl işi bu.*
+41. Paketten bir hareketi sil → satır "1 standart hareketi ekle" diye geri gelmeli. Dokun → hareket
+    eski haliyle (açıklaması, videosu, kasları) **geri gelmeli**, yeni kayıt açılmamalı. *Karar 10.*
+42. Kendi eklediğin hareketlere dokunulmamalı; paket sadece eksikleri ekler.
+
 ## 4. Hata değil, bilinçli davranışlar
 
 - **Antrenman ortasında uygulama öldürülürse o antrenman kaybolur.** Karar 16: devam eden antrenman
