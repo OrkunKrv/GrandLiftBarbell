@@ -209,6 +209,7 @@
     <string name="exercise_edit_title">Edit exercise</string>
     <string name="exercise_name">Name</string>
     <string name="exercise_name_hint">e.g. Bench Press</string>
+    <string name="exercise_name_suggestions">Common names</string>
     <string name="exercise_equipment">Equipment</string>
     <string name="exercise_bodyweight">Bodyweight exercise</string>
     <string name="exercise_bodyweight_hint">Your body weight is added to the load when volume is calculated.</string>

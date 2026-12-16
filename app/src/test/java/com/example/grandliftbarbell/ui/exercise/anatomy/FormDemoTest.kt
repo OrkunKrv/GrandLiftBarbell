@@ -1,6 +1,7 @@
 package com.example.grandliftbarbell.ui.exercise.anatomy
 
 import androidx.compose.ui.geometry.Offset
+import com.example.grandliftbarbell.domain.model.STANDARD_EXERCISE_NAMES
 import com.example.grandliftbarbell.domain.model.exerciseNameKey
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -52,6 +53,15 @@ class FormDemoTest {
         // Türkçe adlar da bağlı: kullanıcı hareketi Türkçe yazarsa animasyon yine çıkmalı.
         listOf("Skuat", "Ölü Kaldırış", "Omuz Presi", "Barbell Kürek", "Şınav", "Barfiks")
             .forEach { name -> checkNotNull(formDemoFor(name)) { "$name tanımlı olmalı" } }
+    }
+
+    @Test
+    fun everyDemoIsReachableFromTheNameSuggestions() {
+        // Animasyon hareketin adıyla eşleşiyor; adı öneriler arasında olmayan animasyonu kullanıcı
+        // ancak tesadüfen bulur. Öneri listesindeki yazım katalogdaki anahtarla birebir tutmalı.
+        val reachable = STANDARD_EXERCISE_NAMES.mapNotNull { formDemoFor(it) }.distinct()
+
+        assertEquals(demos().size, reachable.size)
     }
 
     @Test

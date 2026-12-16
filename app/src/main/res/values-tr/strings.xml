@@ -207,6 +207,7 @@
     <string name="exercise_edit_title">Hareketi düzenle</string>
     <string name="exercise_name">Ad</string>
     <string name="exercise_name_hint">örn. Bench Press</string>
+    <string name="exercise_name_suggestions">Yaygın adlar</string>
     <string name="exercise_equipment">Ekipman</string>
     <string name="exercise_bodyweight">Vücut ağırlığı hareketi</string>
     <string name="exercise_bodyweight_hint">Hacim hesaplanırken kilon yüke eklenir.</string>

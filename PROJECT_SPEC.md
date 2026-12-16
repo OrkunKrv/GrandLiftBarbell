@@ -77,6 +77,8 @@ Not: Veriyi set başına bir satır olarak tutmak (set 1: 60 kg × 10, set 2: 60
 - Update: hareketi ve set değerlerini düzenle.
 - Delete: **soft delete**. Hareket listeden kalkar ama geçmiş antrenman kayıtları, ağırlık ve tekrar verileri korunur; geçmişte hareket adı görünmeye devam eder.
 - Başlangıçta hazır hareket listesi **yoktur**; kullanıcı tüm hareketleri sıfırdan ekler.
+- Yeni hareket formunda standart adlar **önerilir** (karar 42). Öneri hareket oluşturmaz, sadece ad
+  alanını doldurur; kullanıcı istediği adı yazmakta serbest.
 - Hareket adları bilinen, standart hareket adlarıdır (Bench Press, Pull-Up vb.); uygulama kendi kafasından ad üretmez.
   Aynı adlı hareket tekrar eklenmeye çalışılırsa (büyük/küçük harf farkı yok) yeni kayıt açılmaz:
   aktif olan varsa uyarılır, soft delete edilmiş olan varsa **geri getirilir**.
@@ -272,6 +274,7 @@ Metinler koda gömülmeden string kaynaklarından okunur.
 | 39 | Form videosu | Hareket düzenleme formundan galeriden seçilir ya da kamerayla çekilir. Dosya hemen uygulamanın alanına kopyalanır, veritabanında `local:<dosyaAdı>` jetonu durur (seçicinin `content://` izni kalıcı değil). Detayda sessiz ve döngüde oynar, dokununca sesli tam ekran. Videolar bulut yedeğine girmez (kota) |
 | 40 | Yerleşik form animasyonu | Videosu olmayan harekette, adı katalogdakilerden birine denk geliyorsa animasyon gösterilir. Eşleşme `exerciseNameKey` ile, yaygın İngilizce/Türkçe yazımlar katalogda; veritabanına hiçbir şey yazılmaz. Eşleşme yoksa hiçbir şey gösterilmez (yanlış hareketi göstermektense boş kalsın) |
 | 41 | Animasyonun çizimi | Yandan görünüş, eklem keyframe'leri (şekil değil eklem yeri saklanır), aradaki kareler interpolasyonla. Çalışan uzuv bir ton açık çizilir. Kutu harekete göre değişir: yatan hareketler geniş (200×120), ayakta/asılı olanlar dar ve yüksek (130×160); ekranda yükseklik sabit, dar olan ortalanır |
+| 42 | Ad önerisi | Yeni hareket formunda ad alanının altında standart hareket adları önerilir (`domain/model/StandardExerciseNames.kt`). Hazır hareket listesi değil (karar 4): veritabanına hiçbir şey yazılmaz, dokunulmadıkça hareket oluşmaz. Kütüphanede zaten olan adlar önerilmez. Liste tek dil (İngilizce), animasyonu olanlar başta; animasyon ada göre eşleştiği için (karar 40) öneri olmadan bulunamıyordu |
 
 ## 9. Henüz Netleşmeyenler
 

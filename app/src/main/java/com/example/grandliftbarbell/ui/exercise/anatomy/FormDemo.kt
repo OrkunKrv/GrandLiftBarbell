@@ -154,7 +154,8 @@ private fun DrawScope.limb(from: Offset, to: Offset, width: Float, color: Color)
     drawLine(color = color, start = from, end = to, strokeWidth = width, cap = StrokeCap.Round)
 }
 
-private val MAX_HEIGHT = 220.dp
+/** Ayakta duran figür kartın içinde kaybolmasın diye yüksek; yatan figürü zaten genişlik sınırlar. */
+private val MAX_HEIGHT = 260.dp
 private const val HEAD_RADIUS = 8.5f
 private const val TORSO = 14f
 private const val THIGH = 10f

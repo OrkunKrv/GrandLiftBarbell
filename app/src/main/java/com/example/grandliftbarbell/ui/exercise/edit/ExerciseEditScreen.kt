@@ -26,6 +26,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SuggestionChip
+import androidx.compose.material3.SuggestionChipDefaults
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
@@ -136,18 +138,21 @@ fun ExerciseEditScreen(
                 .padding(horizontal = Spacing.screen, vertical = Spacing.s),
             verticalArrangement = Arrangement.spacedBy(Spacing.xl),
         ) {
-            OutlinedTextField(
-                value = form.name,
-                onValueChange = onNameChange,
-                modifier = Modifier.fillMaxWidth(),
-                label = { Text(stringResource(R.string.exercise_name)) },
-                placeholder = { Text(stringResource(R.string.exercise_name_hint)) },
-                singleLine = true,
-                isError = state.nameError != null,
-                supportingText = state.nameError?.let { error -> { Text(stringResource(error.message)) } },
-                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words),
-                shape = MaterialTheme.shapes.small,
-            )
+            Column(verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
+                OutlinedTextField(
+                    value = form.name,
+                    onValueChange = onNameChange,
+                    modifier = Modifier.fillMaxWidth(),
+                    label = { Text(stringResource(R.string.exercise_name)) },
+                    placeholder = { Text(stringResource(R.string.exercise_name_hint)) },
+                    singleLine = true,
+                    isError = state.nameError != null,
+                    supportingText = state.nameError?.let { error -> { Text(stringResource(error.message)) } },
+                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words),
+                    shape = MaterialTheme.shapes.small,
+                )
+                NameSuggestions(suggestions = state.suggestions, onPick = onNameChange)
+            }
 
             FormSection(title = stringResource(R.string.exercise_equipment)) {
                 FlowRow(
@@ -399,6 +404,39 @@ private fun Context.newVideoCaptureUri(): Uri {
     }
     val file = File(directory, "capture.mp4")
     return FileProvider.getUriForFile(this, "$packageName.fileprovider", file)
+}
+
+/**
+ * Ad alanının altındaki standart ad önerileri. Alan boşken listenin başı (animasyonu olan
+ * hareketler), yazdıkça eşleşenler gelir; dokununca ad alanına yazılır.
+ */
+@Composable
+private fun NameSuggestions(suggestions: List<String>, onPick: (String) -> Unit) {
+    if (suggestions.isEmpty()) return
+    Text(
+        text = stringResource(R.string.exercise_name_suggestions),
+        style = MaterialTheme.typography.bodySmall,
+        color = GrandLiftTheme.colors.textTertiary,
+    )
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(Spacing.s),
+        verticalArrangement = Arrangement.spacedBy(Spacing.s),
+    ) {
+        suggestions.forEach { name ->
+            SuggestionChip(
+                onClick = { onPick(name) },
+                label = { Text(name) },
+                shape = MaterialTheme.shapes.small,
+                colors = SuggestionChipDefaults.suggestionChipColors(
+                    labelColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                ),
+                border = SuggestionChipDefaults.suggestionChipBorder(
+                    enabled = true,
+                    borderColor = MaterialTheme.colorScheme.outline,
+                ),
+            )
+        }
+    }
 }
 
 @Composable

@@ -17,6 +17,8 @@ import com.example.grandliftbarbell.domain.model.Equipment
 import com.example.grandliftbarbell.domain.model.Exercise
 import com.example.grandliftbarbell.domain.model.ExerciseDraft
 import com.example.grandliftbarbell.domain.model.Muscle
+import com.example.grandliftbarbell.domain.model.exerciseNameKey
+import com.example.grandliftbarbell.domain.model.suggestExerciseNames
 import com.example.grandliftbarbell.domain.repository.AddExerciseResult
 import com.example.grandliftbarbell.domain.repository.ExerciseRepository
 import com.example.grandliftbarbell.domain.repository.UpdateExerciseResult
@@ -52,6 +54,8 @@ data class ExerciseEditUiState(
     val videoError: VideoError? = null,
     /** Formdaki videonun oynatılabilir adresi; jeton [ExerciseForm.videoUri] alanında durur. */
     val videoPreview: Uri? = null,
+    /** Ad alanının altında gösterilen standart ad önerileri; sadece yeni hareket eklerken dolu. */
+    val suggestions: List<String> = emptyList(),
     /** Dolu ise "silinmiş hareket geri getirildi" diyaloğu gösterilir. */
     val restoredName: String? = null,
     /** `true` olunca ekran kapanır. */
@@ -75,11 +79,28 @@ class ExerciseEditViewModel(
     /** Bu formda kopyalanan dosyalar. Kaydedilmeyenler silinir. */
     private val copiedVideos = mutableSetOf<String>()
 
+    /** Kütüphanedeki aktif hareketlerin adları; bunlar önerilmez. */
+    private var takenNameKeys: Set<String> = emptySet()
+
     // Compose state: TextField'lar senkron güncellensin diye StateFlow yerine bu kullanılıyor.
-    var uiState by mutableStateOf(ExerciseEditUiState(isNew = isNew, isLoading = !isNew))
+    var uiState by mutableStateOf(
+        ExerciseEditUiState(
+            isNew = isNew,
+            isLoading = !isNew,
+            suggestions = suggestionsFor(""),
+        )
+    )
         private set
 
     init {
+        if (isNew) {
+            viewModelScope.launch {
+                repository.observeActiveExercises().collect { exercises ->
+                    takenNameKeys = exercises.mapTo(mutableSetOf()) { exerciseNameKey(it.name) }
+                    uiState = uiState.copy(suggestions = suggestionsFor(uiState.form.name))
+                }
+            }
+        }
         if (!isNew) {
             viewModelScope.launch {
                 val exercise = repository.observeExercise(exerciseId).first()
@@ -97,7 +118,14 @@ class ExerciseEditViewModel(
         }
     }
 
-    fun onNameChange(value: String) = updateForm(clearNameError = true) { copy(name = value) }
+    fun onNameChange(value: String) {
+        updateForm(clearNameError = true) { copy(name = value) }
+        uiState = uiState.copy(suggestions = suggestionsFor(value))
+    }
+
+    /** Öneriler sadece yeni hareket eklerken var; düzenlemede ad zaten girilmiş durumda. */
+    private fun suggestionsFor(name: String) =
+        if (isNew) suggestExerciseNames(name, taken = takenNameKeys) else emptyList()
 
     fun onDescriptionChange(value: String) = updateForm { copy(description = value) }
 

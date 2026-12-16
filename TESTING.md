@@ -112,6 +112,15 @@ Her maddenin amacı yanında yazıyor; bir şey patlarsa nereye bakılacağı be
 34. Uygulamayı tamamen kapat ve aç → video yerinde olmalı. *Dosya uygulamanın kendi alanında,
     veritabanında `local:<dosyaAdı>` jetonu duruyor.*
 
+### M — Ad önerisi
+35. Yeni hareket formunu aç → ad alanının altında "Yaygın adlar" önerileri çıkmalı. Kütüphanede
+    zaten olan bir ad (ör. Bench Press eklendiyse) **önerilmemeli**. *Karar 42.*
+36. "squ" yaz → önce Squat, sonra Front Squat ve Bulgarian Split Squat gelmeli. Öneriye dokun →
+    ad alanına yazılmalı, öneri listesinden o ad düşmeli.
+37. Öneriden seçtiğin adla hareketi kaydet → detayında yerleşik animasyon çıkmalı. *Öneri
+    listesindeki yazım animasyon katalogundaki anahtarla birebir aynı.*
+38. Hareketi **düzenlemeye** aç → öneri çıkmamalı; sadece yeni hareket eklerken var.
+
 ## 4. Hata değil, bilinçli davranışlar
 
 - **Antrenman ortasında uygulama öldürülürse o antrenman kaybolur.** Karar 16: devam eden antrenman
