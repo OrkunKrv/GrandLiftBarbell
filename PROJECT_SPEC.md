@@ -22,6 +22,7 @@ kamera ile hareket formu değerlendirmesi.
 | AGP | 9.4.1 |
 | Veritabanı | Room 2.8.5 (+ KSP 2.2.10-2.0.2), şema sürüm 1 |
 | Ayarlar | DataStore Preferences 1.3.0 |
+| Video | Media3 / ExoPlayer 1.11.1 (hareket formu videosu) |
 | Test | JUnit4 + coroutines-test; Room/DataStore testleri Robolectric 4.18.1 ile JVM'de koşar |
 | Depo | https://github.com/OrkunKrv/GrandLiftBarbell (private, `main`) |
 
@@ -29,6 +30,8 @@ Domain modelleri, repository arayüzleri (sözleşme) ve bellekte çalışan fak
 Frontend iskeleti hazır: tema, navigasyon (alt bar: Ana Sayfa · Antrenman · Profil) ve ilk üç sekme ekranı,
 hareket kütüphanesi (liste, detay, ekle/düzenle, sil, Silinenler), onboarding, Ayarlar,
 rutin oluşturma/düzenleme, aktif antrenman kaydı ve antrenman detayı (görüntüleme, düzenleme, silme).
+Hareket detayında kas haritası, kullanıcının çektiği form videosu ve video yoksa yerleşik form
+animasyonu (`ui/exercise/anatomy/FormDemos.kt`) var.
 Backend hazır: `data/local/` altında Room şeması, DAO'lar ve beş repository implementasyonu,
 `data/prefs/` altında DataStore ayarları, `di/RoomAppContainer` ile bağlanmış durumda. Veri artık kalıcı.
 
@@ -91,7 +94,10 @@ Not: Veriyi set başına bir satır olarak tutmak (set 1: 60 kg × 10, set 2: 60
 - Hareketin çalıştırdığı kaslar **"Muscle Anatomy" görseli** üzerinde vurgulanır:
   - Ön ve arka vücut görünümü.
   - **Birincil kaslar** (ana çalışan) ve **ikincil kaslar** (yardımcı) farklı renk/yoğunlukta.
-- İleride: hareket formu için **video** (hareket detayında oynatma).
+- Hareket formu için **video**: kullanıcı galeriden seçer ya da kamerayla çeker, hareket detayında
+  oynar (karar 39).
+- Videosu olmayan harekette **yerleşik form animasyonu** gösterilir: hareketin adı katalogdaki
+  animasyonlardan birine denk geliyorsa (karar 40).
 
 ### 3.4 Geçmiş ve altıgen (hexagon) grafik
 - İdman yapılan günler kaydedilir ve takvim/liste olarak görüntülenir.
@@ -218,7 +224,7 @@ Metinler koda gömülmeden string kaynaklarından okunur.
 | 2 | Rutin ("Push Day") + antrenman kaydı (set/ağırlık/tekrar) | Tamam |
 | 3 | Kas anatomisi görseli + hareket detay ekranı | Tamam (anatomi görseli hareket detayında; video Faz 5) |
 | 4 | Geçmiş + altıgen grafik | Tamam (istatistik, takvim) |
-| 5 | Hareket formu videoları | Bekliyor |
+| 5 | Hareket formu videoları | Tamam (kullanıcı videosu + yedi temel harekette yerleşik animasyon) |
 | 6 | Kamera ile form analizi | Bekliyor (en son) |
 
 ## 8. Alınan Kararlar
@@ -263,6 +269,9 @@ Metinler koda gömülmeden string kaynaklarından okunur.
 | 36 | Anatomi görseli stili | Ön + arka figür yan yana, kaslar aralarında ince boşluk bırakan ayrı parçalar (stilize harita, gerçekçi çizim değil). Birincil kas vurgu renginde, ikincil kas pasif renk ile vurgu arasında, takip edilmeyen kaslar (tibialis, kalça yanı) pasif. Hareket detayında "Hakkında" bölümünün başında, kas etiketlerinin üstünde |
 | 37 | Veri katmanı | Room (şema sürüm 1) + ayarlar için DataStore, manuel DI (`RoomAppContainer`). Kurallar iş mantığında değil mümkün olduğunca şemada: ad benzersizliği unique index, rutin silindiğinde `workouts.routineId` için `ON DELETE SET NULL`, alt tablolar için cascade. Ayrıntı bölüm 4'te |
 | 38 | Sözleşme testi | `ExerciseRepositoryContractTest` hem fake hem Room implementasyonuna uygulanır; iki taraf aynı davranışı vermek zorunda |
+| 39 | Form videosu | Hareket düzenleme formundan galeriden seçilir ya da kamerayla çekilir. Dosya hemen uygulamanın alanına kopyalanır, veritabanında `local:<dosyaAdı>` jetonu durur (seçicinin `content://` izni kalıcı değil). Detayda sessiz ve döngüde oynar, dokununca sesli tam ekran. Videolar bulut yedeğine girmez (kota) |
+| 40 | Yerleşik form animasyonu | Videosu olmayan harekette, adı katalogdakilerden birine denk geliyorsa animasyon gösterilir. Eşleşme `exerciseNameKey` ile, yaygın İngilizce/Türkçe yazımlar katalogda; veritabanına hiçbir şey yazılmaz. Eşleşme yoksa hiçbir şey gösterilmez (yanlış hareketi göstermektense boş kalsın) |
+| 41 | Animasyonun çizimi | Yandan görünüş, eklem keyframe'leri (şekil değil eklem yeri saklanır), aradaki kareler interpolasyonla. Çalışan uzuv bir ton açık çizilir. Kutu harekete göre değişir: yatan hareketler geniş (200×120), ayakta/asılı olanlar dar ve yüksek (130×160); ekranda yükseklik sabit, dar olan ortalanır |
 
 ## 9. Henüz Netleşmeyenler
 

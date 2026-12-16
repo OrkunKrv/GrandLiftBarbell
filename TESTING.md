@@ -98,10 +98,27 @@ Her maddenin amacı yanında yazıyor; bir şey patlarsa nereye bakılacağı be
 ### K — Kalıcılık
 28. Uygulamayı tamamen kapat ve aç; her şey yerinde olmalı. En az B, C, E ve F'den sonra bir kez yap.
 
+### L — Form videosu ve yerleşik animasyon
+29. "Bench Press" ekle, detayını aç → "Hakkında"nın başında **animasyon oynamalı**. Aynısı Squat,
+    Deadlift, Overhead Press, Barbell Row, Push-Up, Pull-Up ve Türkçe adlarında (Skuat, Ölü Kaldırış,
+    Omuz Presi, Barbell Kürek, Şınav, Barfiks). *Karar 40; eşleşme hareketin adıyla yapılıyor.*
+30. "Cable Crossover" gibi katalogda olmayan bir hareket → animasyon **olmamalı**, "Hakkında"
+    doğrudan kas haritasıyla başlamalı. *Yanlış hareketi göstermektense boş kalır.*
+31. Harekete galeriden video ekle, kaydet → detayda animasyonun yerini video almalı; sessiz ve
+    döngüde oynamalı, dokununca sesli tam ekrana geçmeli. *Karar 39.*
+32. Video seç ama formu **kaydetmeden** geri çık → hareketin videosu değişmemeli. *Kopyalanan ama
+    kaydedilmeyen dosya form kapanırken siliniyor.*
+33. Videoyu "Kaldır" ile sil ve kaydet → yerleşik animasyon geri gelmeli.
+34. Uygulamayı tamamen kapat ve aç → video yerinde olmalı. *Dosya uygulamanın kendi alanında,
+    veritabanında `local:<dosyaAdı>` jetonu duruyor.*
+
 ## 4. Hata değil, bilinçli davranışlar
 
 - **Antrenman ortasında uygulama öldürülürse o antrenman kaybolur.** Karar 16: devam eden antrenman
   ViewModel'de tutuluyor, diske yazılmıyor.
+- **Video çekerken kamera izni sorulmaz.** Çekim `ACTION_VIDEO_CAPTURE` ile kameranın kendi
+  uygulamasında yapılıyor; CAMERA izni bilerek tanımlanmadı, tanımlansa sistem bizden de çalışma
+  zamanı izni istemeye başlardı.
 - **Şema değişirse** uygulama açılışta "Room cannot verify the data integrity" ile patlar. Migration
   henüz yok; geliştirme sırasında çözüm `adb shell pm clear` veya uygulamayı kaldırıp kurmak.
   Yayına çıktıktan sonra her şema değişikliği `Migration` + testi gerektirir.
