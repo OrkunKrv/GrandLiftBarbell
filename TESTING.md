@@ -104,31 +104,35 @@ Her maddenin amacı yanında yazıyor; bir şey patlarsa nereye bakılacağı be
     Omuz Presi, Barbell Kürek, Şınav, Barfiks). *Karar 40; eşleşme hareketin adıyla yapılıyor.*
 30. "Cable Crossover" gibi katalogda olmayan bir hareket → animasyon **olmamalı**, "Hakkında"
     doğrudan kas haritasıyla başlamalı. *Yanlış hareketi göstermektense boş kalır.*
-31. Harekete galeriden video ekle, kaydet → detayda animasyonun yerini video almalı; sessiz ve
+31. Yedi hareketin detayını sırayla aç: figür hepsinde **aynı boyda ve aynı oranlarda**, sağa bakar,
+    ayağı zeminde; hepsi aynı tempoda ve uçlarda kısa duraklayarak döner. Kart hareketin kapladığı
+    kadar yüksek (şınav alçak, baş üstü press yüksek), figürün üstünde kocaman boşluk kalmamalı.
+    *Karar 44.* Squat'ta bar **ensede**, yani başın arkasında kalmalı.
+32. Harekete galeriden video ekle, kaydet → detayda animasyonun yerini video almalı; sessiz ve
     döngüde oynamalı, dokununca sesli tam ekrana geçmeli. *Karar 39.*
-32. Video seç ama formu **kaydetmeden** geri çık → hareketin videosu değişmemeli. *Kopyalanan ama
+33. Video seç ama formu **kaydetmeden** geri çık → hareketin videosu değişmemeli. *Kopyalanan ama
     kaydedilmeyen dosya form kapanırken siliniyor.*
-33. Videoyu "Kaldır" ile sil ve kaydet → yerleşik animasyon geri gelmeli.
-34. Uygulamayı tamamen kapat ve aç → video yerinde olmalı. *Dosya uygulamanın kendi alanında,
+34. Videoyu "Kaldır" ile sil ve kaydet → yerleşik animasyon geri gelmeli.
+35. Uygulamayı tamamen kapat ve aç → video yerinde olmalı. *Dosya uygulamanın kendi alanında,
     veritabanında `local:<dosyaAdı>` jetonu duruyor.*
 
 ### M — Ad önerisi
-35. Yeni hareket formunu aç → ad alanının altında "Yaygın adlar" önerileri çıkmalı. Kütüphanede
+36. Yeni hareket formunu aç → ad alanının altında "Yaygın adlar" önerileri çıkmalı. Kütüphanede
     zaten olan bir ad (ör. Bench Press eklendiyse) **önerilmemeli**. *Karar 42.*
-36. "squ" yaz → önce Squat, sonra Front Squat ve Bulgarian Split Squat gelmeli. Öneriye dokun →
+37. "squ" yaz → önce Squat, sonra Front Squat ve Bulgarian Split Squat gelmeli. Öneriye dokun →
     ad alanına yazılmalı, öneri listesinden o ad düşmeli.
-37. Öneriden seçtiğin adla hareketi kaydet → detayında yerleşik animasyon çıkmalı. *Öneri
+38. Öneriden seçtiğin adla hareketi kaydet → detayında yerleşik animasyon çıkmalı. *Öneri
     listesindeki yazım animasyon katalogundaki anahtarla birebir aynı.*
-38. Hareketi **düzenlemeye** aç → öneri çıkmamalı; sadece yeni hareket eklerken var.
+39. Hareketi **düzenlemeye** aç → öneri çıkmamalı; sadece yeni hareket eklerken var.
 
 ### N — Standart hareket paketi
-39. Veriyi temizle, onboarding'i geç, Hareketler'i aç → boş kütüphanede "7 standart hareketi ekle"
+40. Veriyi temizle, onboarding'i geç, Hareketler'i aç → boş kütüphanede "7 standart hareketi ekle"
     satırı olmalı. Dokun → yedi hareket kaslarıyla ve ekipmanıyla listeye gelmeli, satır kaybolmalı.
     *Karar 43.*
-40. Eklenen hareketlerin her birinin detayında **yerleşik animasyon** çıkmalı. *Paketin asıl işi bu.*
-41. Paketten bir hareketi sil → satır "1 standart hareketi ekle" diye geri gelmeli. Dokun → hareket
+41. Eklenen hareketlerin her birinin detayında **yerleşik animasyon** çıkmalı. *Paketin asıl işi bu.*
+42. Paketten bir hareketi sil → satır "1 standart hareketi ekle" diye geri gelmeli. Dokun → hareket
     eski haliyle (açıklaması, videosu, kasları) **geri gelmeli**, yeni kayıt açılmamalı. *Karar 10.*
-42. Kendi eklediğin hareketlere dokunulmamalı; paket sadece eksikleri ekler.
+43. Kendi eklediğin hareketlere dokunulmamalı; paket sadece eksikleri ekler.
 
 ## 4. Hata değil, bilinçli davranışlar
 

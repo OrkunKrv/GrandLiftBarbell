@@ -9,31 +9,50 @@ import com.example.grandliftbarbell.domain.model.exerciseNameKey
 // değil eklem yeri tutuluyor: animasyon için iki path'i birbirine dönüştürmek yerine eklemleri
 // kaydırmak hem daha sağlam hem de harekete daha çok benziyor.
 //
-// Koordinatlar yandan görünüş; birim alan harekete göre değişiyor ([FormDemo.width] x
-// [FormDemo.height]). Yatan hareketler geniş kutuyu kullanır (baş solda, ayaklar sağda), ayakta
-// yapılanlar dar ve yüksek kutuyu (baş yukarıda). Zemin ikisinde de [FormDemo.floorY].
+// Koordinatlar yandan görünüş ve hepsi aynı kutuda ([DEMO_WIDTH] x [DEMO_HEIGHT]): hareketler arasında
+// figür büyüyüp küçülmesin, çizgi kalınlıkları kaymasın diye. Figür sağa bakar (yatan hareketlerde baş
+// sağda), zemin [FLOOR_Y], uzuv boyları her pozda [Limb] tablosundaki değerler.
 // Bir pozu değiştirince sonucu FormDemo.kt'deki önizlemelerde görebilirsiniz.
 
-/** Yatan figürün kutusu: bench press, şınav. */
-internal const val DEMO_WIDTH = 200f
-internal const val DEMO_HEIGHT = 120f
+/** Bütün animasyonların ortak kutusu: ayakta duran figürün boyuna göre dar ve yüksek. */
+internal const val DEMO_WIDTH = 170f
+internal const val DEMO_HEIGHT = 160f
 
-/**
- * Ayakta duran figürün kutusu. Dar ve yüksek: uzuv kalınlıkları ile kafa yarıçapı sabit olduğu için
- * figürü büyütmek yerine kutuyu figüre uydurmak gerekiyor, yoksa baş gövdeye göre iri kalıyor.
- * Yükseklik baş üstü press'in kilidine göre seçildi: bar en tepede kutuya sığmalı.
- */
-internal const val STANDING_WIDTH = 130f
-internal const val STANDING_HEIGHT = 160f
-
-/** Zemin çizgisinin alt kenara uzaklığı. */
+/** Zemin çizgisinin alt kenara uzaklığı ve y değeri; pozlardaki ayak yüksekliği buna göre verilir. */
 internal const val FLOOR_INSET = 8f
+internal const val FLOOR_Y = DEMO_HEIGHT - FLOOR_INSET
 
 /**
- * Barfikste elin barı tuttuğu yer; dekordaki bar da buradan geçiyor. Katalogdan önce durmalı:
- * dosya düzeyindeki değerler sırayla başlatılıyor, aşağıda kalırsa pozlara sıfır girer.
+ * Başın ve bar plakasının yarıçapı. Çizim ölçüsü ama pozları bağlıyor: ikisi de eklem noktasının
+ * çevresine çiziliyor, yani baş da bar da kutu kenarına ancak yarıçapı kadar yaklaşabilir.
  */
-internal val PULL_UP_GRIP = Offset(55f, 18f)
+internal const val HEAD_RADIUS = 8.5f
+internal const val PLATE_RADIUS = 9f
+
+/**
+ * İskeletin uzuv boyları. Her pozda korunuyor (bkz. FormDemoTest): bir hareketin figürü ötekinden
+ * uzun ya da kısa olursa animasyonlar arasında geçerken figür başka bir figüre dönüşmüş gibi duruyor.
+ * Pozlar bu boylara göre hesaplanıp tam sayıya yuvarlandı; elle değiştirirken boyları tutturmak gerek.
+ */
+internal object Limb {
+    const val HEAD = 8f
+    const val NECK = 5f
+    const val TORSO = 33f
+    const val THIGH = 28f
+    const val SHIN = 28f
+    const val FOOT = 16f
+    const val UPPER_ARM = 22f
+    const val FOREARM = 19f
+
+    /**
+     * Dirsek düzlemin dışına, yana açıldığında üst kol yandan görünüşte kısalır (barfiksin tepesi;
+     * gerçek bir yan fotoğrafta da öyle). Ön kol düzlemde kaldığı için hep [FOREARM].
+     */
+    const val FLARED_UPPER_ARM = 15f
+}
+
+/** Barfikste elin barı tuttuğu yer; dekordaki bar da buradan geçiyor. */
+internal val PULL_UP_GRIP = Offset(85f, 22f)
 
 /** Figürün bir andaki hâli: tek kol ve tek bacak çizilir (yandan görünüşte diğerleri arkada kalır). */
 internal data class Pose(
@@ -55,21 +74,70 @@ internal data class FormKeyframe(val at: Float, val pose: Pose)
 internal enum class FormScenery { FLOOR, BENCH, PULL_UP_BAR }
 
 /**
- * Bir hareketin form animasyonu.
+ * Barın figüre göre yeri. Yandan görünüşte plaka figürle çakışıyor, hangisinin üste çizileceğini
+ * bu belirliyor: squat'ta bar ensede, yani figürün arkasında; öteki hareketlerde önünde.
+ */
+internal enum class FormLoad { NONE, IN_FRONT, BEHIND }
+
+/** Bütün animasyonların döngü süresi: hareketler aynı tempoda nefes alsın diye tek değer. */
+internal const val CYCLE_MILLIS = 3200
+
+/** Uçlardaki duraklamanın döngü içindeki payı. */
+private const val HOLD = 0.08f
+
+/**
+ * Bir hareketin form animasyonu: dinlenme pozundan ([start]) çalışma pozuna ([end]) gidip geri dönen
+ * bir döngü. İki poz yetiyor; aradaki kareler ve ritim her harekette aynı (bkz. [formKeyframes]).
  *
- * @property load `true` ise bilek hizasına barbell (yandan görünüşte plaka) çizilir.
+ * @property load [FormLoad.NONE] değilse bilek hizasına barbell (yandan görünüşte plaka) çizilir.
  */
 internal class FormDemo(
-    val keyframes: List<FormKeyframe>,
-    val scenery: FormScenery,
-    val cycleMillis: Int,
-    val load: Boolean = true,
-    val width: Float = DEMO_WIDTH,
-    val height: Float = DEMO_HEIGHT,
-)
+    val start: Pose,
+    val end: Pose,
+    val scenery: FormScenery = FormScenery.FLOOR,
+    val load: FormLoad = FormLoad.IN_FRONT,
+) {
+    val keyframes: List<FormKeyframe> = formKeyframes(start, end)
 
-/** Zemin çizgisinin y değeri; pozlardaki ayak yüksekliği buna göre verilir. */
-internal val FormDemo.floorY: Float get() = height - FLOOR_INSET
+    /**
+     * Kutunun boş kalan üst bandı: çizerken kırpılıyor.
+     *
+     * Kutu ortak ki figür her harekette aynı büyüklükte dursun, ama yatan bir hareket kutunun üst
+     * yarısını hiç kullanmıyor; kırpmazsak kartın yarısı boşluk oluyor. Kırpma sadece pencereyi
+     * daraltıyor, ölçeği değiştirmiyor.
+     */
+    val viewTop: Float = when (scenery) {
+        // Barfiks sehpasının dikmeleri kutunun tepesinden çıkıyor, kırpacak boşluk yok.
+        FormScenery.PULL_UP_BAR -> 0f
+        else -> (minOf(start.topMost(load), end.topMost(load)) - VIEW_MARGIN).coerceAtLeast(0f)
+    }
+
+    /** Çizilen pencerenin yüksekliği; kutunun oranı buradan çıkıyor. */
+    val viewHeight: Float get() = DEMO_HEIGHT - viewTop
+}
+
+/** Pozun en üst noktası: baş ile plaka eklem noktasının çevresine çizildiği için yarıçaplarıyla. */
+private fun Pose.topMost(load: FormLoad): Float {
+    val joints = minOf(neck.y, shoulder.y, elbow.y, wrist.y, hip.y, knee.y, ankle.y, toe.y)
+    val withHead = minOf(joints, head.y - HEAD_RADIUS)
+    return if (load == FormLoad.NONE) withHead else minOf(withHead, wrist.y - PLATE_RADIUS)
+}
+
+/** İçerikle kutunun üst kenarı arasındaki boşluk; zemin çizgisinin alttaki payıyla aynı. */
+internal const val VIEW_MARGIN = FLOOR_INSET
+
+/**
+ * Döngünün kareleri: uçlarda kısa duraklama, arada eşit süreli gidiş dönüş. Dinlenme pozundaki
+ * duraklama iki katı, çünkü döngünün başı ile sonu orada birleşiyor.
+ */
+private fun formKeyframes(start: Pose, end: Pose) = listOf(
+    FormKeyframe(0f, start),
+    FormKeyframe(HOLD, start),
+    FormKeyframe(0.5f - HOLD / 2f, end),
+    FormKeyframe(0.5f + HOLD / 2f, end),
+    FormKeyframe(1f - HOLD, start),
+    FormKeyframe(1f, start),
+)
 
 /**
  * Döngünün [progress] anındaki poz. Kareler arası geçişte yumuşatma var: hareket dönüş
@@ -80,6 +148,9 @@ internal fun FormDemo.poseAt(progress: Float): Pose {
     val index = keyframes.indexOfLast { it.at <= time }.coerceAtLeast(0)
     val from = keyframes[index]
     val to = keyframes.getOrNull(index + 1) ?: return from.pose
+    // Duraklama: iki kare de aynı pozu gösteriyor. Ara değer hesabı sayıları kıl payı kaydırdığı
+    // için pozu olduğu gibi döndürüyoruz, yoksa figür duraklarken fark edilmeden titriyor.
+    if (from.pose === to.pose) return from.pose
     val span = to.at - from.at
     if (span <= 0f) return to.pose
     val local = ((time - from.at) / span).coerceIn(0f, 1f)
@@ -192,19 +263,16 @@ private fun MutableMap<String, FormDemo>.demo(demo: FormDemo, vararg names: Stri
 
 /**
  * Dik duruş: squat ile deadlift'in kilit pozisyonu, press'in hareket boyunca sabit kalan gövdesi.
- * [STANDING_WIDTH] x [STANDING_HEIGHT] kutusuna göre; ayak tabanı zeminde, baş üstü y = 31.
- *
- * Uzuv boyları buradan geliyor ve her pozda korunuyor: gövde 33, uyluk 28, baldır 28, üst kol 22,
- * ön kol 19. Bir pozu elle değiştirirken bu boylar tutmazsa figür uzayıp kısalır.
+ * Ayak tabanı zeminde ([FLOOR_Y]), figür kutunun ortasında (x = 85), baş üstü y = 35.5.
  */
 private object Stand {
-    val HEAD = Offset(60f, 44f)
-    val NECK = Offset(60f, 52f)
-    val SHOULDER = Offset(60f, 57f)
-    val HIP = Offset(60f, 90f)
-    val KNEE = Offset(60f, 118f)
-    val ANKLE = Offset(60f, 146f)
-    val TOE = Offset(75f, 152f)
+    val HEAD = Offset(85f, 44f)
+    val NECK = Offset(85f, 52f)
+    val SHOULDER = Offset(85f, 57f)
+    val HIP = Offset(85f, 90f)
+    val KNEE = Offset(85f, 118f)
+    val ANKLE = Offset(85f, 146f)
+    val TOE = Offset(100f, 152f)
 
     /** Gövde ve bacak dik dururken sadece kolun değiştiği pozlar için. */
     fun pose(elbow: Offset, wrist: Offset) = Pose(
@@ -218,66 +286,43 @@ private object Stand {
         ankle = ANKLE,
         toe = TOE,
     )
+
+    /** Asılı kol: dik, gövdenin bir tık önünde. Deadlift'in kilidi ile kürek çekişin başı bu. */
+    val HANGING_ELBOW = Offset(87f, 79f)
+    val HANGING_WRIST = Offset(89f, 98f)
 }
 
-/** Ayakta (ya da barda asılı) yapılan hareketlerin ortak kutusu. */
-private fun standingDemo(
-    keyframes: List<FormKeyframe>,
-    cycleMillis: Int,
-    scenery: FormScenery = FormScenery.FLOOR,
-    load: Boolean = true,
-) = FormDemo(
-    keyframes = keyframes,
-    scenery = scenery,
-    cycleMillis = cycleMillis,
-    load = load,
-    width = STANDING_WIDTH,
-    height = STANDING_HEIGHT,
-)
-
 /**
- * Düz bench press. Sırtüstü, ayaklar yerde; bar kilit pozisyonundan göğse iner ve geri çıkar.
- * İniş çıkıştan yavaş, göğüste kısa bir duraklama var.
+ * Düz bench press. Sırtüstü, baş sağda, ayaklar pedin solunda yerde; bar kilit pozisyonundan göğse
+ * iner ve geri çıkar. Omurga pedin üstünde yatay: gövde, bacak ve baş hareket boyunca sabit.
  */
 private object BenchPress {
 
-    /** Gövde, bacak ve baş hareket boyunca sabit; değişen sadece kol ve bar. */
     private fun pose(elbow: Offset, wrist: Offset) = Pose(
         // Baş ile boyun arasında ince bir boşluk var: parçaların ayrı durması kas haritasıyla
         // (karar 36) aynı görsel dil.
-        head = Offset(35f, 64f),
-        neck = Offset(52f, 69f),
-        shoulder = Offset(58f, 69f),
+        head = Offset(124f, 110f),
+        neck = Offset(116f, 111f),
+        shoulder = Offset(111f, 111f),
         elbow = elbow,
         wrist = wrist,
-        // Kalça pedin bittiği yere yakın; bacak bench'in kenarından aşağı iniyor, ayak yerde.
-        hip = Offset(118f, 71f),
-        knee = Offset(138f, 90f),
-        ankle = Offset(140f, 108f),
-        toe = Offset(154f, 112f),
+        hip = Offset(78f, 111f),
+        // Bacak pedin solundan aşağı iniyor, ayak tabanı zeminde.
+        knee = Offset(51f, 118f),
+        ankle = Offset(56f, 146f),
+        toe = Offset(41f, 152f),
     )
 
-    /** Kilit: kol dikey, bar omuz hizasının üstünde. */
-    private val lockout = pose(elbow = Offset(62f, 50f), wrist = Offset(66f, 32f))
+    /** Kilit: kol dikey, bar omzun tam üstünde. */
+    private val lockout = pose(elbow = Offset(111f, 89f), wrist = Offset(111f, 70f))
 
     /**
-     * Göğüs: bar göğse değiyor. Dirsek yana açıldığı için yandan görünüşte üst kol kısalmış görünür
-     * (gerçek bir yan görüntüde de öyle); dirsek pedin hizasında kalıyor, bench'in altına inmiyor.
+     * Göğüs: bar göğsün ortasına (omuzla kalça arasının dörtte birine) değiyor, dirsek gövde
+     * boyunca geriye katlanıyor ama pedin hizasında kalıyor, bench'in altına inmiyor.
      */
-    private val chest = pose(elbow = Offset(61f, 79f), wrist = Offset(67f, 61f))
+    private val chest = pose(elbow = Offset(89f, 113f), wrist = Offset(104f, 101f))
 
-    val demo = FormDemo(
-        keyframes = listOf(
-            FormKeyframe(0f, lockout),
-            FormKeyframe(0.08f, lockout),
-            FormKeyframe(0.46f, chest),
-            FormKeyframe(0.56f, chest),
-            FormKeyframe(0.92f, lockout),
-            FormKeyframe(1f, lockout),
-        ),
-        scenery = FormScenery.BENCH,
-        cycleMillis = 3600,
-    )
+    val demo = FormDemo(start = lockout, end = chest, scenery = FormScenery.BENCH)
 }
 
 /**
@@ -287,35 +332,26 @@ private object BenchPress {
 private object Squat {
 
     /** Ayakta: kol aşağı-geriye katlanmış, el bar hizasında. Squat tutuşunun yandan silueti bu. */
-    private val stand = Stand.pose(elbow = Offset(54f, 78f), wrist = Offset(49f, 60f))
+    private val stand = Stand.pose(elbow = Offset(79f, 78f), wrist = Offset(71f, 61f))
 
     /**
      * Dip. Baldır öne eğik, uyluk neredeyse yatay, gövde 45°. Üst gövdenin bütün noktaları (baş,
-     * boyun, kol, bar) kalça çevresinde aynı açıyla döndüğü için bar sırtta kalıyor.
+     * boyun, kol, bar) kalça çevresinde aynı açıyla döndüğü için bar sırtta kalıyor: eğik gövdede
+     * sırt yukarı baktığından bar da omzun üstünde görünüyor.
      */
     private val bottom = Pose(
-        head = Offset(76f, 94f),
-        neck = Offset(70f, 99f),
-        shoulder = Offset(67f, 103f),
-        elbow = Offset(48f, 114f),
-        wrist = Offset(57f, 97f),
-        hip = Offset(44f, 126f),
-        knee = Offset(72f, 121f),
-        ankle = Offset(60f, 146f),
-        toe = Offset(75f, 152f),
+        head = Offset(101f, 92f),
+        neck = Offset(96f, 99f),
+        shoulder = Offset(93f, 102f),
+        elbow = Offset(74f, 113f),
+        wrist = Offset(80f, 95f),
+        hip = Offset(69f, 125f),
+        knee = Offset(97f, 121f),
+        ankle = Stand.ANKLE,
+        toe = Stand.TOE,
     )
 
-    val demo = standingDemo(
-        keyframes = listOf(
-            FormKeyframe(0f, stand),
-            FormKeyframe(0.08f, stand),
-            FormKeyframe(0.48f, bottom),
-            FormKeyframe(0.58f, bottom),
-            FormKeyframe(0.92f, stand),
-            FormKeyframe(1f, stand),
-        ),
-        cycleMillis = 3800,
-    )
+    val demo = FormDemo(start = stand, end = bottom, load = FormLoad.BEHIND)
 }
 
 /**
@@ -332,31 +368,21 @@ private object Deadlift {
      */
     private val floor = Pose(
         // Baş gövde hattının biraz üstünde: bakış ileride, sırt yüzükoyun görünmüyor.
-        head = Offset(80f, 96f),
-        neck = Offset(72f, 100f),
-        shoulder = Offset(67f, 102f),
-        elbow = Offset(67f, 124f),
-        wrist = Offset(67f, 143f),
-        hip = Offset(35f, 110f),
-        knee = Offset(62f, 118f),
-        ankle = Offset(60f, 146f),
-        toe = Offset(75f, 152f),
+        head = Offset(104f, 95f),
+        neck = Offset(98f, 100f),
+        shoulder = Offset(93f, 102f),
+        elbow = Offset(95f, 124f),
+        wrist = Offset(97f, 143f),
+        hip = Offset(63f, 116f),
+        knee = Offset(91f, 119f),
+        ankle = Stand.ANKLE,
+        toe = Stand.TOE,
     )
 
     /** Kilit: dik duruş, kol asılı, bar üst uylukta. */
-    private val lockout = Stand.pose(elbow = Offset(63f, 79f), wrist = Offset(66f, 97f))
+    private val lockout = Stand.pose(elbow = Stand.HANGING_ELBOW, wrist = Stand.HANGING_WRIST)
 
-    val demo = standingDemo(
-        keyframes = listOf(
-            FormKeyframe(0f, floor),
-            FormKeyframe(0.10f, floor),
-            FormKeyframe(0.46f, lockout),
-            FormKeyframe(0.58f, lockout),
-            FormKeyframe(0.92f, floor),
-            FormKeyframe(1f, floor),
-        ),
-        cycleMillis = 3800,
-    )
+    val demo = FormDemo(start = floor, end = lockout)
 }
 
 /**
@@ -366,22 +392,12 @@ private object Deadlift {
 private object OverheadPress {
 
     /** Rack: bar köprücük hizasında, gövdenin az önünde. */
-    private val rack = Stand.pose(elbow = Offset(73f, 75f), wrist = Offset(73f, 56f))
+    private val rack = Stand.pose(elbow = Offset(91f, 78f), wrist = Offset(94f, 60f))
 
-    /** Kilit: kol dik, bar omuz çizgisinin tam üstünde. */
-    private val lockout = Stand.pose(elbow = Offset(58f, 35f), wrist = Offset(57f, 16f))
+    /** Kilit: kol dik, bar omuz çizgisinin üstünde. Üst kolun bir bölümü başın arkasında kalıyor. */
+    private val lockout = Stand.pose(elbow = Offset(87f, 35f), wrist = Offset(89f, 16f))
 
-    val demo = standingDemo(
-        keyframes = listOf(
-            FormKeyframe(0f, rack),
-            FormKeyframe(0.08f, rack),
-            FormKeyframe(0.44f, lockout),
-            FormKeyframe(0.56f, lockout),
-            FormKeyframe(0.92f, rack),
-            FormKeyframe(1f, rack),
-        ),
-        cycleMillis = 3400,
-    )
+    val demo = FormDemo(start = rack, end = lockout)
 }
 
 /**
@@ -390,123 +406,96 @@ private object OverheadPress {
  */
 private object BarbellRow {
 
-    /** Kalçadan kırık duruş: diz hafif bükük, gövde yataya 25°. */
+    /** Kalçadan kırık duruş: diz hafif bükük, gövde yataya 20°. */
     private fun pose(elbow: Offset, wrist: Offset) = Pose(
-        head = Offset(79f, 94f),
-        neck = Offset(72f, 97f),
-        shoulder = Offset(67f, 99f),
+        head = Offset(104f, 92f),
+        neck = Offset(97f, 96f),
+        shoulder = Offset(93f, 97f),
         elbow = elbow,
         wrist = wrist,
-        hip = Offset(37f, 113f),
-        knee = Offset(64f, 119f),
-        ankle = Offset(60f, 146f),
-        toe = Offset(75f, 152f),
+        hip = Offset(62f, 109f),
+        knee = Offset(88f, 118f),
+        ankle = Stand.ANKLE,
+        toe = Stand.TOE,
     )
 
     /** Asılı: kol dik, bar zeminin az üstünde. */
-    private val hang = pose(elbow = Offset(67f, 121f), wrist = Offset(67f, 140f))
+    private val hang = pose(elbow = Offset(95f, 119f), wrist = Offset(96f, 138f))
 
     /** Çekiş: bar gövdeye değiyor, dirsek sırtın arkasında. */
-    private val pull = pose(elbow = Offset(45f, 104f), wrist = Offset(62f, 112f))
+    private val pull = pose(elbow = Offset(71f, 103f), wrist = Offset(88f, 112f))
 
-    val demo = standingDemo(
-        keyframes = listOf(
-            FormKeyframe(0f, hang),
-            FormKeyframe(0.08f, hang),
-            FormKeyframe(0.40f, pull),
-            FormKeyframe(0.52f, pull),
-            FormKeyframe(0.90f, hang),
-            FormKeyframe(1f, hang),
-        ),
-        cycleMillis = 3000,
-    )
+    val demo = FormDemo(start = hang, end = pull)
 }
 
 /**
- * Şınav. Eller yerde sabit, vücut ayak ucu çevresinde dönüyor: tepede kol dik ve gövde eğik,
- * dipte gövde zemine paralel, dirsek gövde boyunca geriye katlı. Bar yok (vücut ağırlığı).
+ * Şınav. Baş sağda, eller omzun altında yerde sabit, vücut ayak ucu çevresinde dönüyor: tepede kol
+ * dik ve gövde eğik, dipte gövde zemine paralel, dirsek gövde boyunca geriye katlı. Bar yok.
  */
 private object PushUp {
 
     /** Tepe: kol dik, el omzun altında, vücut baştan topuğa düz bir hat. */
     private val top = Pose(
-        head = Offset(52f, 69f),
-        neck = Offset(59f, 70f),
-        shoulder = Offset(64f, 71f),
-        elbow = Offset(66f, 93f),
-        wrist = Offset(68f, 112f),
-        hip = Offset(95f, 81f),
-        knee = Offset(122f, 90f),
-        ankle = Offset(149f, 98f),
-        toe = Offset(157f, 112f),
+        head = Offset(126f, 107f),
+        neck = Offset(118f, 110f),
+        shoulder = Offset(113f, 111f),
+        elbow = Offset(113f, 133f),
+        wrist = Offset(113f, 152f),
+        hip = Offset(82f, 121f),
+        knee = Offset(55f, 129f),
+        ankle = Offset(28f, 137f),
+        toe = Offset(23f, 152f),
     )
 
-    /** Dip: göğüs zemine yakın. Bilek ve ayak ucu tepedekiyle aynı; aradaki her şey döndü. */
+    /**
+     * Dip: göğüs zemine yakın. Bilek ve ayak ucu tepedekiyle aynı, aradaki her şey ayak ucu
+     * çevresinde 15,5° döndü; dirsek gövde boyunca geriye katlanıyor.
+     */
     private val bottom = Pose(
-        head = Offset(44f, 102f),
-        neck = Offset(51f, 100f),
-        shoulder = Offset(56f, 100f),
-        elbow = Offset(78f, 96f),
-        wrist = Offset(68f, 112f),
-        hip = Offset(89f, 100f),
-        knee = Offset(117f, 101f),
-        ankle = Offset(145f, 101f),
-        toe = Offset(157f, 112f),
+        head = Offset(133f, 131f),
+        neck = Offset(125f, 132f),
+        shoulder = Offset(120f, 132f),
+        elbow = Offset(99f, 139f),
+        wrist = top.wrist,
+        hip = Offset(87f, 134f),
+        knee = Offset(59f, 137f),
+        ankle = Offset(31f, 139f),
+        toe = top.toe,
     )
 
-    val demo = FormDemo(
-        keyframes = listOf(
-            FormKeyframe(0f, top),
-            FormKeyframe(0.06f, top),
-            FormKeyframe(0.44f, bottom),
-            FormKeyframe(0.52f, bottom),
-            FormKeyframe(0.90f, top),
-            FormKeyframe(1f, top),
-        ),
-        scenery = FormScenery.FLOOR,
-        cycleMillis = 2600,
-        load = false,
-    )
+    val demo = FormDemo(start = top, end = bottom, load = FormLoad.NONE)
 }
 
 /**
- * Barfiks. El barda sabit, vücut yukarı çıkıyor: tepede çene barın üstünde, dirsek aşağı-geriye
- * katlı. Diz bükülü, ayak zeminin epey üstünde.
+ * Barfiks. El barda sabit, vücut yukarı çıkıyor: tepede çene barın hizasında, dirsek aşağı-geriye
+ * katlı. Diz bükülü, topuk geriye toplanmış, ayak zeminin epey üstünde.
  */
 private object PullUp {
 
     /** Gövde ve bacak bir bütün olarak [lift] kadar yukarı taşınıyor; ayrıca değişen tek şey dirsek. */
     private fun pose(lift: Float, elbow: Offset) = Pose(
-        // Baş gövdenin az önünde: yukarı uzanan kol tam baştan geçmesin diye.
-        head = Offset(68f, 47f - lift),
-        neck = Offset(62f, 54f - lift),
-        shoulder = Offset(60f, 59f - lift),
+        // Baş gövdenin az önünde; yukarı uzanan kol başın arkasında kalıyor.
+        head = Offset(88f, 50f - lift),
+        neck = Offset(85f, 58f - lift),
+        shoulder = Offset(85f, 63f - lift),
         elbow = elbow,
         wrist = PULL_UP_GRIP,
-        hip = Offset(64f, 92f - lift),
-        knee = Offset(62f, 120f - lift),
+        hip = Offset(85f, 96f - lift),
+        knee = Offset(85f, 124f - lift),
         // Diz bükülü, baldır geriye katlı: düz bacakla ayak zemine değerdi.
-        ankle = Offset(40f, 103f - lift),
-        toe = Offset(25f, 110f - lift),
+        ankle = Offset(59f, 114f - lift),
+        toe = Offset(44f, 120f - lift),
     )
 
     /** Ölü asılma: kol dik. */
-    private val hang = pose(lift = 0f, elbow = Offset(57f, 37f))
+    private val hang = pose(lift = 0f, elbow = Offset(85f, 41f))
 
-    /** Tepe: omuz barın hemen altında, dirsek dışarı-aşağı. */
-    private val top = pose(lift = 37f, elbow = Offset(39f, 28f))
+    /**
+     * Tepe: omuz barın hemen altında, dirsek aşağı-geriye katlı. Üst kol burada da kısalmış
+     * görünüyor ([Limb.FLARED_UPPER_ARM]): dirsek düzlemin dışına, yana açılıyor.
+     */
+    private val top = pose(lift = 34f, elbow = Offset(73f, 37f))
 
-    val demo = standingDemo(
-        keyframes = listOf(
-            FormKeyframe(0f, hang),
-            FormKeyframe(0.10f, hang),
-            FormKeyframe(0.46f, top),
-            FormKeyframe(0.56f, top),
-            FormKeyframe(0.92f, hang),
-            FormKeyframe(1f, hang),
-        ),
-        cycleMillis = 3200,
-        scenery = FormScenery.PULL_UP_BAR,
-        load = false,
-    )
+    val demo =
+        FormDemo(start = hang, end = top, scenery = FormScenery.PULL_UP_BAR, load = FormLoad.NONE)
 }

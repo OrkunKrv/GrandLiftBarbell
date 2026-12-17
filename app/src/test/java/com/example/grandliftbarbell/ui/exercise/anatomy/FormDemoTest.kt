@@ -29,7 +29,22 @@ class FormDemoTest {
             assertTrue("kareler sıralı olmalı", frames.zipWithNext().all { (a, b) -> a.at <= b.at })
             // Son kare ilkine eşit değilse döngü başa dönerken sıçrar.
             assertEquals(frames.first().pose, frames.last().pose)
-            assertTrue("döngü süresi makul olmalı", demo.cycleMillis in 1000..10_000)
+        }
+        assertTrue("döngü süresi makul olmalı", CYCLE_MILLIS in 1000..10_000)
+    }
+
+    @Test
+    fun everyDemoKeepsTheSameRhythm() {
+        // Ritim tek yerden üretiliyor: hareketler arasında geçerken biri ağır biri aceleci
+        // görünmesin diye kare zamanları da döngü süresi de ortak.
+        val times = demos().map { demo -> demo.keyframes.map { it.at } }.distinct()
+
+        assertEquals("bütün animasyonlar aynı kare zamanlarını kullanmalı", 1, times.size)
+        assertEquals(listOf(0f, 0.08f, 0.46f, 0.54f, 0.92f, 1f), times.single())
+        // İki uç poz yetiyor: aradaki kareler bunlardan üretiliyor.
+        demos().forEach { demo ->
+            assertEquals(demo.start, demo.keyframes.first().pose)
+            assertEquals(demo.end, demo.poseAt(0.5f))
         }
     }
 
@@ -94,59 +109,91 @@ class FormDemoTest {
     }
 
     @Test
-    fun posesStayInsideTheirOwnBox() {
+    fun posesStayInsideTheSharedBox() {
         demos().forEach { demo ->
             demo.keyframes.forEach { frame ->
                 frame.pose.joints().forEach { joint ->
                     assertTrue(
                         "eklem kutunun içinde kalmalı: $joint",
-                        joint.x in 0f..demo.width && joint.y in 0f..demo.height,
+                        joint.x in 0f..DEMO_WIDTH && joint.y in 0f..DEMO_HEIGHT,
                     )
                 }
                 // Baş bir daire olarak çiziliyor, merkezi kenara yarıçap kadar yaklaşabilir.
                 val head = frame.pose.head
                 assertTrue(
                     "baş kutuya sığmalı: $head",
-                    head.x in HEAD_RADIUS..(demo.width - HEAD_RADIUS) &&
-                        head.y in HEAD_RADIUS..(demo.height - HEAD_RADIUS),
+                    head.x in HEAD_RADIUS..(DEMO_WIDTH - HEAD_RADIUS) &&
+                        head.y in HEAD_RADIUS..(DEMO_HEIGHT - HEAD_RADIUS),
                 )
             }
         }
     }
 
     @Test
-    fun limbLengthsStayConstantWithinEachDemo() {
-        // Kol hariç: dirsek yana açılan hareketlerde üst kol yandan görünüşte bilerek kısalıyor
-        // (bkz. bench press). Gövde ve bacak ise düzlem içinde kaldığı için boyunu korumalı.
+    fun nothingSinksThroughTheFloor() {
+        // Zemin bütün animasyonlarda aynı yerde; yere değen eklem (ayak ucu, şınavda el) tam
+        // çizginin üstünde duruyor, hiçbiri altına inmiyor.
         demos().forEach { demo ->
-            val poses = demo.keyframes.map { it.pose }
-            listOf<Pair<String, (Pose) -> Float>>(
-                "gövde" to { it.shoulder distanceTo it.hip },
-                "boyun" to { it.neck distanceTo it.shoulder },
-                "baş" to { it.head distanceTo it.neck },
-                "uyluk" to { it.hip distanceTo it.knee },
-                "baldır" to { it.knee distanceTo it.ankle },
-                "ayak" to { it.ankle distanceTo it.toe },
-            ).forEach { (name, length) ->
-                val lengths = poses.map(length)
-                assertEquals(
-                    "$name boyu pozlar arasında değişmemeli: $lengths",
-                    lengths.min().toDouble(),
-                    lengths.max().toDouble(),
-                    LENGTH_TOLERANCE.toDouble(),
+            demo.keyframes.forEach { frame ->
+                frame.pose.joints().forEach { joint ->
+                    assertTrue("eklem zeminin altına inmemeli: $joint", joint.y <= FLOOR_Y + 0.5f)
+                }
+            }
+        }
+    }
+
+    @Test
+    fun everyPoseUsesTheSharedSkeleton() {
+        // Uzuv boyları hareketler arasında da aynı: figür bir animasyonda uzun, ötekinde kısa
+        // olursa hareketler arasında gezerken başka bir figüre dönüşmüş gibi duruyor.
+        demos().forEach { demo ->
+            demo.keyframes.map { it.pose }.forEach { pose ->
+                SEGMENTS.forEach { segment ->
+                    assertEquals(
+                        "${segment.name} boyu iskeletle aynı olmalı",
+                        segment.expected.toDouble(),
+                        segment.lengthIn(pose).toDouble(),
+                        LENGTH_TOLERANCE.toDouble(),
+                    )
+                }
+                // Dirsek yana açılan pozlarda üst kol kısalmış görünüyor; iki değerden biri olmalı,
+                // arada bir yer değil (bkz. Limb.FLARED_UPPER_ARM).
+                val upperArm = pose.shoulder distanceTo pose.elbow
+                assertTrue(
+                    "üst kol ya tam boyunda ya kısalmış görünmeli: $upperArm",
+                    upperArm.closeTo(Limb.UPPER_ARM) || upperArm.closeTo(Limb.FLARED_UPPER_ARM),
                 )
             }
+        }
+    }
+
+    @Test
+    fun viewWindowTrimsTheEmptyTopWithoutCroppingAnything() {
+        demos().forEach { demo ->
+            val top = demo.keyframes.minOf { frame ->
+                val pose = frame.pose
+                val joints = pose.joints().minOf { it.y }
+                val withHead = minOf(joints, pose.head.y - HEAD_RADIUS)
+                if (demo.load == FormLoad.NONE) withHead else minOf(withHead, pose.wrist.y - PLATE_RADIUS)
+            }
+
+            assertTrue("pencere içeriği kırpmamalı: $top < ${demo.viewTop}", top >= demo.viewTop)
+            // Kutunun tepesine dayanmayan hareketlerde üstteki boşluk zemininkiyle aynı.
+            if (demo.viewTop > 0f) {
+                assertEquals(VIEW_MARGIN.toDouble(), (top - demo.viewTop).toDouble(), 0.01)
+            }
+            assertTrue("pencere figürü içermeli", demo.viewHeight > DEMO_HEIGHT / 3f)
         }
     }
 
     @Test
     fun loadedDemosKeepTheBarInsideTheBox() {
-        demos().filter { it.load }.forEach { demo ->
+        demos().filter { it.load != FormLoad.NONE }.forEach { demo ->
             demo.keyframes.forEach { frame ->
                 val bar = frame.pose.wrist
                 assertTrue("bar üstten taşmamalı: $bar", bar.y >= PLATE_RADIUS)
                 // Plakanın altı zemine değebilir (deadlift'in başlangıcı öyle) ama gömülmemeli.
-                assertTrue("plaka zeminin altına inmemeli: $bar", bar.y + PLATE_RADIUS <= demo.floorY + 0.5f)
+                assertTrue("plaka zeminin altına inmemeli: $bar", bar.y + PLATE_RADIUS <= FLOOR_Y + 0.5f)
             }
         }
     }
@@ -181,6 +228,8 @@ class FormDemoTest {
         assertEquals(top.hip, bottom.hip)
         assertEquals(top.knee, bottom.knee)
         assertEquals(top.ankle, bottom.ankle)
+        // Omurga pedin üstünde yatay duruyor.
+        assertEquals(top.shoulder.y.toDouble(), top.hip.y.toDouble(), 1.0)
     }
 
     @Test
@@ -198,6 +247,8 @@ class FormDemoTest {
         assertEquals(stand.ankle, bottom.ankle)
         assertEquals(stand.toe, bottom.toe)
         assertTrue("bar omuzla beraber öne gitmeli", bottom.wrist.x > stand.wrist.x)
+        // Bar ensede: figürün arkasında kalmalı, yoksa plaka yüzün üstüne biniyor.
+        assertEquals(FormLoad.BEHIND, demo.load)
     }
 
     @Test
@@ -209,6 +260,7 @@ class FormDemoTest {
 
         // Döngü yerden başlıyor: ilk kare barın zeminde olduğu kare.
         assertTrue("başlangıçta bar en aşağıda", floor.wrist.y > lockout.wrist.y)
+        assertEquals("bar zeminde durmalı", FLOOR_Y, floor.wrist.y + PLATE_RADIUS, 0.5f)
         assertTrue("başlangıçta kalça dizin üstünde ama omuzdan aşağıda", floor.hip.y < floor.knee.y)
         assertTrue(floor.hip.y > floor.shoulder.y)
         assertTrue("kilitte gövde dik", lockout.shoulder.x == lockout.hip.x)
@@ -238,9 +290,10 @@ class FormDemoTest {
         // Eller ve ayak ucu yerde sabit; vücut ayak ucu çevresinde dönüyor.
         assertEquals(top.wrist, bottom.wrist)
         assertEquals(top.toe, bottom.toe)
+        assertEquals("el zeminde", FLOOR_Y, top.wrist.y, 0.5f)
         assertTrue("dipte omuz zemine yaklaşmalı", bottom.shoulder.y > top.shoulder.y)
         assertTrue("dipte gövde neredeyse yatay", kotlin.math.abs(bottom.shoulder.y - bottom.hip.y) < 4f)
-        assertTrue("vücut ağırlığı hareketinde bar yok", !demo.load)
+        assertEquals("vücut ağırlığı hareketinde bar yok", FormLoad.NONE, demo.load)
     }
 
     @Test
@@ -266,7 +319,7 @@ class FormDemoTest {
             assertEquals(lift.toDouble(), (from.y - to.y).toDouble(), 0.01)
         }
         assertTrue("tepede çene barın üstünde", top.head.y < PULL_UP_GRIP.y)
-        assertTrue("ayak zeminden kesik", hang.toe.y < demo.floorY - 10f)
+        assertTrue("ayak zeminden kesik", hang.toe.y < FLOOR_Y - 10f)
     }
 
     private fun demos() = FORM_DEMOS.values.distinct()
@@ -276,12 +329,28 @@ class FormDemoTest {
 
     private infix fun Offset.distanceTo(other: Offset) = (this - other).getDistance()
 
-    private companion object {
-        /** FormDemo.kt'deki çizim sabitlerinin kopyası; oradakiler private. */
-        const val HEAD_RADIUS = 8.5f
-        const val PLATE_RADIUS = 9f
+    private fun Float.closeTo(expected: Float) = kotlin.math.abs(this - expected) <= LENGTH_TOLERANCE
 
+    private companion object {
         /** Eklem koordinatları tam sayıya yuvarlanıyor, uzuv boyu kaçınılmaz olarak biraz oynuyor. */
         const val LENGTH_TOLERANCE = 1.5f
+
+        /** Üst kol hariç (iki boyu var, bkz. [everyPoseUsesTheSharedSkeleton]) iskeletin uzuvları. */
+        val SEGMENTS = listOf(
+            Segment("baş", Limb.HEAD) { it.head to it.neck },
+            Segment("boyun", Limb.NECK) { it.neck to it.shoulder },
+            Segment("gövde", Limb.TORSO) { it.shoulder to it.hip },
+            Segment("uyluk", Limb.THIGH) { it.hip to it.knee },
+            Segment("baldır", Limb.SHIN) { it.knee to it.ankle },
+            Segment("ayak", Limb.FOOT) { it.ankle to it.toe },
+            Segment("ön kol", Limb.FOREARM) { it.elbow to it.wrist },
+        )
+    }
+}
+
+private class Segment(val name: String, val expected: Float, private val ends: (Pose) -> Pair<Offset, Offset>) {
+    fun lengthIn(pose: Pose): Float {
+        val (from, to) = ends(pose)
+        return (from - to).getDistance()
     }
 }

@@ -26,6 +26,7 @@ import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.grandliftbarbell.ui.theme.GrandLiftBarbellTheme
@@ -45,7 +46,7 @@ internal fun ExerciseFormDemo(demo: FormDemo, modifier: Modifier = Modifier) {
         initialValue = 0f,
         targetValue = 1f,
         animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = demo.cycleMillis, easing = LinearEasing),
+            animation = tween(durationMillis = CYCLE_MILLIS, easing = LinearEasing),
             repeatMode = RepeatMode.Restart,
         ),
         label = "progress",
@@ -61,18 +62,21 @@ internal fun ExerciseFormDemo(demo: FormDemo, modifier: Modifier = Modifier) {
         load = MaterialTheme.colorScheme.primary,
     )
 
-    // Kutunun oranı harekete göre değişiyor (yatan figür geniş, ayakta duran dar ve yüksek), o
-    // yüzden genişliği kaplamak yerine yüksekliği sınırlıyoruz: ekranda her hareket aynı boyda
-    // duruyor, dar olanı ortalanıyor.
+    // Genişlik bütün hareketlerde aynı, dolayısıyla ölçek de aynı: figür hangi harekette olursa
+    // olsun aynı boyda duruyor. Yükseklik hareketin kullandığı kadar (bkz. FormDemo.viewTop), yani
+    // yatan bir hareketin kartı alçak kalıyor.
     BoxWithConstraints(modifier = modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-        val ratio = demo.width / demo.height
-        val width = minOf(maxWidth, MAX_HEIGHT * ratio)
-        Canvas(modifier = Modifier.width(width).aspectRatio(ratio)) {
+        val width = minOf(maxWidth, MAX_HEIGHT * DEMO_RATIO)
+        Canvas(modifier = Modifier.width(width).aspectRatio(DEMO_WIDTH / demo.viewHeight)) {
             val pose = demo.poseAt(progress)
-            scale(size.width / demo.width, pivot = Offset.Zero) {
-                drawScenery(demo, colors.scenery)
-                drawFigure(pose, colors)
-                if (demo.load) drawBarbell(pose.wrist, colors.load)
+            scale(size.width / DEMO_WIDTH, pivot = Offset.Zero) {
+                translate(top = -demo.viewTop) {
+                    drawScenery(demo.scenery, colors.scenery)
+                    // Squat'ta bar ensede: figürün arkasında kalıyor, baş plakanın üstünü kapatıyor.
+                    if (demo.load == FormLoad.BEHIND) drawBarbell(pose.wrist, colors.load)
+                    drawFigure(pose, colors)
+                    if (demo.load == FormLoad.IN_FRONT) drawBarbell(pose.wrist, colors.load)
+                }
             }
         }
     }
@@ -82,31 +86,32 @@ private data class DemoColors(val body: Color, val arm: Color, val scenery: Colo
 
 /**
  * Zemin ve hareketin arkasındaki sabit öğeler. Bench'in pedi ile barfiks barı tek bir harekette
- * kullanıldığı için ölçüleri burada sabit; ikisi de kendi hareketinin kutusuna göre verilmiş.
+ * kullanıldığı için ölçüleri burada sabit; ikisi de figürün pozlarına göre verilmiş.
  */
-private fun DrawScope.drawScenery(demo: FormDemo, color: Color) {
+private fun DrawScope.drawScenery(scenery: FormScenery, color: Color) {
     drawLine(
         color = color,
-        start = Offset(FLOOR_INSET + 2f, demo.floorY),
-        end = Offset(demo.width - FLOOR_INSET - 2f, demo.floorY),
+        start = Offset(FLOOR_INSET + 2f, FLOOR_Y),
+        end = Offset(DEMO_WIDTH - FLOOR_INSET - 2f, FLOOR_Y),
         strokeWidth = 2f,
         cap = StrokeCap.Round,
     )
-    when (demo.scenery) {
+    when (scenery) {
         FormScenery.FLOOR -> Unit
 
+        // Pedin üst yüzü omurganın hemen altında: figür pedin üstünde yatıyor, bacak soldan iniyor.
         FormScenery.BENCH -> {
             drawRoundRect(
                 color = color,
-                topLeft = Offset(26f, 76f),
-                size = Size(102f, 8f),
+                topLeft = Offset(72f, PAD_TOP),
+                size = Size(66f, 8f),
                 cornerRadius = CornerRadius(4f),
             )
-            listOf(44f, 116f).forEach { x ->
+            listOf(82f, 130f).forEach { x ->
                 drawLine(
                     color = color,
-                    start = Offset(x, 84f),
-                    end = Offset(x, demo.floorY),
+                    start = Offset(x, PAD_TOP + 8f),
+                    end = Offset(x, FLOOR_Y),
                     strokeWidth = 5f,
                     cap = StrokeCap.Round,
                 )
@@ -118,12 +123,12 @@ private fun DrawScope.drawScenery(demo: FormDemo, color: Color) {
             val y = PULL_UP_GRIP.y
             drawLine(
                 color = color,
-                start = Offset(15f, y),
-                end = Offset(115f, y),
+                start = Offset(25f, y),
+                end = Offset(145f, y),
                 strokeWidth = 4f,
                 cap = StrokeCap.Round,
             )
-            listOf(15f, 115f).forEach { x ->
+            listOf(25f, 145f).forEach { x ->
                 drawLine(color = color, start = Offset(x, y), end = Offset(x, 0f), strokeWidth = 4f)
             }
         }
@@ -144,7 +149,7 @@ private fun DrawScope.drawFigure(pose: Pose, colors: DemoColors) {
     drawCircle(color = color, radius = HEAD_RADIUS, center = pose.head)
 }
 
-/** Yandan görünüşte bar, plakasıyla birlikte gövdenin önünde kaldığı için en üste çizilir. */
+/** Bar ile plakası; figürün önünde mi arkasında mı kaldığını [FormLoad] belirliyor. */
 private fun DrawScope.drawBarbell(wrist: Offset, color: Color) {
     drawCircle(color = color, radius = PLATE_RADIUS, center = wrist, style = Stroke(width = 1.5f))
     drawCircle(color = color, radius = BAR_RADIUS, center = wrist)
@@ -154,17 +159,24 @@ private fun DrawScope.limb(from: Offset, to: Offset, width: Float, color: Color)
     drawLine(color = color, start = from, end = to, strokeWidth = width, cap = StrokeCap.Round)
 }
 
-/** Ayakta duran figür kartın içinde kaybolmasın diye yüksek; yatan figürü zaten genişlik sınırlar. */
+/**
+ * Genişlik sınırı tam kutunun oranından çıkıyor, kırpılmış pencereden değil: ölçek böylece
+ * hareketten harekete değişmiyor, sadece kartın yüksekliği değişiyor.
+ */
+private const val DEMO_RATIO = DEMO_WIDTH / DEMO_HEIGHT
+
+/** Kutunun tamamını kullanan hareketin (baş üstü press, barfiks) ekrandaki yüksekliği. */
 private val MAX_HEIGHT = 260.dp
-private const val HEAD_RADIUS = 8.5f
 private const val TORSO = 14f
 private const val THIGH = 10f
 private const val SHIN = 7f
 private const val FOOT = 5f
 private const val ARM = 7f
-private const val PLATE_RADIUS = 9f
 private const val BAR_RADIUS = 3.5f
 private const val ARM_MIX = 0.45f
+
+/** Bench pedinin üst yüzü: omurga 111'de, gövde kalınlığının yarısı kadar altı. */
+private const val PAD_TOP = 118f
 
 @Preview(showBackground = true, backgroundColor = 0xFF121A2B, widthDp = 320)
 @Composable
@@ -183,6 +195,39 @@ private fun ExerciseFormDemoSquatPreview() {
     GrandLiftBarbellTheme {
         ExerciseFormDemo(
             demo = checkNotNull(formDemoFor("Squat")),
+            modifier = Modifier.padding(Spacing.l),
+        )
+    }
+}
+
+@Preview(showBackground = true, backgroundColor = 0xFF121A2B, widthDp = 320)
+@Composable
+private fun ExerciseFormDemoDeadliftPreview() {
+    GrandLiftBarbellTheme {
+        ExerciseFormDemo(
+            demo = checkNotNull(formDemoFor("Deadlift")),
+            modifier = Modifier.padding(Spacing.l),
+        )
+    }
+}
+
+@Preview(showBackground = true, backgroundColor = 0xFF121A2B, widthDp = 320)
+@Composable
+private fun ExerciseFormDemoOverheadPressPreview() {
+    GrandLiftBarbellTheme {
+        ExerciseFormDemo(
+            demo = checkNotNull(formDemoFor("Overhead Press")),
+            modifier = Modifier.padding(Spacing.l),
+        )
+    }
+}
+
+@Preview(showBackground = true, backgroundColor = 0xFF121A2B, widthDp = 320)
+@Composable
+private fun ExerciseFormDemoBarbellRowPreview() {
+    GrandLiftBarbellTheme {
+        ExerciseFormDemo(
+            demo = checkNotNull(formDemoFor("Barbell Row")),
             modifier = Modifier.padding(Spacing.l),
         )
     }
