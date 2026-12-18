@@ -10,6 +10,12 @@ import kotlinx.serialization.Serializable
  * `@Serializable data class ExerciseDetail(val exerciseId: Long)`.
  */
 object Routes {
+    // Hesap akışı (oturum yokken; kendi NavHost'unda, bkz. ui/auth/AuthNavHost.kt)
+    @Serializable data object Welcome
+    @Serializable data object SignIn
+    @Serializable data object SignUp
+    @Serializable data object PasswordReset
+
     @Serializable data object Home
     @Serializable data object Workout
     @Serializable data object Profile

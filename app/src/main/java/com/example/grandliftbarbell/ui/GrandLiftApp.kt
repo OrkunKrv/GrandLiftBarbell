@@ -33,6 +33,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
+import com.example.grandliftbarbell.ui.auth.AuthNavHost
 import com.example.grandliftbarbell.ui.calendar.CalendarRoute
 import com.example.grandliftbarbell.ui.exercise.deleted.DeletedExercisesRoute
 import com.example.grandliftbarbell.ui.exercise.detail.ExerciseDetailRoute
@@ -53,13 +54,19 @@ import com.example.grandliftbarbell.ui.workout.WorkoutTabRoute
 import com.example.grandliftbarbell.ui.workout.active.ActiveWorkoutRoute
 import com.example.grandliftbarbell.ui.workout.detail.WorkoutDetailRoute
 
-/** Uygulamanın kökü. Profil yoksa (ilk açılış) onboarding, varsa ana uygulama. */
+/**
+ * Uygulamanın kökü. Sırayla: oturum yoksa hesap ekranları, profil yoksa onboarding, varsa ana uygulama.
+ *
+ * Giriş ve kayıt ekranları başarıdan sonra navigasyon yapmaz; buradaki `when` oturumu görünce
+ * kendiliğinden bir sonraki adıma geçer.
+ */
 @Composable
 fun GrandLiftApp(appViewModel: AppViewModel = viewModel(factory = AppViewModel.Factory)) {
     val start by appViewModel.start.collectAsStateWithLifecycle()
     when (start) {
-        // Room'dan profil okunana kadar boş zemin; onboarding bir an görünüp kaybolmasın.
+        // Oturum ve profil okunana kadar boş zemin; giriş ekranı bir an görünüp kaybolmasın.
         AppStart.LOADING -> Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background))
+        AppStart.AUTH -> AuthNavHost()
         AppStart.ONBOARDING -> OnboardingRoute()
         AppStart.READY -> MainApp()
     }

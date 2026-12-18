@@ -59,6 +59,53 @@
     <string name="action_ok">OK</string>
     <string name="action_clear">Clear</string>
 
+    <!-- Hesap: karşılama, giriş, kayıt, parola sıfırlama -->
+    <string name="auth_wordmark_top" translatable="false">GRAND LIFT</string>
+    <string name="auth_wordmark_bottom" translatable="false">BARBELL</string>
+    <string name="auth_tagline">Log every set. Watch the numbers move.</string>
+    <string name="auth_welcome_footer">Your workouts are stored on this device.</string>
+
+    <string name="auth_sign_in_title">Welcome back</string>
+    <string name="auth_sign_in_subtitle">Sign in to pick up where you left off.</string>
+    <string name="auth_sign_in_action">Sign in</string>
+    <string name="auth_forgot_password">Forgot password?</string>
+    <string name="auth_no_account">No account yet?</string>
+
+    <string name="auth_sign_up_title">Create your account</string>
+    <string name="auth_sign_up_subtitle">Pick an email and a password. That\'s it.</string>
+    <string name="auth_sign_up_action">Create account</string>
+    <string name="auth_have_account">Already have an account?</string>
+
+    <string name="auth_reset_title">Reset password</string>
+    <string name="auth_reset_subtitle">Enter your email and we\'ll send you a link to set a new password.</string>
+    <string name="auth_reset_action">Send reset link</string>
+    <string name="auth_reset_sent_title">Check your email</string>
+    <string name="auth_reset_sent_body">If %1$s has an account, a reset link is on its way.</string>
+    <string name="auth_reset_sent_hint">Nothing in a few minutes? Check your spam folder, or try another address.</string>
+    <string name="auth_reset_done">Back to sign in</string>
+
+    <!-- Hesap: kutular -->
+    <string name="auth_email">Email</string>
+    <string name="auth_password">Password</string>
+    <string name="auth_password_confirm">Confirm password</string>
+    <string name="auth_password_hint">At least %1$d characters. Longer beats complicated.</string>
+    <string name="auth_show_password">Show password</string>
+    <string name="auth_hide_password">Hide password</string>
+    <string name="auth_strength_weak">Weak</string>
+    <string name="auth_strength_fair">Fair</string>
+    <string name="auth_strength_strong">Strong</string>
+
+    <!-- Hesap: hatalar -->
+    <string name="error_email_invalid">Enter a valid email address.</string>
+    <string name="error_password_empty">Enter your password.</string>
+    <string name="error_password_short">Use at least %1$d characters.</string>
+    <string name="error_password_mismatch">Passwords don\'t match.</string>
+    <string name="auth_error_email_in_use">That email already has an account.</string>
+    <string name="auth_error_invalid_credentials">Email or password is wrong.</string>
+    <string name="auth_error_weak_password">Pick a stronger password.</string>
+    <string name="auth_error_network">No connection. Check your network and try again.</string>
+    <string name="auth_error_unknown">Something went wrong. Try again.</string>
+
     <!-- Onboarding -->
     <string name="onboarding_title">Set up your profile</string>
     <string name="onboarding_body">Your body weight is added to the load of bodyweight exercises like pull-ups and dips when volume is calculated. Everything stays on this device, and you can change it later in Settings.</string>
@@ -71,6 +118,11 @@
     <string name="settings_weight_unit_hint">Past workouts are shown in this unit too.</string>
     <string name="settings_body">Body</string>
     <string name="settings_body_hint">Used for bodyweight exercise volume. Past workouts keep the weight recorded on that day.</string>
+    <string name="settings_account">Account</string>
+    <string name="settings_signed_in_as">Signed in as</string>
+    <string name="settings_sign_out">Sign out</string>
+    <string name="settings_sign_out_title">Sign out?</string>
+    <string name="settings_sign_out_body">Your workouts stay on this device. You\'ll need to sign in again to reach them.</string>
     <string name="error_height_range">Enter a height between %1$d and %2$d cm.</string>
     <string name="error_weight_range">Enter a weight between %1$d and %2$d %3$s.</string>
 

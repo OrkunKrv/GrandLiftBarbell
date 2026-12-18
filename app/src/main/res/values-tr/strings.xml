@@ -57,6 +57,51 @@
     <string name="action_ok">Tamam</string>
     <string name="action_clear">Temizle</string>
 
+    <!-- Hesap: karşılama, giriş, kayıt, parola sıfırlama -->
+    <string name="auth_tagline">Her seti kaydet. Sayıların yükselişini izle.</string>
+    <string name="auth_welcome_footer">Antrenmanların bu cihazda saklanır.</string>
+
+    <string name="auth_sign_in_title">Tekrar hoş geldin</string>
+    <string name="auth_sign_in_subtitle">Kaldığın yerden devam etmek için giriş yap.</string>
+    <string name="auth_sign_in_action">Giriş yap</string>
+    <string name="auth_forgot_password">Parolanı mı unuttun?</string>
+    <string name="auth_no_account">Hesabın yok mu?</string>
+
+    <string name="auth_sign_up_title">Hesabını oluştur</string>
+    <string name="auth_sign_up_subtitle">Bir e-posta ve bir parola seç. Hepsi bu.</string>
+    <string name="auth_sign_up_action">Hesap oluştur</string>
+    <string name="auth_have_account">Zaten hesabın var mı?</string>
+
+    <string name="auth_reset_title">Parolayı sıfırla</string>
+    <string name="auth_reset_subtitle">E-postanı gir, yeni parola belirlemen için bağlantı gönderelim.</string>
+    <string name="auth_reset_action">Sıfırlama bağlantısı gönder</string>
+    <string name="auth_reset_sent_title">E-postanı kontrol et</string>
+    <string name="auth_reset_sent_body">%1$s adresine ait bir hesap varsa sıfırlama bağlantısı yola çıktı.</string>
+    <string name="auth_reset_sent_hint">Birkaç dakikada gelmediyse spam klasörüne bak ya da başka bir adres dene.</string>
+    <string name="auth_reset_done">Girişe dön</string>
+
+    <!-- Hesap: kutular -->
+    <string name="auth_email">E-posta</string>
+    <string name="auth_password">Parola</string>
+    <string name="auth_password_confirm">Parolayı doğrula</string>
+    <string name="auth_password_hint">En az %1$d karakter. Uzun olması karmaşık olmasından iyidir.</string>
+    <string name="auth_show_password">Parolayı göster</string>
+    <string name="auth_hide_password">Parolayı gizle</string>
+    <string name="auth_strength_weak">Zayıf</string>
+    <string name="auth_strength_fair">Orta</string>
+    <string name="auth_strength_strong">Güçlü</string>
+
+    <!-- Hesap: hatalar -->
+    <string name="error_email_invalid">Geçerli bir e-posta adresi gir.</string>
+    <string name="error_password_empty">Parolanı gir.</string>
+    <string name="error_password_short">En az %1$d karakter kullan.</string>
+    <string name="error_password_mismatch">Parolalar aynı değil.</string>
+    <string name="auth_error_email_in_use">Bu e-postaya ait bir hesap zaten var.</string>
+    <string name="auth_error_invalid_credentials">E-posta ya da parola yanlış.</string>
+    <string name="auth_error_weak_password">Daha güçlü bir parola seç.</string>
+    <string name="auth_error_network">Bağlantı yok. Ağını kontrol edip tekrar dene.</string>
+    <string name="auth_error_unknown">Bir şeyler ters gitti. Tekrar dene.</string>
+
     <!-- Onboarding -->
     <string name="onboarding_title">Profilini oluştur</string>
     <string name="onboarding_body">Barfiks, dips gibi vücut ağırlığı hareketlerinde hacim hesaplanırken kilon yüke eklenir. Bilgilerin sadece bu cihazda tutulur, sonra Ayarlar\'dan değiştirebilirsin.</string>
@@ -69,6 +114,11 @@
     <string name="settings_weight_unit_hint">Geçmiş antrenmanlar da bu birimle gösterilir.</string>
     <string name="settings_body">Vücut</string>
     <string name="settings_body_hint">Vücut ağırlığı hareketlerinin hacminde kullanılır. Geçmiş antrenmanlar o günkü kiloyla kalır.</string>
+    <string name="settings_account">Hesap</string>
+    <string name="settings_signed_in_as">Giriş yapılan hesap</string>
+    <string name="settings_sign_out">Çıkış yap</string>
+    <string name="settings_sign_out_title">Çıkış yapılsın mı?</string>
+    <string name="settings_sign_out_body">Antrenmanların bu cihazda kalır. Onlara ulaşmak için tekrar giriş yapman gerekir.</string>
     <string name="error_height_range">%1$d ile %2$d cm arasında bir boy gir.</string>
     <string name="error_weight_range">%1$d ile %2$d %3$s arasında bir kilo gir.</string>
 

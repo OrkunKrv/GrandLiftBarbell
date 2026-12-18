@@ -28,12 +28,16 @@ kamera ile hareket formu değerlendirmesi.
 
 Domain modelleri, repository arayüzleri (sözleşme) ve bellekte çalışan fake implementasyonlar hazır.
 Frontend iskeleti hazır: tema, navigasyon (alt bar: Ana Sayfa · Antrenman · Profil) ve ilk üç sekme ekranı,
+hesap ekranları (karşılama, kayıt, giriş, parola sıfırlama),
 hareket kütüphanesi (liste, detay, ekle/düzenle, sil, Silinenler), onboarding, Ayarlar,
 rutin oluşturma/düzenleme, aktif antrenman kaydı ve antrenman detayı (görüntüleme, düzenleme, silme).
 Hareket detayında kas haritası, kullanıcının çektiği form videosu ve video yoksa yerleşik form
 animasyonu (`ui/exercise/anatomy/FormDemos.kt`) var.
 Backend hazır: `data/local/` altında Room şeması, DAO'lar ve beş repository implementasyonu,
 `data/prefs/` altında DataStore ayarları, `di/RoomAppContainer` ile bağlanmış durumda. Veri artık kalıcı.
+
+Hesapların backend'i **henüz yok**: `AuthRepository` sözleşmesi ve ekranları duruyor, arkasında şimdilik
+bellekte çalışan `FakeAuthRepository` var (oturum diske yazılmıyor, bkz. bölüm 9).
 
 > Build notu: AGP 9'un dahili Kotlin desteği eklentilerin `kotlin.sourceSets` üzerinden kaynak
 > eklemesini reddediyor, KSP'nin ürettiği kod böyle eklendiği için `gradle.properties` içinde
@@ -53,6 +57,16 @@ Backend hazır: `data/local/` altında Room şeması, DAO'lar ve beş repository
   Sözleşme değişirse tek yerde değişir ve iki implementasyonu birden zorlar.
 
 ## 3. Özellikler
+
+### 3.0 Hesap (giriş / kayıt)
+- Uygulama **hesapsız kullanılamaz** (karar 45). Açılış sırası: oturum yoksa hesap ekranları →
+  profil yoksa onboarding → ana uygulama.
+- Giriş yöntemi sadece **e-posta + parola**. Google/Apple ile giriş yok.
+- Ekranlar: karşılama (marka + "Hesap oluştur" / "Giriş yap"), kayıt, giriş, parola sıfırlama.
+- Hesap **kimlik doğrular, veri senkronlamaz**: antrenmanlar hâlâ sadece cihazda (karar 8).
+- Oturum Ayarlar'daki Hesap bölümünden kapatılır; cihazdaki veri silinmez (karar 46).
+- Parola kuralı tek: en az 8 karakter. Kutunun altındaki güç göstergesi yol gösterir, engellemez (karar 48).
+- Hesabın var olup olmadığı sızdırılmaz: girişte tek hata mesajı, sıfırlamada hep "gönderildi" (karar 47).
 
 ### 3.1 Antrenman günü (Workout) kaydı — ÇEKİRDEK
 - Kullanıcı bir antrenman günü oluşturur. Örnek: **"Push Day"**, içinde ~10 hareket.
@@ -140,7 +154,14 @@ SetEntry           // id, sessionExerciseId, setNumber, weightKg, reps   (ağır
 
 UserProfile        // heightCm, bodyWeightKg   (ilk açılışta girilir; kayıt yoksa onboarding bitmemiştir)
 UserSettings       // weightUnit (KG|LB)  (DataStore)
+
+AuthUser           // id, email   (giriş yapmış kullanıcı; oturum yoksa null. Parola asla tutulmaz)
+AuthError          // enum: INVALID_EMAIL, WEAK_PASSWORD, EMAIL_IN_USE, INVALID_CREDENTIALS, NETWORK, UNKNOWN
+AuthResult         // Success | Failure(AuthError)
 ```
+
+Hesap tarafının Room tablosu **yok**: oturum ve hesaplar şimdilik bellekte (bkz. bölüm 9). Yerel antrenman
+verisi hesap kimliğine bağlı değil, tek cihazda tek kullanıcı varsayılıyor.
 
 Room tabloları (`data/local/Entities.kt`) — şema sürüm 1, dosyası `app/schemas/` altında:
 
@@ -198,6 +219,7 @@ domain/
   model/     // model sınıfları, hacim hesabı
   repository/// repository arayüzleri (frontend–backend sözleşmesi)
 ui/
+  auth/      // karşılama, giriş, kayıt, parola sıfırlama + marka işareti (kendi NavHost'u)
   workout/   // rutin ve antrenman kaydı ekranları
   exercise/  // hareket listesi, detay, CRUD
   history/   // geçmiş, altıgen grafik
@@ -210,14 +232,15 @@ Metinler koda gömülmeden string kaynaklarından okunur.
 
 ## 6. Ekranlar (taslak)
 
-0. **Onboarding (ilk açılış):** boy ve kilo girişi, birim seçimi (kg/lb). Tamamlanmadan ana ekrana geçilmez.
-1. **Ana / Antrenman:** rutinler, "boş antrenman başlat".
-2. **Aktif antrenman:** hareket listesi, her harekette set satırları (ağırlık, tekrar, ✓).
-3. **Hareket kütüphanesi:** arama, kas filtresi, hareket ekle/düzenle/sil; "Silinenler" alt ekranı (geri getirme).
-4. **Hareket detayı:** kişinin bu hareketteki performansı: grafik, kişisel rekorlar, geçmiş setler (tarih, kilo × tekrar). Altta kaslar, açıklama, (sonra) anatomi görseli ve video.
-5. **Geçmiş:** geçmiş antrenmanlar, takvim.
-6. **İstatistik:** altıgen grafik, dönem seçici.
-7. **(En son)** Form analizi kamera ekranı.
+0. **Hesap (oturum yoksa):** karşılama (marka + "Hesap oluştur" / "Giriş yap"), kayıt, giriş, parola sıfırlama. Hesapsız içeri girilmez.
+1. **Onboarding (ilk açılış):** boy ve kilo girişi, birim seçimi (kg/lb). Tamamlanmadan ana ekrana geçilmez.
+2. **Ana / Antrenman:** rutinler, "boş antrenman başlat".
+3. **Aktif antrenman:** hareket listesi, her harekette set satırları (ağırlık, tekrar, ✓).
+4. **Hareket kütüphanesi:** arama, kas filtresi, hareket ekle/düzenle/sil; "Silinenler" alt ekranı (geri getirme).
+5. **Hareket detayı:** kişinin bu hareketteki performansı: grafik, kişisel rekorlar, geçmiş setler (tarih, kilo × tekrar). Altta kaslar, açıklama, anatomi görseli ve video.
+6. **Geçmiş:** geçmiş antrenmanlar, takvim.
+7. **İstatistik:** altıgen grafik, dönem seçici.
+8. **(En son)** Form analizi kamera ekranı.
 
 ## 7. Yol Haritası
 
@@ -229,7 +252,8 @@ Metinler koda gömülmeden string kaynaklarından okunur.
 | 3 | Kas anatomisi görseli + hareket detay ekranı | Tamam (anatomi görseli hareket detayında; video Faz 5) |
 | 4 | Geçmiş + altıgen grafik | Tamam (istatistik, takvim) |
 | 5 | Hareket formu videoları | Tamam (kullanıcı videosu + yedi temel harekette yerleşik animasyon) |
-| 6 | Kamera ile form analizi | Bekliyor (en son) |
+| 6 | Hesap (giriş/kayıt) | Frontend tamam (ekranlar + sözleşme + sahte depo); **backend bekliyor** |
+| 7 | Kamera ile form analizi | Bekliyor (en son) |
 
 ## 8. Alınan Kararlar
 
@@ -242,7 +266,7 @@ Metinler koda gömülmeden string kaynaklarından okunur.
 | 5 | Hareket silme | Soft delete; geçmiş ağırlık/tekrar kayıtları korunur |
 | 6 | Birim | kg ve lb, kullanıcı seçer (depolama kg) |
 | 7 | Arayüz dili | Türkçe + İngilizce |
-| 8 | Hesap / bulut yedekleme | Şimdilik yok (yerel veri) |
+| 8 | Hesap / bulut yedekleme | Hesap **var** (karar 45), bulut yedekleme yok. Hesap kimlik doğrular, veri senkronlamaz: antrenmanlar hâlâ sadece cihazda |
 | 9 | Vücut ağırlığı hareketlerinde hacim | İlk açılışta girilen boy/kilo kullanılır; efektif yük = vücut ağırlığı + eklenen ağırlık |
 | 10 | Aynı adlı hareket | Hareket adları standarttır; aynı ad tekrar eklenmez, silinmiş olan geri getirilir |
 | 11 | Silinenler ekranı | Olacak |
@@ -279,10 +303,29 @@ Metinler koda gömülmeden string kaynaklarından okunur.
 | 42 | Ad önerisi | Yeni hareket formunda ad alanının altında standart hareket adları önerilir (`domain/model/StandardExerciseNames.kt`). Hazır hareket listesi değil (karar 4): veritabanına hiçbir şey yazılmaz, dokunulmadıkça hareket oluşmaz. Kütüphanede zaten olan adlar önerilmez. Liste tek dil (İngilizce), animasyonu olanlar başta; animasyon ada göre eşleştiği için (karar 40) öneri olmadan bulunamıyordu |
 | 43 | Standart hareket paketi | Hareket listesinin altında "N standart hareketi ekle" satırı: dokununca animasyonu olan yedi hareket (`domain/model/StarterExercises.kt`) kaslarıyla ve ekipmanıyla eklenir. Kendiliğinden eklenmez, karar 4 duruyor. Satır sadece pakette eksik hareket varsa görünür; var olan ada dokunulmaz, silinmiş olan geri gelir (karar 10). Açıklama alanı boş: açıklama tek dile çivilenirdi |
 | 44 | Animasyonlar arasında tutarlılık | Hepsi tek kutuda (170×160), tek iskeletle (`Limb`: gövde 33, uyluk/baldır 28, üst kol 22, ön kol 19) ve tek ritimde (3,2 sn; uçlarda duraklama). Figür sağa bakar, zemin ortak. Ekranda genişlik ortak olduğu için ölçek de ortak: figür her harekette aynı boyda. Kutunun kullanılmayan üst bandı kırpılıyor (`FormDemo.viewTop`), yani kart hareketin kapladığı kadar yüksek. Bir hareketin pozu iskeletten saparsa birim testi düşer |
+| 45 | Hesap zorunluluğu ve yöntem | Uygulama hesapsız kullanılamaz; "hesapsız devam et" yok. Yöntem sadece **e-posta + parola** (Google/Apple ile giriş yok). Akış: oturum yoksa hesap ekranları → profil yoksa onboarding → ana uygulama. Hesap ile onboarding ayrı kalır: biri kimliği doğrular, öteki boy/kiloyu sorar |
+| 46 | Oturumu kapatma | Ayarlar'daki "Hesap" bölümünden, onay penceresiyle. Cihazdaki antrenman verisine dokunulmaz; onay metni de bunu söyler |
+| 47 | Hesap varlığını sızdırmama | Girişte "hesap yok" ile "parola yanlış" ayrımı yapılmaz, tek mesaj gösterilir (`INVALID_CREDENTIALS`). Parola sıfırlamada hesap olmasa da başarı döner; onay metni "gönderildi" değil "hesap varsa yoldadır" der. Sözleşmenin maddesi, arayüzün tercihi değil |
+| 48 | Parola kuralı | Tek sert kural: **en az 8** karakter (en çok 64). Büyük harf/rakam/simge zorunlu değil. Kutunun altındaki üç çubuklu güç göstergesi (uzunluk + karakter çeşitliliği) yol gösterir ama kaydı **engellemez**; simge olmadan da "güçlü" olunabilir. Girişte uzunluk denetlenmez: var olan hesabın parolası bu kuraldan kısa olabilir |
+| 49 | Marka işareti | Karşılama ekranındaki halter hazır ikon değil, Compose `Canvas` çizimi (`ui/auth/BarbellMark.kt`) — anatomi görselindeki gibi (karar 3). Orantılarla kurulu, tek renkle her boyda aynı duruyor. Arkasındaki hafif ışık vurgu renginin düşük alfadaki hâli; palet karar 13'ün dışına çıkmıyor |
 
 ## 9. Henüz Netleşmeyenler
 
-Şu an bloklayıcı açık soru yok. Geliştirirken çıkanlar buraya eklenecek.
+Hesap tarafında (Faz 6'nın backend yarısı) bekleyenler:
+
+- **Oturum diske yazılmıyor.** `FakeAuthRepository` her şeyi bellekte tutuyor: uygulama kapanınca oturum
+  düşer ve açılan hesap kaybolur. Sözleşme (`AuthRepository.observeSession`) oturumun kalıcı olmasını
+  şart koşuyor, gerçek implementasyon bunu karşılayacak. Elle test ederken hazır gelen demo hesabı
+  kullanılıyor (`demo@grandlift.app` / `demo1234`).
+- **Sunucu seçilmedi.** Firebase Auth mı kendi sunucumuz mu belli değil. Seçim `AuthRepository`'nin
+  arkasında kalıyor, arayüz etkilenmez.
+- **Yerel veri hesaba bağlı değil.** Aynı cihazda çıkış yapıp başka bir hesapla girilirse önceki
+  kullanıcının hareketleri ve antrenmanları görünür. Şimdilik "tek cihaz, tek kullanıcı" varsayımı;
+  gerekirse Room tablolarının hesap kimliğiyle kapsanması (ya da çıkışta yerel verinin temizlenmesi)
+  gerekir. Hangisi olacağı karar bekliyor.
+- **E-posta doğrulama (verification) akışı yok.** Kayıt olan hesap doğrudan içeri giriyor. Parola
+  sıfırlama bağlantısı da henüz gerçekten gönderilmiyor; ekran sadece akışın yerini tutuyor.
+- **Hesap silme** yok. Ayarlar'da sadece çıkış var.
 
 Backend tarafında ileride ele alınacaklar (bloklayıcı değil):
 - **Migration:** şema sürüm 1 yayına girmeden serbestçe değişebilir. İlk sürüm kullanıcıya ulaştıktan

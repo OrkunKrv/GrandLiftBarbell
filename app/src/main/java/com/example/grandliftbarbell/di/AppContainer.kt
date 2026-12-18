@@ -1,6 +1,7 @@
 package com.example.grandliftbarbell.di
 
 import android.content.Context
+import com.example.grandliftbarbell.data.fake.FakeAuthRepository
 import com.example.grandliftbarbell.data.fake.FakeExerciseRepository
 import com.example.grandliftbarbell.data.fake.FakeRoutineRepository
 import com.example.grandliftbarbell.data.fake.FakeSettingsRepository
@@ -8,6 +9,7 @@ import com.example.grandliftbarbell.data.fake.FakeUserProfileRepository
 import com.example.grandliftbarbell.data.fake.FakeWorkoutRepository
 import com.example.grandliftbarbell.data.fake.SampleData
 import com.example.grandliftbarbell.data.media.ExerciseVideoStore
+import com.example.grandliftbarbell.domain.repository.AuthRepository
 import com.example.grandliftbarbell.domain.repository.ExerciseRepository
 import com.example.grandliftbarbell.domain.repository.RoutineRepository
 import com.example.grandliftbarbell.domain.repository.SettingsRepository
@@ -21,6 +23,7 @@ import com.example.grandliftbarbell.domain.repository.WorkoutRepository
  * Application'da [FakeAppContainer] yerine o verilir; UI tarafında başka bir şey değişmez.
  */
 interface AppContainer {
+    val authRepository: AuthRepository
     val exerciseRepository: ExerciseRepository
     val routineRepository: RoutineRepository
     val workoutRepository: WorkoutRepository
@@ -40,11 +43,14 @@ interface AppContainer {
  * @param withSampleData `true` ise örnek hareket/rutin/antrenman ile açılır.
  * @param skipOnboarding `true` ise onboarding'i tamamlanmış örnek profille açılır. Onboarding ekranını
  * denemek için `FakeAppContainer(context, skipOnboarding = false)` verin.
+ * @param skipAuth `true` ise oturum açılmış başlar. Giriş ekranlarını denemek için
+ * `FakeAppContainer(context, skipAuth = false)` verin.
  */
 class FakeAppContainer(
     context: Context,
     withSampleData: Boolean = true,
     skipOnboarding: Boolean = withSampleData,
+    skipAuth: Boolean = skipOnboarding,
 ) : AppContainer {
 
     private val fakeExercises = FakeExerciseRepository(
@@ -55,6 +61,9 @@ class FakeAppContainer(
         initial = if (withSampleData) SampleData.workouts() else emptyList(),
     )
 
+    override val authRepository: AuthRepository = FakeAuthRepository(
+        initialUser = if (skipAuth) FakeAuthRepository.DEMO_USER else null,
+    )
     override val exerciseRepository: ExerciseRepository = fakeExercises
     override val workoutRepository: WorkoutRepository = fakeWorkouts
     override val routineRepository: RoutineRepository = FakeRoutineRepository(

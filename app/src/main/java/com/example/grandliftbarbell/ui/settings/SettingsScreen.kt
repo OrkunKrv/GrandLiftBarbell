@@ -41,6 +41,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.grandliftbarbell.R
+import com.example.grandliftbarbell.domain.model.AuthUser
 import com.example.grandliftbarbell.domain.model.WeightUnit
 import com.example.grandliftbarbell.ui.common.BodyInput
 import com.example.grandliftbarbell.ui.common.BodyWeightField
@@ -69,6 +70,7 @@ fun SettingsRoute(
         onWeightUnitChange = viewModel::onWeightUnitChange,
         onSaveHeight = viewModel::saveHeight,
         onSaveBodyWeight = viewModel::saveBodyWeight,
+        onSignOut = viewModel::signOut,
     )
 }
 
@@ -81,9 +83,11 @@ fun SettingsScreen(
     onWeightUnitChange: (WeightUnit) -> Unit,
     onSaveHeight: (Int) -> Unit,
     onSaveBodyWeight: (kg: Double) -> Unit,
+    onSignOut: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var dialog by rememberSaveable { mutableStateOf<EditDialog?>(null) }
+    var confirmSignOut by rememberSaveable { mutableStateOf(false) }
 
     Scaffold(
         modifier = modifier,
@@ -145,7 +149,37 @@ fun SettingsScreen(
                     }
                 }
             }
+
+            state.user?.let { user ->
+                SettingsSection(title = stringResource(R.string.settings_account)) {
+                    SettingsCard {
+                        Column(modifier = Modifier.padding(horizontal = Spacing.l, vertical = Spacing.m)) {
+                            Text(
+                                text = stringResource(R.string.settings_signed_in_as),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                            Text(text = user.email, style = MaterialTheme.typography.bodyLarge)
+                        }
+                        HorizontalDivider(
+                            color = GrandLiftTheme.colors.divider,
+                            modifier = Modifier.padding(start = Spacing.l),
+                        )
+                        SignOutRow(onClick = { confirmSignOut = true })
+                    }
+                }
+            }
         }
+    }
+
+    if (confirmSignOut) {
+        SignOutDialog(
+            onDismiss = { confirmSignOut = false },
+            onConfirm = {
+                confirmSignOut = false
+                onSignOut()
+            },
+        )
     }
 
     val profile = state.profile ?: return
@@ -200,6 +234,43 @@ private fun SettingsCard(content: @Composable ColumnScope.() -> Unit) {
     ) {
         Column(content = content)
     }
+}
+
+/**
+ * Oturumu kapatma satırı. Silme gibi tehlike renginde: geri alınabilir bir işlem ama kullanıcıyı
+ * uygulamanın dışına atıyor, sıradan bir ayar satırı gibi durmamalı.
+ */
+@Composable
+private fun SignOutRow(onClick: () -> Unit) {
+    Text(
+        text = stringResource(R.string.settings_sign_out),
+        style = MaterialTheme.typography.bodyLarge,
+        color = MaterialTheme.colorScheme.error,
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .padding(horizontal = Spacing.l, vertical = Spacing.l),
+    )
+}
+
+/** Oturum kapatma onayı. Verinin cihazda kaldığını söylüyor: asıl merak edilen o. */
+@Composable
+private fun SignOutDialog(onDismiss: () -> Unit, onConfirm: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.settings_sign_out_title)) },
+        text = { Text(stringResource(R.string.settings_sign_out_body)) },
+        confirmButton = {
+            TextButton(onClick = onConfirm) {
+                Text(
+                    text = stringResource(R.string.settings_sign_out),
+                    color = MaterialTheme.colorScheme.error,
+                )
+            }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
+        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+    )
 }
 
 /** Solda ad, sağda mevcut değer; dokununca düzenleme penceresi açılır. */
@@ -323,8 +394,13 @@ private fun EditValueDialog(
 private fun SettingsScreenPreview() {
     GrandLiftBarbellTheme {
         SettingsScreen(
-            state = SettingsUiState(isLoading = false, profile = PreviewData.profile, weightUnit = WeightUnit.KG),
-            onBack = {}, onWeightUnitChange = {}, onSaveHeight = {}, onSaveBodyWeight = {},
+            state = SettingsUiState(
+                isLoading = false,
+                profile = PreviewData.profile,
+                weightUnit = WeightUnit.KG,
+                user = AuthUser(id = "1", email = "demo@grandlift.app"),
+            ),
+            onBack = {}, onWeightUnitChange = {}, onSaveHeight = {}, onSaveBodyWeight = {}, onSignOut = {},
         )
     }
 }

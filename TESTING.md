@@ -16,7 +16,7 @@ IDE'yi bypass etmek için:
 adb shell am start -n com.example.grandliftbarbell/.MainActivity
 ```
 
-Veriyi sıfırlamak (onboarding'i tekrar görmek için):
+Veriyi sıfırlamak (hesap ekranlarını ve onboarding'i tekrar görmek için):
 
 ```bash
 adb shell pm clear com.example.grandliftbarbell
@@ -45,97 +45,133 @@ Room ve DataStore testleri Robolectric ile JVM'de koşar, emülatör gerekmez.
 
 Her maddenin amacı yanında yazıyor; bir şey patlarsa nereye bakılacağı belli olsun diye.
 
-### A — Onboarding ve profil
-1. Veriyi temizle, aç → **onboarding gelmeli**, ana ekran değil. *Profil `null` okunuyor.*
-2. Boy/kilo gir, kaydet → ana ekrana geçmeli.
-3. Uygulamayı tamamen kapat ve aç → **onboarding atlanmalı**. *Profil diske yazıldı.*
+### A — Hesap (giriş / kayıt)
+> Hesapların backend'i henüz yok: hesaplar ve oturum bellekte (`FakeAuthRepository`). Uygulama
+> kapanınca oturum düşer, açılan hesap kaybolur — **bu bir hata değil**, bölüm 4'e bakın.
+> Hazır gelen hesap: `demo@grandlift.app` / `demo1234`.
 
-### B — Ad benzersizliği
-4. "Bench Press" ekle.
-5. Tekrar "bench press" ekle → **yeni kayıt açılmamalı**, uyarı gelmeli, listede tek satır kalmalı. *Karar 10.*
-6. Başka bir hareketin adını "BENCH PRESS" yapmaya çalış → kabul edilmemeli.
+1. Veriyi temizle, aç → **karşılama ekranı** gelmeli: halter işareti, "GRAND LIFT / BARBELL",
+   "Hesap oluştur" ve "Giriş yap". Onboarding değil. *Oturum `null`, karar 45.*
+2. Karşılamada geri tuşu → uygulamadan çıkmalı. *Hesapsız devam yok.*
+3. "Giriş yap" → demo hesabıyla gir. Buton bir an dönmeli, sonra onboarding açılmalı.
+   *Hesap kimliği doğruluyor, boy/kiloyu hâlâ onboarding soruyor (karar 45).*
+4. Çıkış yap (Ayarlar → Hesap), tekrar gir → bu kez **onboarding atlanmalı**, ana ekran gelmeli.
+   *Profil diskte, oturum bellekte.*
+5. Girişte yanlış parola yaz → butonun üstünde "E-posta ya da parola yanlış" şeridi çıkmalı.
+   Olmayan bir e-postayla dene → **aynı mesaj** gelmeli. *Karar 47; hesabın var olup olmadığı sızmaz.*
+6. "demo" gibi geçersiz bir e-posta yaz, gönder → kutunun altında biçim hatası, istek **gitmemeli**.
+7. Parola kutusundaki göz ikonu → parola görünür/gizli olmalı.
+8. Kayıt ekranında parolayı uzat: 8 karakterin altında çubuklar kırmızı/"Zayıf", harf+rakam karışınca
+   "Orta", 12 karakteri geçince "Güçlü" olmalı. Hiçbiri kaydı engellememeli. *Karar 48.*
+9. Kayıtta parola ile doğrulamayı farklı yaz → "Parolalar aynı değil", kayıt olmamalı.
+10. Demo hesabının e-postasıyla kayıt olmayı dene → "Bu e-postaya ait bir hesap zaten var".
+11. Yeni bir e-postayla kayıt ol → doğrudan onboarding'e düşmeli.
+12. Giriş ↔ kayıt arasındaki alt bağlantılarla birkaç kez gidip gel, sonra geri tuşu →
+    **karşılamaya** dönmeli (ekranlar üst üste yığılmamalı).
+13. "Parolanı mı unuttun?" → e-posta gir, gönder → yeşil tikli onay ekranı gelmeli, metinde yazdığın
+    adres geçmeli. Kayıtlı olmayan bir adres de **aynı onayı** vermeli. *Karar 47.*
 
-### C — Soft delete ve geri getirme
-7. "Bench Press"i sil (düzenleme formunun altından, karar 23) → listeden kalkmalı.
-8. Hareket listesinin altındaki "Silinen hareketler" → orada görünmeli.
-9. Tekrar "bench press" ekle → **eski kayıt olduğu gibi geri gelmeli** (açıklama, ekipman, kaslar aynen).
+### B — Onboarding ve profil
+14. Onboarding'de boy/kilo gir, kaydet → ana ekrana geçmeli.
+15. Uygulamayı tamamen kapat, aç ve giriş yap → **onboarding atlanmalı**. *Profil diske yazıldı.*
+16. Ayarlar → Hesap bölümünde giriş yaptığın e-posta görünmeli; "Çıkış yap" onay sormalı.
+    İptal et → oturum durmalı. Onayla → karşılama ekranına dönmeli, antrenman verisi **silinmemeli**
+    (tekrar girince yerinde olmalı). *Karar 46.*
+
+### C — Ad benzersizliği
+17. "Bench Press" ekle.
+18. Tekrar "bench press" ekle → **yeni kayıt açılmamalı**, uyarı gelmeli, listede tek satır kalmalı. *Karar 10.*
+19. Başka bir hareketin adını "BENCH PRESS" yapmaya çalış → kabul edilmemeli.
+
+### D — Soft delete ve geri getirme
+20. "Bench Press"i sil (düzenleme formunun altından, karar 23) → listeden kalkmalı.
+21. Hareket listesinin altındaki "Silinen hareketler" → orada görünmeli.
+22. Tekrar "bench press" ekle → **eski kayıt olduğu gibi geri gelmeli** (açıklama, ekipman, kaslar aynen).
    Sözleşmenin en ince maddesi bu.
-10. Alternatif: Silinenler ekranından geri getir → aktif listeye dönmeli.
+23. Alternatif: Silinenler ekranından geri getir → aktif listeye dönmeli.
 
-### D — Silinen hareket geçmişte kalıyor
-11. Bir harekete antrenman kaydet, sonra hareketi sil.
-12. Antrenman kartını aç → **hareket adı hâlâ görünmeli**. *Soft delete'in amacı bu.*
+### E — Silinen hareket geçmişte kalıyor
+24. Bir harekete antrenman kaydet, sonra hareketi sil.
+25. Antrenman kartını aç → **hareket adı hâlâ görünmeli**. *Soft delete'in amacı bu.*
 
-### E — Rutin silince antrenman kalıyor
-13. Rutin oluştur, o rutinden antrenman başlat ve bitir.
-14. Rutini sil.
-15. Antrenman **Ana Sayfa'da durmalı** ve açılmalı. *`workouts.routineId` → `ON DELETE SET NULL`, karar 17.*
-16. Rutine aynı hareketi iki kez eklemeyi dene → bir kez girmeli. *Karar 28.*
+### F — Rutin silince antrenman kalıyor
+26. Rutin oluştur, o rutinden antrenman başlat ve bitir.
+27. Rutini sil.
+28. Antrenman **Ana Sayfa'da durmalı** ve açılmalı. *`workouts.routineId` → `ON DELETE SET NULL`, karar 17.*
+29. Rutine aynı hareketi iki kez eklemeyi dene → bir kez girmeli. *Karar 28.*
 
-### F — Birim ve kg depolama
-17. Birimi lb yap, kiloyu lb gir, kg'a çevir → değer dönüşmeli (176 lb ↔ 79.8 kg).
-18. kg ile antrenman kaydet, birimi lb yap → **geçmiş ağırlıklar da lb gösterilmeli**, veri bozulmamalı.
+### G — Birim ve kg depolama
+30. Birimi lb yap, kiloyu lb gir, kg'a çevir → değer dönüşmeli (176 lb ↔ 79.8 kg).
+31. kg ile antrenman kaydet, birimi lb yap → **geçmiş ağırlıklar da lb gösterilmeli**, veri bozulmamalı.
     *Depolama her zaman kg, karar 6.*
 
-### G — Vücut ağırlığı snapshot'ı
-19. Vücut ağırlığı hareketiyle antrenman kaydet, hacmi not al.
-20. Ayarlardan kiloyu değiştir.
-21. Eski antrenmanı aç → **hacim değişmemeli**. *Karar 9.*
+### H — Vücut ağırlığı snapshot'ı
+32. Vücut ağırlığı hareketiyle antrenman kaydet, hacmi not al.
+33. Ayarlardan kiloyu değiştir.
+34. Eski antrenmanı aç → **hacim değişmemeli**. *Karar 9.*
 
-### H — "Önceki" sütunu
-22. Aynı hareketle ikinci antrenmanı başlat → PREVIOUS sütununda ilk antrenmanın setleri çıkmalı,
+### I — "Önceki" sütunu
+35. Aynı hareketle ikinci antrenmanı başlat → PREVIOUS sütununda ilk antrenmanın setleri çıkmalı,
     dokununca kutulara yazılmalı. *Karar 20.*
 
-### I — Antrenman düzenleme ve silme
-23. Kayıtlı antrenmanı düzenle → ad, tarih, süre ve o günkü kilo **değişmemeli**. *Karar 32.*
-24. Antrenmanı sil → onay sorup gitmeli, hareket kütüphanesi etkilenmemeli.
+### J — Antrenman düzenleme ve silme
+36. Kayıtlı antrenmanı düzenle → ad, tarih, süre ve o günkü kilo **değişmemeli**. *Karar 32.*
+37. Antrenmanı sil → onay sorup gitmeli, hareket kütüphanesi etkilenmemeli.
 
-### J — Okuma ekranları
-25. Profil → İstatistik: altıgen grafik ve grup başına hacim dolmalı.
-26. Profil → Takvim: antrenman günü işaretli, dokununca o günün antrenmanı altta.
-27. Hareket detayı: en ağır kilo, tahmini 1RM, geçmiş setler.
+### K — Okuma ekranları
+38. Profil → İstatistik: altıgen grafik ve grup başına hacim dolmalı.
+39. Profil → Takvim: antrenman günü işaretli, dokununca o günün antrenmanı altta.
+40. Hareket detayı: en ağır kilo, tahmini 1RM, geçmiş setler.
 
-### K — Kalıcılık
-28. Uygulamayı tamamen kapat ve aç; her şey yerinde olmalı. En az B, C, E ve F'den sonra bir kez yap.
+### L — Kalıcılık
+41. Uygulamayı tamamen kapat ve aç; her şey yerinde olmalı. En az C, D, F ve G'den sonra bir kez yap.
 
-### L — Form videosu ve yerleşik animasyon
-29. "Bench Press" ekle, detayını aç → "Hakkında"nın başında **animasyon oynamalı**. Aynısı Squat,
+### M — Form videosu ve yerleşik animasyon
+42. "Bench Press" ekle, detayını aç → "Hakkında"nın başında **animasyon oynamalı**. Aynısı Squat,
     Deadlift, Overhead Press, Barbell Row, Push-Up, Pull-Up ve Türkçe adlarında (Skuat, Ölü Kaldırış,
     Omuz Presi, Barbell Kürek, Şınav, Barfiks). *Karar 40; eşleşme hareketin adıyla yapılıyor.*
-30. "Cable Crossover" gibi katalogda olmayan bir hareket → animasyon **olmamalı**, "Hakkında"
+43. "Cable Crossover" gibi katalogda olmayan bir hareket → animasyon **olmamalı**, "Hakkında"
     doğrudan kas haritasıyla başlamalı. *Yanlış hareketi göstermektense boş kalır.*
-31. Yedi hareketin detayını sırayla aç: figür hepsinde **aynı boyda ve aynı oranlarda**, sağa bakar,
+44. Yedi hareketin detayını sırayla aç: figür hepsinde **aynı boyda ve aynı oranlarda**, sağa bakar,
     ayağı zeminde; hepsi aynı tempoda ve uçlarda kısa duraklayarak döner. Kart hareketin kapladığı
     kadar yüksek (şınav alçak, baş üstü press yüksek), figürün üstünde kocaman boşluk kalmamalı.
     *Karar 44.* Squat'ta bar **ensede**, yani başın arkasında kalmalı.
-32. Harekete galeriden video ekle, kaydet → detayda animasyonun yerini video almalı; sessiz ve
+45. Harekete galeriden video ekle, kaydet → detayda animasyonun yerini video almalı; sessiz ve
     döngüde oynamalı, dokununca sesli tam ekrana geçmeli. *Karar 39.*
-33. Video seç ama formu **kaydetmeden** geri çık → hareketin videosu değişmemeli. *Kopyalanan ama
+46. Video seç ama formu **kaydetmeden** geri çık → hareketin videosu değişmemeli. *Kopyalanan ama
     kaydedilmeyen dosya form kapanırken siliniyor.*
-34. Videoyu "Kaldır" ile sil ve kaydet → yerleşik animasyon geri gelmeli.
-35. Uygulamayı tamamen kapat ve aç → video yerinde olmalı. *Dosya uygulamanın kendi alanında,
+47. Videoyu "Kaldır" ile sil ve kaydet → yerleşik animasyon geri gelmeli.
+48. Uygulamayı tamamen kapat ve aç → video yerinde olmalı. *Dosya uygulamanın kendi alanında,
     veritabanında `local:<dosyaAdı>` jetonu duruyor.*
 
-### M — Ad önerisi
-36. Yeni hareket formunu aç → ad alanının altında "Yaygın adlar" önerileri çıkmalı. Kütüphanede
+### N — Ad önerisi
+49. Yeni hareket formunu aç → ad alanının altında "Yaygın adlar" önerileri çıkmalı. Kütüphanede
     zaten olan bir ad (ör. Bench Press eklendiyse) **önerilmemeli**. *Karar 42.*
-37. "squ" yaz → önce Squat, sonra Front Squat ve Bulgarian Split Squat gelmeli. Öneriye dokun →
+50. "squ" yaz → önce Squat, sonra Front Squat ve Bulgarian Split Squat gelmeli. Öneriye dokun →
     ad alanına yazılmalı, öneri listesinden o ad düşmeli.
-38. Öneriden seçtiğin adla hareketi kaydet → detayında yerleşik animasyon çıkmalı. *Öneri
+51. Öneriden seçtiğin adla hareketi kaydet → detayında yerleşik animasyon çıkmalı. *Öneri
     listesindeki yazım animasyon katalogundaki anahtarla birebir aynı.*
-39. Hareketi **düzenlemeye** aç → öneri çıkmamalı; sadece yeni hareket eklerken var.
+52. Hareketi **düzenlemeye** aç → öneri çıkmamalı; sadece yeni hareket eklerken var.
 
-### N — Standart hareket paketi
-40. Veriyi temizle, onboarding'i geç, Hareketler'i aç → boş kütüphanede "7 standart hareketi ekle"
+### O — Standart hareket paketi
+53. Veriyi temizle, onboarding'i geç, Hareketler'i aç → boş kütüphanede "7 standart hareketi ekle"
     satırı olmalı. Dokun → yedi hareket kaslarıyla ve ekipmanıyla listeye gelmeli, satır kaybolmalı.
     *Karar 43.*
-41. Eklenen hareketlerin her birinin detayında **yerleşik animasyon** çıkmalı. *Paketin asıl işi bu.*
-42. Paketten bir hareketi sil → satır "1 standart hareketi ekle" diye geri gelmeli. Dokun → hareket
+54. Eklenen hareketlerin her birinin detayında **yerleşik animasyon** çıkmalı. *Paketin asıl işi bu.*
+55. Paketten bir hareketi sil → satır "1 standart hareketi ekle" diye geri gelmeli. Dokun → hareket
     eski haliyle (açıklaması, videosu, kasları) **geri gelmeli**, yeni kayıt açılmamalı. *Karar 10.*
-43. Kendi eklediğin hareketlere dokunulmamalı; paket sadece eksikleri ekler.
+56. Kendi eklediğin hareketlere dokunulmamalı; paket sadece eksikleri ekler.
 
 ## 4. Hata değil, bilinçli davranışlar
 
+- **Uygulama kapanınca oturum düşer, açtığın hesap kaybolur.** Hesapların backend'i henüz yok;
+  `FakeAuthRepository` her şeyi bellekte tutuyor. Sözleşme oturumun diske yazılmasını şart koşuyor,
+  gerçek implementasyon bunu karşılayacak (PROJECT_SPEC bölüm 9). O zamana kadar hazır gelen
+  `demo@grandlift.app` / `demo1234` hesabıyla girilir.
+- **Parola sıfırlama e-postası gerçekten gönderilmez.** Ekran akışın yerini tutuyor; depo her adrese
+  "gönderildi" diyor (karar 47).
+- **Girişte hatalı parola ile olmayan hesap aynı mesajı verir.** Karar 47: hangi e-postaların kayıtlı
+  olduğunu sızdırmamak için ayrım bilerek yapılmıyor.
 - **Antrenman ortasında uygulama öldürülürse o antrenman kaybolur.** Karar 16: devam eden antrenman
   ViewModel'de tutuluyor, diske yazılmıyor.
 - **Video çekerken kamera izni sorulmaz.** Çekim `ACTION_VIDEO_CAPTURE` ile kameranın kendi
