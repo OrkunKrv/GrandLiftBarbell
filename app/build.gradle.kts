@@ -3,6 +3,9 @@ plugins {
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.ksp)
+    // `app/google-services.json` dosyasını okuyup Firebase ayarlarını kaynaklara gömer.
+    // Dosyadaki paket adı aşağıdaki applicationId ile birebir aynı olmak zorunda.
+    alias(libs.plugins.google.services)
 }
 
 android {
@@ -12,7 +15,10 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.example.grandliftbarbell"
+        // Firebase'de kayıtlı paket adı (`google-services.json`). Kotlin paket adı (namespace) ayrı
+        // kalıyor: Firebase ve Play Store uygulamayı applicationId ile tanır, namespace sadece
+        // üretilen R/BuildConfig sınıflarının yeri.
+        applicationId = "com.grandliftbarbell.app"
         minSdk = 24
         targetSdk = 37
         versionCode = 1
@@ -67,6 +73,11 @@ dependencies {
     implementation(libs.androidx.room.ktx)
     ksp(libs.androidx.room.compiler)
     implementation(libs.androidx.datastore.preferences)
+    // Firebase sürümlerini BoM belirler; tek tek sürüm verilmez.
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.auth)
+    // Firebase'in Task API'sini suspend fonksiyona çeviren `await()` için.
+    implementation(libs.kotlinx.coroutines.play.services)
     implementation(libs.androidx.media3.exoplayer)
     implementation(libs.androidx.media3.ui)
     coreLibraryDesugaring(libs.desugar.jdk.libs)

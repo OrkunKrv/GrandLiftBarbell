@@ -17,7 +17,9 @@ kamera ile hareket formu değerlendirmesi.
 | Platform | Android (native) |
 | Dil | Kotlin 2.2.10 |
 | UI | Jetpack Compose + Material3 (Compose BOM 2026.02.01) |
-| Paket / applicationId | `com.example.grandliftbarbell` |
+| Kotlin paketi (namespace) | `com.example.grandliftbarbell` |
+| applicationId | `com.grandliftbarbell.app` (Firebase'de kayıtlı paket adı, karar 50) |
+| Hesap | Firebase Auth (BoM 34.19.0, e-posta + parola) |
 | minSdk / targetSdk / compileSdk | 24 / 37 / 37 |
 | AGP | 9.4.1 |
 | Veritabanı | Room 2.8.5 (+ KSP 2.2.10-2.0.2), şema sürüm 1 |
@@ -36,8 +38,9 @@ animasyonu (`ui/exercise/anatomy/FormDemos.kt`) var.
 Backend hazır: `data/local/` altında Room şeması, DAO'lar ve beş repository implementasyonu,
 `data/prefs/` altında DataStore ayarları, `di/RoomAppContainer` ile bağlanmış durumda. Veri artık kalıcı.
 
-Hesapların backend'i **henüz yok**: `AuthRepository` sözleşmesi ve ekranları duruyor, arkasında şimdilik
-bellekte çalışan `FakeAuthRepository` var (oturum diske yazılmıyor, bkz. bölüm 9).
+Hesaplar **Firebase Auth** üzerinde (karar 50): `data/firebase/FirebaseAuthRepository` sözleşmeyi
+karşılıyor, oturum SDK'nın kendi deposunda kalıcı. Bellekte çalışan `FakeAuthRepository` artık yalnız
+önizleme, test ve elle deneme için (`FakeAppContainer`). Bekleyenler için bkz. bölüm 9.
 
 > Build notu: AGP 9'un dahili Kotlin desteği eklentilerin `kotlin.sourceSets` üzerinden kaynak
 > eklemesini reddediyor, KSP'nin ürettiği kod böyle eklendiği için `gradle.properties` içinde
@@ -252,7 +255,7 @@ Metinler koda gömülmeden string kaynaklarından okunur.
 | 3 | Kas anatomisi görseli + hareket detay ekranı | Tamam (anatomi görseli hareket detayında; video Faz 5) |
 | 4 | Geçmiş + altıgen grafik | Tamam (istatistik, takvim) |
 | 5 | Hareket formu videoları | Tamam (kullanıcı videosu + yedi temel harekette yerleşik animasyon) |
-| 6 | Hesap (giriş/kayıt) | Frontend tamam (ekranlar + sözleşme + sahte depo); **backend bekliyor** |
+| 6 | Hesap (giriş/kayıt) | Tamam (ekranlar + sözleşme + Firebase Auth). Hesap silme ve yerel verinin hesaba bağlanması bekliyor |
 | 7 | Kamera ile form analizi | Bekliyor (en son) |
 
 ## 8. Alınan Kararlar
@@ -308,24 +311,25 @@ Metinler koda gömülmeden string kaynaklarından okunur.
 | 47 | Hesap varlığını sızdırmama | Girişte "hesap yok" ile "parola yanlış" ayrımı yapılmaz, tek mesaj gösterilir (`INVALID_CREDENTIALS`). Parola sıfırlamada hesap olmasa da başarı döner; onay metni "gönderildi" değil "hesap varsa yoldadır" der. Sözleşmenin maddesi, arayüzün tercihi değil |
 | 48 | Parola kuralı | Tek sert kural: **en az 8** karakter (en çok 64). Büyük harf/rakam/simge zorunlu değil. Kutunun altındaki üç çubuklu güç göstergesi (uzunluk + karakter çeşitliliği) yol gösterir ama kaydı **engellemez**; simge olmadan da "güçlü" olunabilir. Girişte uzunluk denetlenmez: var olan hesabın parolası bu kuraldan kısa olabilir |
 | 49 | Marka işareti | Karşılama ekranındaki halter hazır ikon değil, Compose `Canvas` çizimi (`ui/auth/BarbellMark.kt`) — anatomi görselindeki gibi (karar 3). Orantılarla kurulu, tek renkle her boyda aynı duruyor. Arkasındaki hafif ışık vurgu renginin düşük alfadaki hâli; palet karar 13'ün dışına çıkmıyor |
+| 50 | Hesap sunucusu | **Firebase Auth** (e-posta + parola sağlayıcısı). Sözleşmenin arkasında durur, arayüz etkilenmez: `data/firebase/FirebaseAuthRepository`. Oturumu SDK kendi diskine yazar, uygulama ayrıca saklamaz. Hata kodları `FirebaseAuthErrors.kt` içinde `AuthError`'a çevrilir — kod dizgesi üzerinden, testleri SDK'sız koşsun diye. `applicationId` Firebase'de kayıtlı paket adıdır (`com.grandliftbarbell.app`); Kotlin paket adı ayrı kaldı (`com.example.grandliftbarbell`), eşleşme zorunluluğu yok |
+| 51 | E-posta doğrulama | **Yok.** Kayıt olan hesap doğrudan içeri girer; e-postanın gerçek olduğu doğrulanmaz. Parola sıfırlama ekranı duruyor ve Firebase'in sıfırlama e-postasına bağlı, ama akış kapsamın kenarında: e-posta şablonu Firebase konsolunda |
 
 ## 9. Henüz Netleşmeyenler
 
-Hesap tarafında (Faz 6'nın backend yarısı) bekleyenler:
+Hesap tarafında bekleyenler (sunucu seçimi ve oturum kalıcılığı kapandı, bkz. karar 50):
 
-- **Oturum diske yazılmıyor.** `FakeAuthRepository` her şeyi bellekte tutuyor: uygulama kapanınca oturum
-  düşer ve açılan hesap kaybolur. Sözleşme (`AuthRepository.observeSession`) oturumun kalıcı olmasını
-  şart koşuyor, gerçek implementasyon bunu karşılayacak. Elle test ederken hazır gelen demo hesabı
-  kullanılıyor (`demo@grandlift.app` / `demo1234`).
-- **Sunucu seçilmedi.** Firebase Auth mı kendi sunucumuz mu belli değil. Seçim `AuthRepository`'nin
-  arkasında kalıyor, arayüz etkilenmez.
 - **Yerel veri hesaba bağlı değil.** Aynı cihazda çıkış yapıp başka bir hesapla girilirse önceki
-  kullanıcının hareketleri ve antrenmanları görünür. Şimdilik "tek cihaz, tek kullanıcı" varsayımı;
-  gerekirse Room tablolarının hesap kimliğiyle kapsanması (ya da çıkışta yerel verinin temizlenmesi)
-  gerekir. Hangisi olacağı karar bekliyor.
-- **E-posta doğrulama (verification) akışı yok.** Kayıt olan hesap doğrudan içeri giriyor. Parola
-  sıfırlama bağlantısı da henüz gerçekten gönderilmiyor; ekran sadece akışın yerini tutuyor.
-- **Hesap silme** yok. Ayarlar'da sadece çıkış var.
+  kullanıcının hareketleri ve antrenmanları görünür. Şimdilik "tek cihaz, tek kullanıcı" varsayımı.
+  İki yol var, biri seçilecek: Room tablolarını hesap kimliğiyle kapsamak (sekiz entity ve her DAO
+  sorgusu etkilenir) ya da hesap başına ayrı veritabanı dosyası (`grandlift-<uid>.db`; şema ve
+  sorgular değişmez, `AppContainer`'ın oturum değişince repository'leri yeniden kurması gerekir).
+- **Hesap silme** yok. Ayarlar'da sadece çıkış var. Firebase, hesap silmeyi yakın zamanda giriş
+  yapılmamışsa reddediyor (`ERROR_REQUIRES_RECENT_LOGIN`), yani parolayı tekrar soran bir akış
+  gerekecek; `AuthError`'a o zaman yeni bir sabit eklenir. Silinen hesapla birlikte cihazdaki
+  verinin ne olacağı yukarıdaki karara bağlı.
+- **Firebase konsolu ayarları.** E-posta/parola sağlayıcısı açık ve çalışıyor. Yayına çıkmadan önce
+  bakılacaklar: App Check (uygulama dışından API kullanımını engeller) ve parola sıfırlama
+  e-postasının şablonu/gönderen adresi.
 
 Backend tarafında ileride ele alınacaklar (bloklayıcı değil):
 - **Migration:** şema sürüm 1 yayına girmeden serbestçe değişebilir. İlk sürüm kullanıcıya ulaştıktan

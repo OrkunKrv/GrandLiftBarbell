@@ -2,6 +2,11 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
+    <!-- Hesap işlemleri Firebase Auth'a gidiyor. Antrenman verisi hâlâ sadece cihazda (karar 8);
+         ağa çıkan tek şey giriş/kayıt. Firebase kütüphaneleri bu izni kendi manifestlerinde de
+         tanımlıyor, burada açıkça yazılması neyin ağa çıktığını görünür kılmak için. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+
     <application
         android:name=".GrandLiftApplication"
         android:allowBackup="true"

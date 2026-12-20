@@ -4,7 +4,7 @@ import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.preferencesDataStore
-import com.example.grandliftbarbell.data.fake.FakeAuthRepository
+import com.example.grandliftbarbell.data.firebase.FirebaseAuthRepository
 import com.example.grandliftbarbell.data.local.AppDatabase
 import com.example.grandliftbarbell.data.local.RoomExerciseRepository
 import com.example.grandliftbarbell.data.local.RoomRoutineRepository
@@ -33,12 +33,16 @@ class RoomAppContainer(context: Context) : AppContainer {
     private val database = AppDatabase.build(context)
 
     /**
-     * Hesapların backend'i henüz yok; giriş ekranları şimdilik bellekte çalışan sahte depoyla duruyor.
-     * Yani oturum uygulama kapanınca düşer ve açılan hesap kaybolur — hazır gelen demo hesabıyla
-     * girilebilir (bkz. `FakeAuthRepository`). Gerçek implementasyon yazılınca burada o verilir,
-     * arayüzde hiçbir şey değişmez.
+     * Hesaplar Firebase Auth'ta; oturum SDK'nın kendi deposunda kalıcı. Bellekte çalışan
+     * `FakeAuthRepository` yalnız [FakeAppContainer] içinde (önizleme, test, elle deneme) duruyor.
+     *
+     * `by lazy`: Firebase SDK'sı manifestteki `ContentProvider`'ı ile kuruluyor ve gerçek cihazda bu
+     * `Application.onCreate`'ten **önce** oluyor, Robolectric'te **sonra**. Container açılışta
+     * kurulduğu için erken `FirebaseAuth.getInstance()` çağrısı birim testlerinin tamamını
+     * "Default FirebaseApp is not initialized" ile düşürüyordu. İlk kullanıma ertelenince ikisi de
+     * çalışıyor; uygulama zaten depoyu ilk giriş ekranında istiyor.
      */
-    override val authRepository: AuthRepository = FakeAuthRepository()
+    override val authRepository: AuthRepository by lazy { FirebaseAuthRepository() }
 
     override val exerciseRepository: ExerciseRepository = RoomExerciseRepository(database)
     override val routineRepository: RoutineRepository = RoomRoutineRepository(database)
