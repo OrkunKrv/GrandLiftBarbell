@@ -33,7 +33,16 @@ import com.example.grandliftbarbell.ui.theme.GrandLiftBarbellTheme
 import com.example.grandliftbarbell.ui.theme.Spacing
 
 @Composable
-fun OnboardingRoute(viewModel: OnboardingViewModel = viewModel(factory = OnboardingViewModel.Factory)) {
+fun OnboardingRoute(
+    /**
+     * Onboarding'i gören hesabın kimliği. ViewModel'i anahtarlamak için: bu ekran navigasyon
+     * grafiğinin dışında, Activity'nin ViewModel deposunda duruyor ve hesap değişince kendiliğinden
+     * yenilenmiyor. Anahtar olmasa, ikinci hesaba öncekinin yazdığı boy/kilo gösterilir ve kilitli
+     * bir butonla karşılaşırdı (bkz. [com.example.grandliftbarbell.ui.AppStart.Onboarding]).
+     */
+    userId: String,
+    viewModel: OnboardingViewModel = viewModel(key = userId, factory = OnboardingViewModel.Factory),
+) {
     OnboardingScreen(
         state = viewModel.uiState,
         onUnitChange = viewModel::onUnitChange,

@@ -28,13 +28,19 @@ class GrandLiftApplication : Application() {
      * Hareket formu açıkken uygulama öldürülürse kopyalanmış ama hiçbir harekete bağlanmamış video
      * diskte kalır (form process ölümünden sonra veritabanından yeniden yükleniyor, seçim kayboluyor).
      * Açılışta bu dosyalar siliniyor.
+     *
+     * Sadece oturumdaki hesap için: hareketler de videolar da hesap başına ayrı (karar 52), başka
+     * bir hesabın hareketlerine bakıp temizlik yapmak onun videolarını silerdi. Oturum yoksa hiçbir
+     * şey yapılmıyor — giriş yapılana kadar ortada temizlenecek bir hesap klasörü de yok.
      */
     private fun pruneOrphanVideos() {
+        val userId = container.authRepository.currentUserId ?: return
         applicationScope.launch {
-            val repository = container.exerciseRepository
+            val userData = container.userData(userId)
+            val repository = userData.exerciseRepository
             val inUse = repository.observeActiveExercises().first() +
                 repository.observeDeletedExercises().first()
-            container.exerciseVideoStore.pruneOrphans(inUse.map { it.videoUri })
+            userData.exerciseVideoStore.pruneOrphans(inUse.map { it.videoUri })
         }
     }
 }

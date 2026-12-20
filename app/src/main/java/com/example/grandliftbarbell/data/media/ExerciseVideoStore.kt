@@ -23,6 +23,13 @@ import java.util.UUID
  */
 class ExerciseVideoStore(
     context: Context,
+    /**
+     * Videoları hangi hesabın klasörüne koyacağı. Hareketler hesap başına ayrı veritabanında
+     * (karar 52), videolar da öyle olmak zorunda: tek klasör olsaydı [pruneOrphans] bir hesabın
+     * hareketlerine bakıp öteki hesabın videolarını silerdi. `null` ise eski ortak klasör
+     * kullanılır (testler ve önizleme).
+     */
+    userId: String? = null,
     private val io: CoroutineDispatcher = Dispatchers.IO,
     /** Testler büyük dosya üretmek zorunda kalmasın diye sınır parametre. */
     private val maxBytes: Long = MAX_BYTES,
@@ -30,7 +37,13 @@ class ExerciseVideoStore(
 
     private val appContext = context.applicationContext
 
-    private val directory: File get() = File(appContext.filesDir, DIRECTORY)
+    /** Kimlik klasör adına girdiği için dosya adında yeri olmayan karakterler eleniyor. */
+    private val relativePath = when (userId) {
+        null -> DIRECTORY
+        else -> "$DIRECTORY/" + userId.map { if (it.isLetterOrDigit()) it else '_' }.joinToString("")
+    }
+
+    private val directory: File get() = File(appContext.filesDir, relativePath)
 
     /**
      * [source] videosunu depoya kopyalar. Çağıranın [source] için okuma izni olmalıdır.
@@ -107,7 +120,8 @@ class ExerciseVideoStore(
             .toSet()
         withContext(io) {
             directory.listFiles()?.forEach { file ->
-                if (file.name !in keepNames) file.delete()
+                // Sadece dosyalar: ortak klasörün altında hesapların kendi klasörleri duruyor.
+                if (file.isFile && file.name !in keepNames) file.delete()
             }
         }
     }

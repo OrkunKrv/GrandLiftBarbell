@@ -70,12 +70,12 @@ import com.example.grandliftbarbell.ui.workout.detail.WorkoutDetailRoute
 fun GrandLiftApp(appViewModel: AppViewModel = viewModel(factory = AppViewModel.Factory)) {
     val start by appViewModel.start.collectAsStateWithLifecycle()
     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-        when (start) {
+        when (val current = start) {
             // Oturum ve profil okunana kadar boş zemin; giriş ekranı bir an görünüp kaybolmasın.
-            AppStart.LOADING -> Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background))
-            AppStart.AUTH -> AuthNavHost()
-            AppStart.ONBOARDING -> OnboardingRoute()
-            AppStart.READY -> MainApp()
+            AppStart.Loading -> Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background))
+            AppStart.Auth -> AuthNavHost()
+            is AppStart.Onboarding -> OnboardingRoute(userId = current.userId)
+            AppStart.Ready -> MainApp()
         }
     }
 }

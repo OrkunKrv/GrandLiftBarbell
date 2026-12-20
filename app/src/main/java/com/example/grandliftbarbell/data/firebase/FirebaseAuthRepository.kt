@@ -46,6 +46,9 @@ class FirebaseAuthRepository(
         awaitClose { auth.removeAuthStateListener(listener) }
     }.distinctUntilChanged()
 
+    /** SDK oturumu kurulurken diskten geri yüklediği için açılışta da doğru değeri verir. */
+    override val currentUserId: String? get() = auth.currentUser?.uid
+
     /** Başarıda oturumu Firebase kendisi açar; [observeSession] yeni kullanıcıyı yayınlar. */
     override suspend fun signUp(email: String, password: String): AuthResult = call {
         auth.createUserWithEmailAndPassword(normalize(email), password).await()

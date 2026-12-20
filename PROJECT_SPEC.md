@@ -40,7 +40,9 @@ Backend hazır: `data/local/` altında Room şeması, DAO'lar ve beş repository
 
 Hesaplar **Firebase Auth** üzerinde (karar 50): `data/firebase/FirebaseAuthRepository` sözleşmeyi
 karşılıyor, oturum SDK'nın kendi deposunda kalıcı. Bellekte çalışan `FakeAuthRepository` artık yalnız
-önizleme, test ve elle deneme için (`FakeAppContainer`). Bekleyenler için bkz. bölüm 9.
+önizleme, test ve elle deneme için (`FakeAppContainer`). Her hesabın verisi kendi veritabanı
+dosyasında (karar 52): `di/UserData` bir hesabın bütün depolarını tutar, `AppContainer` oturumdakine
+çözer. Bekleyenler için bkz. bölüm 9.
 
 > Build notu: AGP 9'un dahili Kotlin desteği eklentilerin `kotlin.sourceSets` üzerinden kaynak
 > eklemesini reddediyor, KSP'nin ürettiği kod böyle eklendiği için `gradle.properties` içinde
@@ -163,8 +165,9 @@ AuthError          // enum: INVALID_EMAIL, WEAK_PASSWORD, EMAIL_IN_USE, INVALID_
 AuthResult         // Success | Failure(AuthError)
 ```
 
-Hesap tarafının Room tablosu **yok**: oturum ve hesaplar şimdilik bellekte (bkz. bölüm 9). Yerel antrenman
-verisi hesap kimliğine bağlı değil, tek cihazda tek kullanıcı varsayılıyor.
+Hesap tarafının Room tablosu **yok**: hesaplar ve oturum Firebase'de (karar 50). Yerel veri hesaba
+sütunla değil **dosyayla** bağlı: her hesabın kendi `grandlift-<uid>.db` dosyası var (karar 52), bu
+yüzden yukarıdaki tabloların hiçbirinde hesap kimliği geçmiyor.
 
 Room tabloları (`data/local/Entities.kt`) — şema sürüm 1, dosyası `app/schemas/` altında:
 
@@ -313,20 +316,19 @@ Metinler koda gömülmeden string kaynaklarından okunur.
 | 49 | Marka işareti | Karşılama ekranındaki halter hazır ikon değil, Compose `Canvas` çizimi (`ui/auth/BarbellMark.kt`) — anatomi görselindeki gibi (karar 3). Orantılarla kurulu, tek renkle her boyda aynı duruyor. Arkasındaki hafif ışık vurgu renginin düşük alfadaki hâli; palet karar 13'ün dışına çıkmıyor |
 | 50 | Hesap sunucusu | **Firebase Auth** (e-posta + parola sağlayıcısı). Sözleşmenin arkasında durur, arayüz etkilenmez: `data/firebase/FirebaseAuthRepository`. Oturumu SDK kendi diskine yazar, uygulama ayrıca saklamaz. Hata kodları `FirebaseAuthErrors.kt` içinde `AuthError`'a çevrilir — kod dizgesi üzerinden, testleri SDK'sız koşsun diye. `applicationId` Firebase'de kayıtlı paket adıdır (`com.grandliftbarbell.app`); Kotlin paket adı ayrı kaldı (`com.example.grandliftbarbell`), eşleşme zorunluluğu yok |
 | 51 | E-posta doğrulama | **Yok.** Kayıt olan hesap doğrudan içeri girer; e-postanın gerçek olduğu doğrulanmaz. Parola sıfırlama ekranı duruyor ve Firebase'in sıfırlama e-postasına bağlı, ama akış kapsamın kenarında: e-posta şablonu Firebase konsolunda |
+| 52 | Yerel verinin hesaba bağlanması | Her hesabın **kendi veritabanı dosyası**: `grandlift-<uid>.db` (`di/UserData`, `di/RoomAppContainer`). Tablolar ve sorgular hesap kimliği taşımaz, ayrım dosya seviyesinde — şema ve DAO'lar değişmedi. Videolar da hesap başına ayrı klasörde, yoksa bir hesabın açılış temizliği ötekinin dosyalarını silerdi. Aynı anda tek dosya açık; yeni hesap gelince öncekininki kapanır. Ayarlar (ağırlık birimi) hesaba değil **cihaza** ait, tek DataStore'da kalır. Profil hesaba ait, dolayısıyla onboarding her hesaba ayrı sorulur |
 
 ## 9. Henüz Netleşmeyenler
 
 Hesap tarafında bekleyenler (sunucu seçimi ve oturum kalıcılığı kapandı, bkz. karar 50):
 
-- **Yerel veri hesaba bağlı değil.** Aynı cihazda çıkış yapıp başka bir hesapla girilirse önceki
-  kullanıcının hareketleri ve antrenmanları görünür. Şimdilik "tek cihaz, tek kullanıcı" varsayımı.
-  İki yol var, biri seçilecek: Room tablolarını hesap kimliğiyle kapsamak (sekiz entity ve her DAO
-  sorgusu etkilenir) ya da hesap başına ayrı veritabanı dosyası (`grandlift-<uid>.db`; şema ve
-  sorgular değişmez, `AppContainer`'ın oturum değişince repository'leri yeniden kurması gerekir).
 - **Hesap silme** yok. Ayarlar'da sadece çıkış var. Firebase, hesap silmeyi yakın zamanda giriş
   yapılmamışsa reddediyor (`ERROR_REQUIRES_RECENT_LOGIN`), yani parolayı tekrar soran bir akış
-  gerekecek; `AuthError`'a o zaman yeni bir sabit eklenir. Silinen hesapla birlikte cihazdaki
-  verinin ne olacağı yukarıdaki karara bağlı.
+  gerekecek; `AuthError`'a o zaman yeni bir sabit eklenir. Cihazdaki veri tarafı artık kolay:
+  hesabın veritabanı dosyası ve video klasörü silinir (karar 52).
+- **Hesap dosyaları hiç temizlenmiyor.** Çıkış yapılan hesabın `grandlift-<uid>.db` dosyası diskte
+  kalıyor; aynı cihazı çok hesap kullanırsa birikir. Hesap silme işi bunun bir kısmını çözecek,
+  "uzun süredir girilmeyen hesabın verisini at" gibi bir kural gerekir mi, karar bekliyor.
 - **Firebase konsolu ayarları.** E-posta/parola sağlayıcısı açık ve çalışıyor. Yayına çıkmadan önce
   bakılacaklar: App Check (uygulama dışından API kullanımını engeller) ve parola sıfırlama
   e-postasının şablonu/gönderen adresi.

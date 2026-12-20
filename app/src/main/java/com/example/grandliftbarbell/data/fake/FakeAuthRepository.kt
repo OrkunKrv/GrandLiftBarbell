@@ -35,6 +35,8 @@ class FakeAuthRepository(
 
     override fun observeSession(): Flow<AuthUser?> = session.asStateFlow()
 
+    override val currentUserId: String? get() = session.value?.id
+
     override suspend fun signUp(email: String, password: String): AuthResult = call {
         val key = normalize(email)
         if (key in accounts) return@call AuthResult.Failure(AuthError.EMAIL_IN_USE)

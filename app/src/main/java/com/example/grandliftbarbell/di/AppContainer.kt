@@ -19,19 +19,36 @@ import com.example.grandliftbarbell.domain.repository.WorkoutRepository
 /**
  * Manuel DI. Uygulama genelinde tek örnek ([com.example.grandliftbarbell.GrandLiftApplication.container]).
  *
- * Backend hazır olduğunda Room tabanlı bir implementasyon (örn. `RoomAppContainer(context)`) yazılıp
- * Application'da [FakeAppContainer] yerine o verilir; UI tarafında başka bir şey değişmez.
+ * İki katman var: cihaza ait olanlar (oturum, ayarlar) doğrudan burada; hesaba ait olan her şey
+ * [UserData] içinde, hesap başına ayrı veritabanı dosyasında (karar 52).
+ *
+ * Çağıranların çoğu (ViewModel factory'leri) oturumdaki hesabı istiyor ve [exerciseRepository] gibi
+ * kısayolları kullanıyor; bunlar her okunduğunda o anki oturumun verisine çözülür, yani çıkış yapıp
+ * başka bir hesapla girildikten sonra kurulan ViewModel doğru veriyi alır. Oturum yokken okunurlarsa
+ * hata verirler — zaten hepsi giriş kapısının arkasındaki ekranlarda kuruluyor (karar 45).
  */
 interface AppContainer {
     val authRepository: AuthRepository
-    val exerciseRepository: ExerciseRepository
-    val routineRepository: RoutineRepository
-    val workoutRepository: WorkoutRepository
-    val userProfileRepository: UserProfileRepository
     val settingsRepository: SettingsRepository
 
+    /** [userId] hesabının verisi. Aynı kimlik için aynı örneği döndürür. */
+    fun userData(userId: String): UserData
+
+    /** Oturumdaki hesabın verisi. Oturum yoksa hata verir. */
+    fun currentUserData(): UserData {
+        val userId = checkNotNull(authRepository.currentUserId) {
+            "Oturum yokken hesap verisi istendi. Uygulama hesapsız kullanılamaz (karar 45)."
+        }
+        return userData(userId)
+    }
+
+    val exerciseRepository: ExerciseRepository get() = currentUserData().exerciseRepository
+    val routineRepository: RoutineRepository get() = currentUserData().routineRepository
+    val workoutRepository: WorkoutRepository get() = currentUserData().workoutRepository
+    val userProfileRepository: UserProfileRepository get() = currentUserData().userProfileRepository
+
     /** Hareket videolarının dosya deposu; repository'ler sadece jetonu saklar. */
-    val exerciseVideoStore: ExerciseVideoStore
+    val exerciseVideoStore: ExerciseVideoStore get() = currentUserData().exerciseVideoStore
 }
 
 /**
@@ -64,15 +81,25 @@ class FakeAppContainer(
     override val authRepository: AuthRepository = FakeAuthRepository(
         initialUser = if (skipAuth) FakeAuthRepository.DEMO_USER else null,
     )
-    override val exerciseRepository: ExerciseRepository = fakeExercises
-    override val workoutRepository: WorkoutRepository = fakeWorkouts
-    override val routineRepository: RoutineRepository = FakeRoutineRepository(
-        exercises = fakeExercises,
-        initial = if (withSampleData) SampleData.routines else emptyList(),
-        onRoutineDeleted = fakeWorkouts::detachRoutine,
-    )
-    override val userProfileRepository: UserProfileRepository =
-        FakeUserProfileRepository(initial = if (skipOnboarding) SampleData.profile else null)
     override val settingsRepository: SettingsRepository = FakeSettingsRepository()
-    override val exerciseVideoStore: ExerciseVideoStore = ExerciseVideoStore(context)
+
+    /**
+     * Hesap ayrımı **yok**: hangi kimlik sorulursa sorulsun aynı örnek veri dönüyor. Sahte container
+     * önizleme ve elle deneme için; hesap başına ayrılma gerçek implementasyonun işi (karar 52) ve
+     * `RoomAppContainerTest` onu sınıyor.
+     */
+    private val sharedUserData = object : UserData {
+        override val exerciseRepository: ExerciseRepository = fakeExercises
+        override val workoutRepository: WorkoutRepository = fakeWorkouts
+        override val routineRepository: RoutineRepository = FakeRoutineRepository(
+            exercises = fakeExercises,
+            initial = if (withSampleData) SampleData.routines else emptyList(),
+            onRoutineDeleted = fakeWorkouts::detachRoutine,
+        )
+        override val userProfileRepository: UserProfileRepository =
+            FakeUserProfileRepository(initial = if (skipOnboarding) SampleData.profile else null)
+        override val exerciseVideoStore: ExerciseVideoStore = ExerciseVideoStore(context)
+    }
+
+    override fun userData(userId: String): UserData = sharedUserData
 }

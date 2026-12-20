@@ -37,9 +37,18 @@ abstract class AppDatabase : RoomDatabase() {
 
     companion object {
         const val VERSION = 1
-        const val NAME = "grandlift.db"
 
-        fun build(context: Context): AppDatabase =
-            Room.databaseBuilder(context, AppDatabase::class.java, NAME).build()
+        /**
+         * Her hesabın kendi dosyası (karar 52). Kimlik dosya adına giriyor, o yüzden dosya adında
+         * yeri olmayan karakterler eleniyor: Firebase kimliği zaten harf ve rakamdan oluşuyor ama
+         * dosya adını dışarıdan gelen bir dizgeye emanet etmemek gerekiyor.
+         */
+        fun nameFor(userId: String): String {
+            val safe = userId.map { if (it.isLetterOrDigit()) it else '_' }.joinToString("")
+            return "grandlift-$safe.db"
+        }
+
+        fun build(context: Context, name: String): AppDatabase =
+            Room.databaseBuilder(context, AppDatabase::class.java, name).build()
     }
 }

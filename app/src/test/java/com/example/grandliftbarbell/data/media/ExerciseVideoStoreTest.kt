@@ -12,17 +12,9 @@ import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
-import org.robolectric.annotation.Config
 import java.io.File
 
-/**
- * Düz [android.app.Application] ile koşuyor, `GrandLiftApplication` ile değil: gerçek Application
- * açılışta sahipsiz videoları silen bir arka plan işi başlatıyor (`pruneOrphanVideos`) ve bu iş tam
- * da buradaki testlerin yazdığı dizine bakıyor. Testin kaydettiği videonun hiçbir harekete bağlı
- * olmaması normal, ama temizlikçi onu "sahipsiz" sayıp silebiliyor ve test rastgele düşüyordu.
- */
 @RunWith(RobolectricTestRunner::class)
-@Config(application = android.app.Application::class)
 class ExerciseVideoStoreTest {
 
     @get:Rule

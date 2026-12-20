@@ -24,6 +24,15 @@ interface AuthRepository {
     fun observeSession(): Flow<AuthUser?>
 
     /**
+     * Oturumdaki kullanıcının kimliği, oturum yoksa `null`. [observeSession]'ın o anki değerinin
+     * kimliğiyle aynı olmak zorunda.
+     *
+     * Akışı beklemeden, **senkron** okunur: hangi kullanıcının verisinin açılacağına karar veren
+     * yer (`di/AppContainer`) bir ViewModel kurulurken buna bakıyor ve orada askıya alınamıyor.
+     */
+    val currentUserId: String?
+
+    /**
      * Yeni hesap açar ve oturumu başlatır.
      *
      * Aynı e-posta kayıtlıysa [com.example.grandliftbarbell.domain.model.AuthError.EMAIL_IN_USE] döner;
