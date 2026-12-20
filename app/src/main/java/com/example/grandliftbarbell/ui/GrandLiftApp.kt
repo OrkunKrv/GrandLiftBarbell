@@ -13,6 +13,7 @@ import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -59,16 +60,23 @@ import com.example.grandliftbarbell.ui.workout.detail.WorkoutDetailRoute
  *
  * Giriş ve kayıt ekranları başarıdan sonra navigasyon yapmaz; buradaki `when` oturumu görünce
  * kendiliğinden bir sonraki adıma geçer.
+ *
+ * Her şey bir [Surface] içinde: zemini boyamanın yanında içerik rengini de (onBackground) kurar.
+ * Ekranlardaki `background()` modifier'ı tek başına bunu yapmaz, rengi açıkça verilmeyen yazı ve
+ * ikonlar Compose'un varsayılanı olan siyahta kalıp koyu zeminde okunmaz. Ana uygulama bu rengi
+ * zaten Scaffold'undan alıyordu; hesap ve onboarding grafiklerinin Scaffold'u yok.
  */
 @Composable
 fun GrandLiftApp(appViewModel: AppViewModel = viewModel(factory = AppViewModel.Factory)) {
     val start by appViewModel.start.collectAsStateWithLifecycle()
-    when (start) {
-        // Oturum ve profil okunana kadar boş zemin; giriş ekranı bir an görünüp kaybolmasın.
-        AppStart.LOADING -> Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background))
-        AppStart.AUTH -> AuthNavHost()
-        AppStart.ONBOARDING -> OnboardingRoute()
-        AppStart.READY -> MainApp()
+    Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+        when (start) {
+            // Oturum ve profil okunana kadar boş zemin; giriş ekranı bir an görünüp kaybolmasın.
+            AppStart.LOADING -> Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background))
+            AppStart.AUTH -> AuthNavHost()
+            AppStart.ONBOARDING -> OnboardingRoute()
+            AppStart.READY -> MainApp()
+        }
     }
 }
 
