@@ -1,8 +1,12 @@
 package com.example.grandliftbarbell.di
 
 import android.net.Uri
+import com.example.grandliftbarbell.data.fake.FakeAuthRepository
 import com.example.grandliftbarbell.data.local.AppDatabase
 import com.example.grandliftbarbell.data.media.SaveVideoResult
+import com.example.grandliftbarbell.domain.model.AuthError
+import com.example.grandliftbarbell.domain.model.AuthResult
+import com.example.grandliftbarbell.domain.model.AuthUser
 import com.example.grandliftbarbell.domain.model.ExerciseDraft
 import com.example.grandliftbarbell.domain.model.UserProfile
 import kotlinx.coroutines.flow.first
@@ -34,6 +38,18 @@ class RoomAppContainerTest {
     private val context = RuntimeEnvironment.getApplication()
 
     private fun container() = RoomAppContainer(context)
+
+    /**
+     * Oturumu açık, tek hesaplı container. Sahte depo kimlik olarak e-postayı kullanıyor, yani
+     * hesabın verisi de o kimliğin dosyasında.
+     */
+    private fun containerWithAccount(email: String, password: String) = RoomAppContainer(context) {
+        FakeAuthRepository(
+            latencyMs = 0,
+            seedAccounts = mapOf(email to password),
+            initialUser = AuthUser(id = email, email = email),
+        )
+    }
 
     @Test
     fun `one account does not see another account's exercises`() = runTest {
@@ -88,11 +104,69 @@ class RoomAppContainerTest {
         )
     }
 
+    /** Hesap silmenin yerel yarısı (karar 53): veritabanı dosyası da videolar da gitmeli. */
+    @Test
+    fun `deleting an account's data clears its exercises and videos`() = runTest {
+        val container = container()
+        val source = folder.newFile("clip.mp4").apply { writeBytes(byteArrayOf(1, 2, 3)) }
+        val data = container.userData("del-a")
+        data.exerciseRepository.addExercise(ExerciseDraft(name = "Bench Press"))
+        val token = (data.exerciseVideoStore.save(Uri.fromFile(source)) as SaveVideoResult.Saved).token
+
+        container.deleteUserData("del-a")
+
+        val after = container.userData("del-a")
+        assertTrue(after.exerciseRepository.observeActiveExercises().first().isEmpty())
+        assertNull(after.exerciseVideoStore.resolve(token))
+    }
+
+    @Test
+    fun `deleting one account's data leaves the other account alone`() = runTest {
+        val container = container()
+        container.userData("keep-a").exerciseRepository.addExercise(ExerciseDraft(name = "Squat"))
+        container.userData("keep-b").exerciseRepository.addExercise(ExerciseDraft(name = "Deadlift"))
+
+        container.deleteUserData("keep-b")
+
+        val survivors = container.userData("keep-a").exerciseRepository.observeActiveExercises().first()
+        assertEquals(listOf("Squat"), survivors.map { it.name })
+    }
+
     @Test
     fun `the same account gets the same instance`() {
         val container = container()
 
         assertSame(container.userData("same-a"), container.userData("same-a"))
+    }
+
+    /**
+     * Hesap silmenin iki yarısı doğru sırada (karar 53). Yanlış parolada **hiçbir şey** silinmemeli:
+     * ters sırada yapılsaydı kullanıcı hem verisini kaybeder hem hesabı yerinde kalırdı.
+     */
+    @Test
+    fun `a wrong password deletes neither the account nor the data`() = runTest {
+        val container = containerWithAccount(EMAIL, PASSWORD)
+        container.userData(EMAIL).exerciseRepository.addExercise(ExerciseDraft(name = "Bench Press"))
+
+        val result = container.deleteAccount("wrong-password")
+
+        assertEquals(AuthResult.Failure(AuthError.INVALID_CREDENTIALS), result)
+        assertEquals(EMAIL, container.authRepository.currentUserId)
+        val exercises = container.userData(EMAIL).exerciseRepository.observeActiveExercises().first()
+        assertEquals(listOf("Bench Press"), exercises.map { it.name })
+    }
+
+    @Test
+    fun `the right password deletes the account and its data`() = runTest {
+        val container = containerWithAccount(EMAIL_OK, PASSWORD)
+        container.userData(EMAIL_OK).exerciseRepository.addExercise(ExerciseDraft(name = "Squat"))
+
+        val result = container.deleteAccount(PASSWORD)
+
+        assertEquals(AuthResult.Success, result)
+        assertNull(container.authRepository.currentUserId)
+        val exercises = container.userData(EMAIL_OK).exerciseRepository.observeActiveExercises().first()
+        assertTrue("Hesabın verisi silinmemiş: $exercises", exercises.isEmpty())
     }
 
     @Test
@@ -101,5 +175,11 @@ class RoomAppContainerTest {
         // Kimlik dosya adına giriyor; yol ayıracı ya da üst klasör kaçışı bırakılmamalı.
         assertEquals("grandlift-a_b.db", AppDatabase.nameFor("a/b"))
         assertEquals("grandlift-______etc.db", AppDatabase.nameFor("../../etc"))
+    }
+
+    private companion object {
+        const val EMAIL = "wrong-pass@grandlift.app"
+        const val EMAIL_OK = "right-pass@grandlift.app"
+        const val PASSWORD = "lifter1234"
     }
 }

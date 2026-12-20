@@ -119,6 +119,10 @@
     <string name="settings_sign_out">Çıkış yap</string>
     <string name="settings_sign_out_title">Çıkış yapılsın mı?</string>
     <string name="settings_sign_out_body">Antrenmanların bu cihazda kalır. Onlara ulaşmak için tekrar giriş yapman gerekir.</string>
+    <string name="settings_delete_account">Hesabı sil</string>
+    <string name="settings_delete_account_title">Hesap silinsin mi?</string>
+    <string name="settings_delete_account_body">Hesabın ve bu cihazdaki her şey silinir: antrenmanların, rutinlerin, hareketlerin ve videoların. Geri alınamaz. Onaylamak için parolanı gir.</string>
+    <string name="settings_delete_account_confirm">Kalıcı olarak sil</string>
     <string name="error_height_range">%1$d ile %2$d cm arasında bir boy gir.</string>
     <string name="error_weight_range">%1$d ile %2$d %3$s arasında bir kilo gir.</string>
 

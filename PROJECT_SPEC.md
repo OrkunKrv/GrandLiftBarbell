@@ -70,6 +70,8 @@ dosyasında (karar 52): `di/UserData` bir hesabın bütün depolarını tutar, `
 - Ekranlar: karşılama (marka + "Hesap oluştur" / "Giriş yap"), kayıt, giriş, parola sıfırlama.
 - Hesap **kimlik doğrular, veri senkronlamaz**: antrenmanlar hâlâ sadece cihazda (karar 8).
 - Oturum Ayarlar'daki Hesap bölümünden kapatılır; cihazdaki veri silinmez (karar 46).
+- Hesap aynı bölümden silinir: parola sorulur, hesap ve o hesabın cihazdaki bütün verisi gider (karar 53).
+- Her hesabın verisi ayrı: aynı cihazda başka bir hesapla girilince öncekinin hiçbir şeyi görünmez (karar 52).
 - Parola kuralı tek: en az 8 karakter. Kutunun altındaki güç göstergesi yol gösterir, engellemez (karar 48).
 - Hesabın var olup olmadığı sızdırılmaz: girişte tek hata mesajı, sıfırlamada hep "gönderildi" (karar 47).
 
@@ -317,18 +319,20 @@ Metinler koda gömülmeden string kaynaklarından okunur.
 | 50 | Hesap sunucusu | **Firebase Auth** (e-posta + parola sağlayıcısı). Sözleşmenin arkasında durur, arayüz etkilenmez: `data/firebase/FirebaseAuthRepository`. Oturumu SDK kendi diskine yazar, uygulama ayrıca saklamaz. Hata kodları `FirebaseAuthErrors.kt` içinde `AuthError`'a çevrilir — kod dizgesi üzerinden, testleri SDK'sız koşsun diye. `applicationId` Firebase'de kayıtlı paket adıdır (`com.grandliftbarbell.app`); Kotlin paket adı ayrı kaldı (`com.example.grandliftbarbell`), eşleşme zorunluluğu yok |
 | 51 | E-posta doğrulama | **Yok.** Kayıt olan hesap doğrudan içeri girer; e-postanın gerçek olduğu doğrulanmaz. Parola sıfırlama ekranı duruyor ve Firebase'in sıfırlama e-postasına bağlı, ama akış kapsamın kenarında: e-posta şablonu Firebase konsolunda |
 | 52 | Yerel verinin hesaba bağlanması | Her hesabın **kendi veritabanı dosyası**: `grandlift-<uid>.db` (`di/UserData`, `di/RoomAppContainer`). Tablolar ve sorgular hesap kimliği taşımaz, ayrım dosya seviyesinde — şema ve DAO'lar değişmedi. Videolar da hesap başına ayrı klasörde, yoksa bir hesabın açılış temizliği ötekinin dosyalarını silerdi. Aynı anda tek dosya açık; yeni hesap gelince öncekininki kapanır. Ayarlar (ağırlık birimi) hesaba değil **cihaza** ait, tek DataStore'da kalır. Profil hesaba ait, dolayısıyla onboarding her hesaba ayrı sorulur |
+| 53 | Hesap silme | Ayarlar'daki Hesap bölümünden, **parola sorarak**. Parola iki işe yarıyor: Firebase hassas işlemler için oturumun yakın zamanda doğrulanmış olmasını şart koşuyor (silmeden hemen önce doğrulanınca `ERROR_REQUIRES_RECENT_LOGIN` duvarına hiç çarpılmıyor) ve yanlışlıkla silmeye "emin misiniz"den daha iyi bir fren oluyor. Sıra: **önce sunucudaki hesap, sonra cihazdaki veri** — tersi olsaydı silme başarısızlığında kullanıcı hem verisini kaybeder hem hesabı yerinde kalırdı. Cihaz tarafında hesabın veritabanı dosyası ve video klasörü gider (karar 52). Yerel temizlik container'ın kendi scope'unda koşar: hesap silinir silinmez oturum düşüyor ve işi başlatan ViewModel yok ediliyor |
 
 ## 9. Henüz Netleşmeyenler
 
 Hesap tarafında bekleyenler (sunucu seçimi ve oturum kalıcılığı kapandı, bkz. karar 50):
 
-- **Hesap silme** yok. Ayarlar'da sadece çıkış var. Firebase, hesap silmeyi yakın zamanda giriş
-  yapılmamışsa reddediyor (`ERROR_REQUIRES_RECENT_LOGIN`), yani parolayı tekrar soran bir akış
-  gerekecek; `AuthError`'a o zaman yeni bir sabit eklenir. Cihazdaki veri tarafı artık kolay:
-  hesabın veritabanı dosyası ve video klasörü silinir (karar 52).
-- **Hesap dosyaları hiç temizlenmiyor.** Çıkış yapılan hesabın `grandlift-<uid>.db` dosyası diskte
-  kalıyor; aynı cihazı çok hesap kullanırsa birikir. Hesap silme işi bunun bir kısmını çözecek,
-  "uzun süredir girilmeyen hesabın verisini at" gibi bir kural gerekir mi, karar bekliyor.
+- **Çıkış yapılan hesabın dosyası diskte kalıyor.** Kasıtlı: kullanıcı geri girince verisi yerinde
+  olmalı (karar 46). Ama aynı cihazı çok hesap kullanırsa birikiyor ve silmenin tek yolu hesabı
+  tümden silmek (karar 53). "Uzun süredir girilmeyen hesabın verisini at" gibi bir kural gerekir mi,
+  karar bekliyor.
+- **Hesap silmede yerel temizlik sessizce başarısız olabilir.** Sunucudaki hesap gittikten sonra
+  dosya silme hata verirse kullanıcıya bir şey söylenmiyor; hesap zaten gitmiş olduğu için
+  gösterilecek bir ekran da kalmıyor. Diskte erişilemeyen bir dosya kalır. Nadir, ama bir sonraki
+  açılışta "sahipsiz hesap dosyalarını temizle" adımıyla kapatılabilir.
 - **Firebase konsolu ayarları.** E-posta/parola sağlayıcısı açık ve çalışıyor. Yayına çıkmadan önce
   bakılacaklar: App Check (uygulama dışından API kullanımını engeller) ve parola sıfırlama
   e-postasının şablonu/gönderen adresi.

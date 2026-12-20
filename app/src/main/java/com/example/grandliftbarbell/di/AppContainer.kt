@@ -9,6 +9,7 @@ import com.example.grandliftbarbell.data.fake.FakeUserProfileRepository
 import com.example.grandliftbarbell.data.fake.FakeWorkoutRepository
 import com.example.grandliftbarbell.data.fake.SampleData
 import com.example.grandliftbarbell.data.media.ExerciseVideoStore
+import com.example.grandliftbarbell.domain.model.AuthResult
 import com.example.grandliftbarbell.domain.repository.AuthRepository
 import com.example.grandliftbarbell.domain.repository.ExerciseRepository
 import com.example.grandliftbarbell.domain.repository.RoutineRepository
@@ -33,6 +34,19 @@ interface AppContainer {
 
     /** [userId] hesabının verisi. Aynı kimlik için aynı örneği döndürür. */
     fun userData(userId: String): UserData
+
+    /**
+     * Oturumdaki hesabı kalıcı olarak siler: önce sunucudaki hesap, sonra cihazdaki verisi.
+     * **Geri alınamaz.** Parola için bkz. [AuthRepository.deleteAccount].
+     *
+     * Sıra bilerek böyle: önce yerel veri silinseydi ve sunucudaki silme başarısız olsaydı (yanlış
+     * parola, ağ) kullanıcı hem verisini kaybeder hem hesabı yerinde kalırdı.
+     *
+     * Çağıranın iptal edilmesi temizliği yarıda bırakmaz: hesap silinir silinmez oturum düşüyor,
+     * uygulama hesap ekranlarına dönüyor ve bu işi başlatan ViewModel yok ediliyor. İşlem bu yüzden
+     * container'ın kendi ömrüne bağlı bir scope'ta koşar; çağıran yalnız sonucu bekler.
+     */
+    suspend fun deleteAccount(password: String): AuthResult
 
     /** Oturumdaki hesabın verisi. Oturum yoksa hata verir. */
     fun currentUserData(): UserData {
@@ -102,4 +116,11 @@ class FakeAppContainer(
     }
 
     override fun userData(userId: String): UserData = sharedUserData
+
+    /**
+     * Hesabı siler ama cihazdaki veriye dokunmaz: sahte container'da hesap ayrımı zaten yok, silinecek
+     * ayrı bir dosya da yok. Gerçek davranış [RoomAppContainer] tarafında.
+     */
+    override suspend fun deleteAccount(password: String): AuthResult =
+        authRepository.deleteAccount(password)
 }

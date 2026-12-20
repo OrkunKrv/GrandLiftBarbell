@@ -5,6 +5,7 @@ import com.example.grandliftbarbell.domain.model.AuthResult
 import com.example.grandliftbarbell.domain.model.AuthUser
 import com.example.grandliftbarbell.domain.repository.AuthRepository
 import com.google.firebase.FirebaseNetworkException
+import com.google.firebase.auth.EmailAuthProvider
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseAuthException
 import com.google.firebase.auth.FirebaseUser
@@ -73,6 +74,23 @@ class FirebaseAuthRepository(
     /** Cihazdaki antrenman verisine dokunulmaz (karar 46). */
     override suspend fun signOut() {
         auth.signOut()
+    }
+
+    /**
+     * Önce parolayla yeniden doğrulama, sonra silme (karar 53). Sıra önemli: Firebase silmeyi
+     * ancak oturum yakın zamanda doğrulanmışsa kabul ediyor (`ERROR_REQUIRES_RECENT_LOGIN`),
+     * doğrulama hemen öncesinde yapıldığı için o hataya hiç düşülmüyor.
+     *
+     * Silme başarılı olunca Firebase oturumu kendisi kapatıyor; `observeSession` null yayınlıyor ve
+     * uygulama kökü hesap ekranlarına dönüyor.
+     */
+    override suspend fun deleteAccount(password: String): AuthResult {
+        val user = auth.currentUser ?: return AuthResult.Failure(AuthError.UNKNOWN)
+        val credential = EmailAuthProvider.getCredential(user.email.orEmpty(), password)
+        return call {
+            user.reauthenticate(credential).await()
+            user.delete().await()
+        }
     }
 
     /**

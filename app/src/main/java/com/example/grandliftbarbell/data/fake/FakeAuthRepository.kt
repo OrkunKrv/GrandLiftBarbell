@@ -60,6 +60,15 @@ class FakeAuthRepository(
         session.value = null
     }
 
+    /** Parola yanlışsa hesap durur (karar 53); doğruysa hesap listeden düşer ve oturum kapanır. */
+    override suspend fun deleteAccount(password: String): AuthResult = call {
+        val key = session.value?.id ?: return@call AuthResult.Failure(AuthError.UNKNOWN)
+        if (accounts[key] != password) return@call AuthResult.Failure(AuthError.INVALID_CREDENTIALS)
+        accounts.remove(key)
+        session.value = null
+        AuthResult.Success
+    }
+
     private suspend fun call(block: () -> AuthResult): AuthResult {
         delay(latencyMs)
         return lock.withLock(action = block)

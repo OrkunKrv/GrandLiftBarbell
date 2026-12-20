@@ -126,6 +126,14 @@ class ExerciseVideoStore(
         }
     }
 
+    /**
+     * Depodaki her şeyi klasörüyle birlikte siler. Hesap silmede kullanılıyor (karar 53): hesabın
+     * veritabanı gidince videoları da gitmeli, yoksa kimsenin açamayacağı dosyalar diskte kalır.
+     */
+    suspend fun deleteAll() {
+        withContext(io) { directory.deleteRecursively() }
+    }
+
     private fun localFile(token: String): File? {
         val name = token.removePrefix(LOCAL_PREFIX)
         if (name.isEmpty()) return null

@@ -53,4 +53,18 @@ interface AuthRepository {
 
     /** Oturumu kapatır. Cihazdaki antrenman verisine dokunulmaz (karar 46). */
     suspend fun signOut()
+
+    /**
+     * Hesabı kalıcı olarak siler ve oturumu kapatır. **Geri alınamaz.**
+     *
+     * [password] her seferinde isteniyor (karar 53): sunucu, hesap silme gibi hassas işlemler için
+     * oturumun yakın zamanda doğrulanmış olmasını şart koşuyor. Parola işlemden hemen önce yeniden
+     * doğrulandığı için bu şart her zaman sağlanıyor ve kullanıcı "önce çıkıp tekrar girin" gibi bir
+     * duvara çarpmıyor. Yanlış parola
+     * [com.example.grandliftbarbell.domain.model.AuthError.INVALID_CREDENTIALS] döndürür.
+     *
+     * Bu çağrı **yalnız hesabı** siler; cihazdaki veriyi silmek çağıranın işi
+     * ([com.example.grandliftbarbell.di.AppContainer.deleteAccount] ikisini sırayla yapar).
+     */
+    suspend fun deleteAccount(password: String): AuthResult
 }

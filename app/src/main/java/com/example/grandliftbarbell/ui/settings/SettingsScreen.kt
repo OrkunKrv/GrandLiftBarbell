@@ -43,6 +43,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.grandliftbarbell.R
 import com.example.grandliftbarbell.domain.model.AuthUser
 import com.example.grandliftbarbell.domain.model.WeightUnit
+import com.example.grandliftbarbell.ui.auth.AuthErrorBanner
+import com.example.grandliftbarbell.ui.auth.PasswordField
 import com.example.grandliftbarbell.ui.common.BodyInput
 import com.example.grandliftbarbell.ui.common.BodyWeightField
 import com.example.grandliftbarbell.ui.common.GrandLiftTopBar
@@ -71,6 +73,8 @@ fun SettingsRoute(
         onSaveHeight = viewModel::saveHeight,
         onSaveBodyWeight = viewModel::saveBodyWeight,
         onSignOut = viewModel::signOut,
+        onDeleteAccount = viewModel::deleteAccount,
+        onDeleteAccountDismissed = viewModel::onDeleteAccountDismissed,
     )
 }
 
@@ -84,10 +88,13 @@ fun SettingsScreen(
     onSaveHeight: (Int) -> Unit,
     onSaveBodyWeight: (kg: Double) -> Unit,
     onSignOut: () -> Unit,
+    onDeleteAccount: (password: String) -> Unit,
+    onDeleteAccountDismissed: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var dialog by rememberSaveable { mutableStateOf<EditDialog?>(null) }
     var confirmSignOut by rememberSaveable { mutableStateOf(false) }
+    var askDeleteAccount by rememberSaveable { mutableStateOf(false) }
 
     Scaffold(
         modifier = modifier,
@@ -165,7 +172,18 @@ fun SettingsScreen(
                             color = GrandLiftTheme.colors.divider,
                             modifier = Modifier.padding(start = Spacing.l),
                         )
-                        SignOutRow(onClick = { confirmSignOut = true })
+                        DangerRow(
+                            text = stringResource(R.string.settings_sign_out),
+                            onClick = { confirmSignOut = true },
+                        )
+                        HorizontalDivider(
+                            color = GrandLiftTheme.colors.divider,
+                            modifier = Modifier.padding(start = Spacing.l),
+                        )
+                        DangerRow(
+                            text = stringResource(R.string.settings_delete_account),
+                            onClick = { askDeleteAccount = true },
+                        )
                     }
                 }
             }
@@ -179,6 +197,18 @@ fun SettingsScreen(
                 confirmSignOut = false
                 onSignOut()
             },
+        )
+    }
+
+    if (askDeleteAccount) {
+        DeleteAccountDialog(
+            state = state.deleteAccount,
+            onDismiss = {
+                askDeleteAccount = false
+                onDeleteAccountDismissed()
+            },
+            // Pencere açık kalıyor: hata (yanlış parola) içinde gösteriliyor, başarıda ekran zaten gidiyor.
+            onConfirm = onDeleteAccount,
         )
     }
 
@@ -237,13 +267,13 @@ private fun SettingsCard(content: @Composable ColumnScope.() -> Unit) {
 }
 
 /**
- * Oturumu kapatma satırı. Silme gibi tehlike renginde: geri alınabilir bir işlem ama kullanıcıyı
- * uygulamanın dışına atıyor, sıradan bir ayar satırı gibi durmamalı.
+ * Hesap bölümünün tehlike renkli satırları (çıkış, hesap silme). Biri geri alınabilir öteki değil ama
+ * ikisi de sıradan bir ayar satırı gibi durmamalı; ayrımı satırın kendisi değil onay penceresi yapıyor.
  */
 @Composable
-private fun SignOutRow(onClick: () -> Unit) {
+private fun DangerRow(text: String, onClick: () -> Unit) {
     Text(
-        text = stringResource(R.string.settings_sign_out),
+        text = text,
         style = MaterialTheme.typography.bodyLarge,
         color = MaterialTheme.colorScheme.error,
         modifier = Modifier
@@ -269,6 +299,66 @@ private fun SignOutDialog(onDismiss: () -> Unit, onConfirm: () -> Unit) {
             }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
+        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+    )
+}
+
+/**
+ * Hesap silme onayı. Çıkış penceresinden iki farkı var, ikisi de kasıtlı: neyin gideceğini tek tek
+ * sayıyor ve **parola istiyor** (karar 53). Parola hem sunucunun şartı hem de yanlışlıkla silmeye
+ * karşı en iyi fren; "emin misiniz" sorusundan daha çok iş görüyor.
+ */
+@Composable
+private fun DeleteAccountDialog(
+    state: DeleteAccountState,
+    onDismiss: () -> Unit,
+    onConfirm: (password: String) -> Unit,
+) {
+    var password by rememberSaveable(stateSaver = TextFieldValue.Saver) {
+        mutableStateOf(TextFieldValue())
+    }
+    var passwordVisible by rememberSaveable { mutableStateOf(false) }
+    val submit = { if (password.text.isNotEmpty()) onConfirm(password.text) }
+
+    AlertDialog(
+        // İşlem başladıysa dışarı dokunarak kapatılamaz: silme sürerken pencere kaybolmasın.
+        onDismissRequest = { if (!state.isSubmitting) onDismiss() },
+        title = { Text(stringResource(R.string.settings_delete_account_title)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
+                Text(
+                    text = stringResource(R.string.settings_delete_account_body),
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+                PasswordField(
+                    value = password,
+                    onValueChange = { password = it },
+                    label = stringResource(R.string.auth_password),
+                    error = null,
+                    visible = passwordVisible,
+                    onToggleVisibility = { passwordVisible = !passwordVisible },
+                    onImeAction = submit,
+                )
+                state.error?.let { AuthErrorBanner(error = it) }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = submit, enabled = !state.isSubmitting && password.text.isNotEmpty()) {
+                Text(
+                    text = stringResource(R.string.settings_delete_account_confirm),
+                    color = if (state.isSubmitting || password.text.isEmpty()) {
+                        GrandLiftTheme.colors.textTertiary
+                    } else {
+                        MaterialTheme.colorScheme.error
+                    },
+                )
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss, enabled = !state.isSubmitting) {
+                Text(stringResource(R.string.action_cancel))
+            }
+        },
         containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
     )
 }
@@ -401,6 +491,7 @@ private fun SettingsScreenPreview() {
                 user = AuthUser(id = "1", email = "demo@grandlift.app"),
             ),
             onBack = {}, onWeightUnitChange = {}, onSaveHeight = {}, onSaveBodyWeight = {}, onSignOut = {},
+            onDeleteAccount = {}, onDeleteAccountDismissed = {},
         )
     }
 }

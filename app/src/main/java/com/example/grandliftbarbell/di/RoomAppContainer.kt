@@ -12,12 +12,19 @@ import com.example.grandliftbarbell.data.local.RoomUserProfileRepository
 import com.example.grandliftbarbell.data.local.RoomWorkoutRepository
 import com.example.grandliftbarbell.data.media.ExerciseVideoStore
 import com.example.grandliftbarbell.data.prefs.DataStoreSettingsRepository
+import com.example.grandliftbarbell.domain.model.AuthError
+import com.example.grandliftbarbell.domain.model.AuthResult
 import com.example.grandliftbarbell.domain.repository.AuthRepository
 import com.example.grandliftbarbell.domain.repository.ExerciseRepository
 import com.example.grandliftbarbell.domain.repository.RoutineRepository
 import com.example.grandliftbarbell.domain.repository.SettingsRepository
 import com.example.grandliftbarbell.domain.repository.UserProfileRepository
 import com.example.grandliftbarbell.domain.repository.WorkoutRepository
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.async
+import kotlinx.coroutines.withContext
 
 /** DataStore dosyası; `Context` başına tek örnek olması için üst seviye delege. */
 private val Context.settingsDataStore: DataStore<Preferences> by preferencesDataStore(name = "settings")
@@ -31,8 +38,13 @@ private val Context.settingsDataStore: DataStore<Preferences> by preferencesData
  * kimliği taşımıyor, ayrım dosya seviyesinde. Ayarlar (ağırlık birimi) cihaza ait, tek DataStore'da.
  *
  * @param context Application context verilmeli; veritabanı ve DataStore uygulama ömrü boyunca açıktır.
+ * @param auth Hesap deposunu kuran fonksiyon. Varsayılanı Firebase; testler hesap silmenin iki
+ * yarısının (sunucu ve cihaz) doğru sırada işlediğini sahte bir depoyla sınayabilsin diye parametre.
  */
-class RoomAppContainer(context: Context) : AppContainer {
+class RoomAppContainer(
+    context: Context,
+    auth: () -> AuthRepository = { FirebaseAuthRepository() },
+) : AppContainer {
 
     private val appContext = context.applicationContext
 
@@ -45,7 +57,7 @@ class RoomAppContainer(context: Context) : AppContainer {
      * container'ı doğrudan kurup yalnız veritabanı tarafını sınayabiliyor. Uygulamada depo zaten ilk
      * giriş ekranında isteniyor.
      */
-    override val authRepository: AuthRepository by lazy { FirebaseAuthRepository() }
+    override val authRepository: AuthRepository by lazy(auth)
 
     override val settingsRepository: SettingsRepository =
         DataStoreSettingsRepository(appContext.settingsDataStore)
@@ -64,6 +76,44 @@ class RoomAppContainer(context: Context) : AppContainer {
         open?.let { if (it.userId == userId) return it }
         open?.close()
         return OpenUserData(appContext, userId).also { open = it }
+    }
+
+    /**
+     * Container'ın kendi ömrüne bağlı scope. Hesap silmede gerekiyor: hesap silinir silinmez oturum
+     * düşüyor ve işi başlatan ViewModel yok ediliyor, onun scope'unda koşan bir temizlik yarıda
+     * kalırdı. `SupervisorJob` ile bir işin hatası ötekileri düşürmüyor.
+     */
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
+    override suspend fun deleteAccount(password: String): AuthResult =
+        scope.async {
+            val userId = authRepository.currentUserId
+                ?: return@async AuthResult.Failure(AuthError.UNKNOWN)
+            val result = authRepository.deleteAccount(password)
+            if (result is AuthResult.Success) deleteUserData(userId)
+            result
+        }.await()
+
+    /**
+     * [userId] hesabının cihazdaki bütün verisini siler: veritabanı dosyası ve video klasörü.
+     * Hesap silmenin yerel yarısı; ayrıca sınanabilsin diye açıkta.
+     */
+    suspend fun deleteUserData(userId: String) {
+        closeIfOpen(userId)
+        withContext(Dispatchers.IO) {
+            // -shm ve -wal yan dosyalarını da siler.
+            appContext.deleteDatabase(AppDatabase.nameFor(userId))
+        }
+        ExerciseVideoStore(appContext, userId = userId).deleteAll()
+    }
+
+    /** Dosya silinmeden önce veritabanının kapanması gerekiyor; açık olan o hesap değilse dokunmaz. */
+    @Synchronized
+    private fun closeIfOpen(userId: String) {
+        val current = open ?: return
+        if (current.userId != userId) return
+        current.close()
+        open = null
     }
 }
 
