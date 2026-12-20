@@ -260,7 +260,7 @@ Metinler koda gömülmeden string kaynaklarından okunur.
 | 3 | Kas anatomisi görseli + hareket detay ekranı | Tamam (anatomi görseli hareket detayında; video Faz 5) |
 | 4 | Geçmiş + altıgen grafik | Tamam (istatistik, takvim) |
 | 5 | Hareket formu videoları | Tamam (kullanıcı videosu + yedi temel harekette yerleşik animasyon) |
-| 6 | Hesap (giriş/kayıt) | Tamam (ekranlar + sözleşme + Firebase Auth). Hesap silme ve yerel verinin hesaba bağlanması bekliyor |
+| 6 | Hesap (giriş/kayıt) | Tamam: ekranlar, sözleşme, Firebase Auth (karar 50), hesap başına veri (karar 52), hesap silme (karar 53) |
 | 7 | Kamera ile form analizi | Bekliyor (en son) |
 
 ## 8. Alınan Kararlar
