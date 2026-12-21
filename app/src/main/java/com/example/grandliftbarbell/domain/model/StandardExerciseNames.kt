@@ -3,8 +3,9 @@ package com.example.grandliftbarbell.domain.model
 /**
  * Hareket ekleme formunda önerilen standart hareket adları.
  *
- * Bu bir hazır hareket listesi **değil** (karar 4): veritabanına hiçbir şey yazılmaz, kullanıcı
- * dokunmadıkça hareket oluşmaz. İki işe yarıyor:
+ * Kütüphanenin kendisi değil ([BUILT_IN_EXERCISES] orada): buradan veritabanına hiçbir şey yazılmaz,
+ * öneri sadece ad alanını doldurur. Kütüphanede zaten olan ad önerilmediği için yerleşik hareketler
+ * listede çıkmaz; geriye kullanıcının kendi ekleyebileceği adlar kalır. İki işe yarıyor:
  * - Adlar standart kalıyor (karar 10), aynı hareket iki farklı adla iki kez açılmıyor.
  * - Yerleşik form animasyonu olan hareketler (karar 40) bulunabiliyor. Animasyon ada göre
  *   eşleştiği için "Bacak Squatı" yazan kullanıcı animasyonu hiç göremezdi.
@@ -13,8 +14,12 @@ package com.example.grandliftbarbell.domain.model
  * farklı adla kaydedilir. Türkçe yazan kullanıcı animasyonu yine görür, karşılıkları animasyon
  * katalogunda anahtar olarak duruyor.
  *
- * Başta animasyonu olanlar var. Buradaki yazım animasyon katalogundaki (`FormDemos.kt`)
- * anahtarlarla birebir tutmalı; `FormDemoTest` bunu test ediyor.
+ * Sıra kataloğunkiyle aynı (önce animasyonu olanlar, sonra kas grubu sırası). Alan boşken listenin
+ * başı öneriliyor ama pratikte ilk sıralar eleniyor: yerleşik hareketlerin hepsi zaten kütüphanede,
+ * geriye bu listenin kütüphanede olmayan adları kalıyor.
+ *
+ * Buradaki yazım animasyon katalogundaki (`FormDemos.kt`) anahtarlarla birebir tutmalı; `FormDemoTest`
+ * bunu test ediyor.
  */
 val STANDARD_EXERCISE_NAMES: List<String> = listOf(
     "Bench Press",
@@ -55,6 +60,8 @@ val STANDARD_EXERCISE_NAMES: List<String> = listOf(
     "Plank",
     "Crunch",
     "Hanging Leg Raise",
+    "Russian Twist",
+    "Cable Crunch",
     "Back Extension",
 )
 

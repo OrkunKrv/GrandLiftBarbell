@@ -33,6 +33,35 @@ class BuiltInExercisesTest {
         )
     }
 
+    /**
+     * Karar 54: her kas grubunun en çok kullanılan beş hareketi kütüphanede. Sayım **birincil**
+     * kasa göre, çünkü listedeki grup filtresi (`filterBy`) öyle çalışıyor: "Omuz"a dokunan
+     * kullanıcının beş hareket görmesi bu testin konusu.
+     */
+    @Test
+    fun everyMuscleGroupHasFiveExercises() {
+        val byGroup = MuscleGroup.entries.associateWith { group ->
+            BUILT_IN_EXERCISES.filter { draft -> draft.primaryMuscles.any { it.group == group } }
+        }
+
+        byGroup.forEach { (group, exercises) ->
+            assertTrue(
+                "$group: beş hareket olmalı, ${exercises.size} var ${exercises.map { it.name }}",
+                exercises.size >= 5,
+            )
+        }
+    }
+
+    /** Birincil kası hiçbir hareketin çalıştırmadığı grup, filtrede boş liste demek. */
+    @Test
+    fun noMuscleGroupIsLeftWithoutAnExercise() {
+        val covered = BUILT_IN_EXERCISES.flatMapTo(mutableSetOf()) { draft ->
+            (draft.primaryMuscles + draft.secondaryMuscles).map { it.group }
+        }
+
+        assertEquals(MuscleGroup.entries.toSet(), covered)
+    }
+
     @Test
     fun builtInNamesAreAlsoSuggested() {
         // İki liste ayrı yerlerde duruyor; yazımları ayrışırsa yerleşik hareket kütüphanede

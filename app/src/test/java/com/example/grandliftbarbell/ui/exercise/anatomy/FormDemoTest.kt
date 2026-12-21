@@ -81,13 +81,13 @@ class FormDemoTest {
     }
 
     @Test
-    fun everyBuiltInExerciseHasADemo() {
-        // Uygulamayla gelen hareketlerin hepsinin animasyonu var (karar 4 + 40): biri animasyonsuz
-        // kalıyorsa ya yazım kaymıştır ya da kataloga animasyonu olmayan bir hareket girmiştir.
-        val withDemo = BUILT_IN_EXERCISES.mapNotNull { formDemoFor(it.name) }.distinct()
+    fun everyDemoBelongsToABuiltInExercise() {
+        // Tersi doğru değil: yerleşik hareketlerin çoğunun animasyonu yok (karar 54, kas grubu
+        // başına beş hareket), onlar detayda kas haritasıyla yetiniyor. Ama yazılmış her animasyonun
+        // kütüphanede bir karşılığı olmalı — yoksa kullanıcı onu ancak hareketi kendi eklerse görür.
+        val reached = BUILT_IN_EXERCISES.mapNotNull { formDemoFor(it.name) }.distinct()
 
-        assertEquals(BUILT_IN_EXERCISES.size, withDemo.size)
-        assertEquals(demos().size, withDemo.size)
+        assertEquals(demos().size, reached.size)
     }
 
     @Test

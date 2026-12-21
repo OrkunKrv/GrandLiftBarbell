@@ -98,8 +98,9 @@ Not: Veriyi set başına bir satır olarak tutmak (set 1: 60 kg × 10, set 2: 60
 - Update: hareketi ve set değerlerini düzenle.
 - Delete: **soft delete**. Hareket listeden kalkar ama geçmiş antrenman kayıtları, ağırlık ve tekrar verileri korunur; geçmişte hareket adı görünmeye devam eder. Yerleşik hareketler silinmez (karar 43).
 - Kütüphane **dolu başlar**: uygulamayla gelen hareketler (karar 4) veritabanının kendi içeriğidir,
-  kullanıcı hiçbir şeye dokunmadan yerindedirler. Üstüne kendi hareketini de ekleyebilir; yeni hareket
-  formunda standart adlar **önerilir** (karar 42).
+  kullanıcı hiçbir şeye dokunmadan yerindedirler. İçerik her kas grubunun en çok kullanılan beş
+  hareketi (karar 54), yani grup filtresinin altı sekmesi de doludur. Üstüne kendi hareketini de
+  ekleyebilir; yeni hareket formunda standart adlar **önerilir** (karar 42).
 - Hareket adları bilinen, standart hareket adlarıdır (Bench Press, Pull-Up vb.); uygulama kendi kafasından ad üretmez.
   Aynı adlı hareket tekrar eklenmeye çalışılırsa (büyük/küçük harf farkı yok) yeni kayıt açılmaz:
   aktif olan varsa uyarılır, soft delete edilmiş olan varsa **geri getirilir**.
@@ -272,7 +273,7 @@ Metinler koda gömülmeden string kaynaklarından okunur.
 | 1 | Altıgen eksenleri | Göğüs, Sırt, Omuz, Kol, Bacak, Karın/Core |
 | 2 | Yoğunluk hesabı | Hacim (`set × tekrar × ağırlık`) |
 | 3 | Anatomi görseli | Kendimiz oluşturacağız (özel vektör çizim) |
-| 4 | Başlangıç hareket listesi | Hareketler **uygulamanın veritabanında hazır** gelir (`domain/model/BuiltInExercises.kt`): kütüphane dolu açılır, kullanıcı hareketi kendi eklemez. Tohumlamayı `data/local/BuiltInExerciseSeed.kt` yapar, veritabanı her açıldığında eksikleri yazar — böylece katalog ileride büyüdüğünde yeni hareketler mevcut kurulumlara da iner, migration gerekmez. Kullanıcı üstüne kendi hareketini ekleyebilir |
+| 4 | Başlangıç hareket listesi | Hareketler **uygulamanın veritabanında hazır** gelir (`domain/model/BuiltInExercises.kt`): kütüphane dolu açılır, kullanıcı hareketi kendi eklemez. İçerik karar 54'te. Tohumlamayı `data/local/BuiltInExerciseSeed.kt` yapar, veritabanı her açıldığında eksikleri yazar — böylece katalog ileride büyüdüğünde yeni hareketler mevcut kurulumlara da iner, migration gerekmez. Kullanıcı üstüne kendi hareketini ekleyebilir |
 | 5 | Hareket silme | Soft delete; geçmiş ağırlık/tekrar kayıtları korunur |
 | 6 | Birim | kg ve lb, kullanıcı seçer (depolama kg) |
 | 7 | Arayüz dili | Türkçe + İngilizce |
@@ -322,6 +323,7 @@ Metinler koda gömülmeden string kaynaklarından okunur.
 | 51 | E-posta doğrulama | **Yok.** Kayıt olan hesap doğrudan içeri girer; e-postanın gerçek olduğu doğrulanmaz. Parola sıfırlama ekranı duruyor ve Firebase'in sıfırlama e-postasına bağlı, ama akış kapsamın kenarında: e-posta şablonu Firebase konsolunda |
 | 52 | Yerel verinin hesaba bağlanması | Her hesabın **kendi veritabanı dosyası**: `grandlift-<uid>.db` (`di/UserData`, `di/RoomAppContainer`). Tablolar ve sorgular hesap kimliği taşımaz, ayrım dosya seviyesinde — şema ve DAO'lar değişmedi. Videolar da hesap başına ayrı klasörde, yoksa bir hesabın açılış temizliği ötekinin dosyalarını silerdi. Aynı anda tek dosya açık; yeni hesap gelince öncekininki kapanır. Ayarlar (ağırlık birimi) hesaba değil **cihaza** ait, tek DataStore'da kalır. Profil hesaba ait, dolayısıyla onboarding her hesaba ayrı sorulur |
 | 53 | Hesap silme | Ayarlar'daki Hesap bölümünden, **parola sorarak**. Parola iki işe yarıyor: Firebase hassas işlemler için oturumun yakın zamanda doğrulanmış olmasını şart koşuyor (silmeden hemen önce doğrulanınca `ERROR_REQUIRES_RECENT_LOGIN` duvarına hiç çarpılmıyor) ve yanlışlıkla silmeye "emin misiniz"den daha iyi bir fren oluyor. Sıra: **önce sunucudaki hesap, sonra cihazdaki veri** — tersi olsaydı silme başarısızlığında kullanıcı hem verisini kaybeder hem hesabı yerinde kalırdı. Cihaz tarafında hesabın veritabanı dosyası ve video klasörü gider (karar 52). Yerel temizlik container'ın kendi scope'unda koşar: hesap silinir silinmez oturum düşüyor ve işi başlatan ViewModel yok ediliyor |
+| 54 | Kataloğun içeriği | Her kas grubunun **en çok kullanılan beş hareketi** (altı grup, 29 hareket — Deadlift hem sırtta hem bacakta sayılıyor). Göğüs: Bench Press, Incline Bench Press, Dumbbell Bench Press, Chest Fly, Push-Up. Sırt: Deadlift, Barbell Row, Pull-Up, Lat Pulldown, Seated Cable Row. Omuz: Overhead Press, Dumbbell Shoulder Press, Lateral Raise, Rear Delt Fly, Face Pull. Kol: Barbell Curl, Dumbbell Curl, Hammer Curl, Triceps Pushdown, Skull Crusher. Bacak: Squat, Deadlift, Leg Press, Romanian Deadlift, Calf Raise. Core: Plank, Crunch, Hanging Leg Raise, Russian Twist, Cable Crunch. Gruba aidiyet **birincil kasa** göre, çünkü listedeki grup filtresi öyle çalışıyor; `BuiltInExercisesTest` grup başına beşi zorluyor. Animasyonu (karar 40) olan sadece ilk yedisi, kalanlar detayda kas haritasıyla yetinir |
 
 ## 9. Henüz Netleşmeyenler
 
