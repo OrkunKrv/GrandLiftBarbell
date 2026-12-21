@@ -1,20 +1,23 @@
 package com.example.grandliftbarbell.domain.model
 
 /**
- * Hareket listesindeki "standart hareketleri ekle" satırının eklediği paket (karar 43).
+ * Uygulamayla birlikte gelen hareketler (karar 4). Kütüphane bunlarla **dolu** açılır: kullanıcı
+ * hiçbir şeye dokunmadan Bench Press, Squat, Deadlift… yerindedir.
  *
- * Kütüphane boş başlıyor (karar 4) ve hareketi kullanıcı ekliyor; bu paket o kararı kaldırmıyor,
- * sadece tek dokunuşla hızlandırıyor: kimse basmazsa hiçbir şey eklenmez, eklenen hareket de
- * diğerleri gibi düzenlenip silinebilir.
+ * Katalog burada, tohumlama `data/local/BuiltInExerciseSeed.kt` içinde: veritabanı her açıldığında
+ * eksik olanlar yazılır, yani bu listeye eklenen bir hareket mevcut kurulumlarda da belirir.
  *
- * İçerik yerleşik form animasyonu olan hareketler (karar 40): paketin asıl işi animasyonlu
- * hareketleri kütüphaneye sokmak. Yazımları animasyon katalogundaki anahtarlarla birebir aynı,
- * `FormDemoTest` bunu zorluyor.
+ * Yerleşik hareketler silinemez ve adları değiştirilemez (karar 43); adın sabit kalması tohumlamanın
+ * dayanağı: "eksik mi" sorusu ada göre sorulduğu için ad serbest olsaydı aynı hareket ikinci kez
+ * eklenirdi. Diğer alanlar (açıklama, kas, ekipman, video) kullanıcıya açık.
+ *
+ * İçerik yerleşik form animasyonu olan hareketler (karar 40). Yazımları animasyon katalogundaki
+ * anahtarlarla birebir aynı, `FormDemoTest` bunu zorluyor.
  *
  * Açıklama alanı bilerek boş: açıklama kullanıcı verisi, veritabanına tek dilde yazılırdı ve
  * cihaz dili değişince öyle kalırdı. Kas ve ekipman bilgisi ise dilden bağımsız.
  */
-val STARTER_EXERCISES: List<ExerciseDraft> = listOf(
+val BUILT_IN_EXERCISES: List<ExerciseDraft> = listOf(
     ExerciseDraft(
         name = "Bench Press",
         equipment = Equipment.BARBELL,
@@ -60,10 +63,11 @@ val STARTER_EXERCISES: List<ExerciseDraft> = listOf(
 )
 
 /**
- * Pakette olup kütüphanede olmayan hareketler. [activeNames] aktif hareketlerin adları;
- * silinmiş hareket "eksik" sayılır, çünkü eklemek onu geri getirir (karar 10).
+ * Katalogda olup veritabanında olmayan hareketler; tohumlamanın yazacağı satırlar.
+ *
+ * @param existingNameKeys Veritabanındaki **bütün** hareketlerin `exerciseNameKey` değerleri,
+ * silinmişler dahil: ad benzersizliği silinmiş kayıtları da kapsıyor (karar 10), o yüzden adı
+ * tutulmuş bir hareket "eksik" sayılamaz — ikinci kez eklemek unique index'e çarpardı.
  */
-fun missingStarterExercises(activeNames: Collection<String>): List<ExerciseDraft> {
-    val taken = activeNames.mapTo(mutableSetOf(), ::exerciseNameKey)
-    return STARTER_EXERCISES.filterNot { exerciseNameKey(it.name) in taken }
-}
+fun builtInExercisesMissingFrom(existingNameKeys: Set<String>): List<ExerciseDraft> =
+    BUILT_IN_EXERCISES.filterNot { exerciseNameKey(it.name) in existingNameKeys }

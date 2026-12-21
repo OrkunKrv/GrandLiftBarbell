@@ -7,6 +7,7 @@ import com.example.grandliftbarbell.data.media.SaveVideoResult
 import com.example.grandliftbarbell.domain.model.AuthError
 import com.example.grandliftbarbell.domain.model.AuthResult
 import com.example.grandliftbarbell.domain.model.AuthUser
+import com.example.grandliftbarbell.domain.model.BUILT_IN_EXERCISES
 import com.example.grandliftbarbell.domain.model.ExerciseDraft
 import com.example.grandliftbarbell.domain.model.UserProfile
 import kotlinx.coroutines.flow.first
@@ -51,26 +52,39 @@ class RoomAppContainerTest {
         )
     }
 
+    /**
+     * Uygulamayla gelen hareketler her hesapta var (karar 4), o yüzden testler "kütüphane boş mu"
+     * diye bakamıyor; kullanıcının kendi eklediklerine bakıyorlar.
+     */
+    private suspend fun UserData.userAddedExercises(): List<String> =
+        exerciseRepository.observeActiveExercises().first().filterNot { it.isBuiltIn }.map { it.name }
+
+    @Test
+    fun `a new account opens with the built-in exercises already in place`() = runTest {
+        val exercises = container().userData("seed-a").exerciseRepository.observeActiveExercises().first()
+
+        assertEquals(BUILT_IN_EXERCISES.size, exercises.size)
+        assertTrue("hepsi yerleşik olmalı: $exercises", exercises.all { it.isBuiltIn })
+    }
+
     @Test
     fun `one account does not see another account's exercises`() = runTest {
         val container = container()
 
-        container.userData("ex-a").exerciseRepository.addExercise(ExerciseDraft(name = "Bench Press"))
+        container.userData("ex-a").exerciseRepository.addExercise(ExerciseDraft(name = "Cable Crossover"))
 
-        val other = container.userData("ex-b").exerciseRepository.observeActiveExercises().first()
-        assertTrue("Öteki hesap bunu görmemeli: $other", other.isEmpty())
+        assertEquals(emptyList<String>(), container.userData("ex-b").userAddedExercises())
     }
 
     @Test
     fun `an account finds its data again after switching away and back`() = runTest {
         val container = container()
 
-        container.userData("back-a").exerciseRepository.addExercise(ExerciseDraft(name = "Deadlift"))
+        container.userData("back-a").exerciseRepository.addExercise(ExerciseDraft(name = "Cable Crossover"))
         // Araya başka bir hesap giriyor: ilkinin veritabanı kapatılıyor, sonra yeniden açılıyor.
-        container.userData("back-b").exerciseRepository.addExercise(ExerciseDraft(name = "Squat"))
+        container.userData("back-b").exerciseRepository.addExercise(ExerciseDraft(name = "Leg Press"))
 
-        val mine = container.userData("back-a").exerciseRepository.observeActiveExercises().first()
-        assertEquals(listOf("Deadlift"), mine.map { it.name })
+        assertEquals(listOf("Cable Crossover"), container.userData("back-a").userAddedExercises())
     }
 
     /** Onboarding'in her hesaba ayrı sorulmasının dayanağı: profil de ayrı dosyada. */
@@ -110,26 +124,26 @@ class RoomAppContainerTest {
         val container = container()
         val source = folder.newFile("clip.mp4").apply { writeBytes(byteArrayOf(1, 2, 3)) }
         val data = container.userData("del-a")
-        data.exerciseRepository.addExercise(ExerciseDraft(name = "Bench Press"))
+        data.exerciseRepository.addExercise(ExerciseDraft(name = "Cable Crossover"))
         val token = (data.exerciseVideoStore.save(Uri.fromFile(source)) as SaveVideoResult.Saved).token
 
         container.deleteUserData("del-a")
 
+        // Dosya silindi; aynı kimlik yeniden istenince sıfırdan, yalnız yerleşik hareketlerle açılıyor.
         val after = container.userData("del-a")
-        assertTrue(after.exerciseRepository.observeActiveExercises().first().isEmpty())
+        assertEquals(emptyList<String>(), after.userAddedExercises())
         assertNull(after.exerciseVideoStore.resolve(token))
     }
 
     @Test
     fun `deleting one account's data leaves the other account alone`() = runTest {
         val container = container()
-        container.userData("keep-a").exerciseRepository.addExercise(ExerciseDraft(name = "Squat"))
-        container.userData("keep-b").exerciseRepository.addExercise(ExerciseDraft(name = "Deadlift"))
+        container.userData("keep-a").exerciseRepository.addExercise(ExerciseDraft(name = "Cable Crossover"))
+        container.userData("keep-b").exerciseRepository.addExercise(ExerciseDraft(name = "Leg Press"))
 
         container.deleteUserData("keep-b")
 
-        val survivors = container.userData("keep-a").exerciseRepository.observeActiveExercises().first()
-        assertEquals(listOf("Squat"), survivors.map { it.name })
+        assertEquals(listOf("Cable Crossover"), container.userData("keep-a").userAddedExercises())
     }
 
     @Test
@@ -146,27 +160,26 @@ class RoomAppContainerTest {
     @Test
     fun `a wrong password deletes neither the account nor the data`() = runTest {
         val container = containerWithAccount(EMAIL, PASSWORD)
-        container.userData(EMAIL).exerciseRepository.addExercise(ExerciseDraft(name = "Bench Press"))
+        container.userData(EMAIL).exerciseRepository.addExercise(ExerciseDraft(name = "Cable Crossover"))
 
         val result = container.deleteAccount("wrong-password")
 
         assertEquals(AuthResult.Failure(AuthError.INVALID_CREDENTIALS), result)
         assertEquals(EMAIL, container.authRepository.currentUserId)
-        val exercises = container.userData(EMAIL).exerciseRepository.observeActiveExercises().first()
-        assertEquals(listOf("Bench Press"), exercises.map { it.name })
+        assertEquals(listOf("Cable Crossover"), container.userData(EMAIL).userAddedExercises())
     }
 
     @Test
     fun `the right password deletes the account and its data`() = runTest {
         val container = containerWithAccount(EMAIL_OK, PASSWORD)
-        container.userData(EMAIL_OK).exerciseRepository.addExercise(ExerciseDraft(name = "Squat"))
+        container.userData(EMAIL_OK).exerciseRepository.addExercise(ExerciseDraft(name = "Cable Crossover"))
 
         val result = container.deleteAccount(PASSWORD)
 
         assertEquals(AuthResult.Success, result)
         assertNull(container.authRepository.currentUserId)
-        val exercises = container.userData(EMAIL_OK).exerciseRepository.observeActiveExercises().first()
-        assertTrue("Hesabın verisi silinmemiş: $exercises", exercises.isEmpty())
+        val mine = container.userData(EMAIL_OK).userAddedExercises()
+        assertTrue("Hesabın verisi silinmemiş: $mine", mine.isEmpty())
     }
 
     @Test

@@ -47,8 +47,14 @@ interface ExerciseDao {
     @Query("DELETE FROM exercise_muscles WHERE exerciseId = :exerciseId")
     suspend fun deleteMuscles(exerciseId: Long)
 
-    /** Soft delete. Zaten silinmişse veya kayıt yoksa hiçbir satır etkilenmez. */
-    @Query("UPDATE exercises SET deletedAt = :deletedAt WHERE id = :id AND deletedAt IS NULL")
+    /**
+     * Soft delete. Zaten silinmişse, kayıt yoksa ya da hareket **yerleşikse** hiçbir satır etkilenmez
+     * (karar 43: uygulamayla gelen hareket silinemez).
+     */
+    @Query(
+        "UPDATE exercises SET deletedAt = :deletedAt " +
+            "WHERE id = :id AND deletedAt IS NULL AND isBuiltIn = 0"
+    )
     suspend fun softDelete(id: Long, deletedAt: Instant)
 
     /** Geri getirme. Aktifse veya kayıt yoksa hiçbir satır etkilenmez. */

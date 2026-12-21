@@ -19,6 +19,11 @@ class RoomExerciseRepositoryTest : ExerciseRepositoryContractTest() {
         return RoomExerciseRepository(database, clock)
     }
 
+    /** Uygulamadaki yolun kendisi: `AppDatabase.build` bunu her açılışta `onOpen` içinde çağırıyor. */
+    override suspend fun seedBuiltInExercises(repository: ExerciseRepository) {
+        seedBuiltInExercises(checkNotNull(db).openHelper.writableDatabase)
+    }
+
     @After
     fun closeDatabase() {
         db?.close()

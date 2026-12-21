@@ -45,6 +45,11 @@ enum class VideoError { TOO_LARGE, FAILED }
 data class ExerciseEditUiState(
     val isNew: Boolean,
     val isLoading: Boolean,
+    /**
+     * Uygulamayla gelen hareket (karar 4). Ad alanı kilitli, silme düğmesi yok; kalan alanlar
+     * normal şekilde düzenlenir. Depo da aynı kuralı uyguluyor, burası sadece arayüz tarafı.
+     */
+    val isBuiltIn: Boolean = false,
     val form: ExerciseForm = ExerciseForm(),
     val nameError: NameError? = null,
     val primaryMissing: Boolean = false,
@@ -110,6 +115,7 @@ class ExerciseEditViewModel(
                     savedVideoUri = exercise.videoUri
                     uiState.copy(
                         isLoading = false,
+                        isBuiltIn = exercise.isBuiltIn,
                         form = exercise.toForm(),
                         videoPreview = videoStore.resolve(exercise.videoUri),
                     )
@@ -118,7 +124,9 @@ class ExerciseEditViewModel(
         }
     }
 
+    /** Yerleşik hareketin adı değişmez (karar 43); alan zaten salt okunur, bu ikinci kapı. */
     fun onNameChange(value: String) {
+        if (uiState.isBuiltIn) return
         updateForm(clearNameError = true) { copy(name = value) }
         uiState = uiState.copy(suggestions = suggestionsFor(value))
     }
@@ -236,9 +244,12 @@ class ExerciseEditViewModel(
         }
     }
 
-    /** Sadece düzenleme modunda. Soft delete: geçmiş antrenmanlar etkilenmez. */
+    /**
+     * Sadece düzenleme modunda ve yerleşik olmayan harekette. Soft delete: geçmiş antrenmanlar
+     * etkilenmez. Yerleşik harekette düğme zaten çizilmiyor (karar 43).
+     */
     fun delete() {
-        if (isNew || uiState.isSaving) return
+        if (isNew || uiState.isBuiltIn || uiState.isSaving) return
         uiState = uiState.copy(isSaving = true)
         viewModelScope.launch {
             repository.deleteExercise(exerciseId)

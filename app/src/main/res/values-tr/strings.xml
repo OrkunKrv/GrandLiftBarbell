@@ -223,8 +223,7 @@
     <string name="exercises_filter_all">Tümü</string>
     <string name="exercises_deleted_footer">Silinen hareketler (%d)</string>
     <string name="exercises_empty_title">Kütüphanen boş</string>
-    <string name="exercises_empty_body">Yaptığın hareketleri standart adlarıyla ekle, örneğin Bench Press.</string>
-    <string name="exercises_add_starters">%d standart hareketi ekle</string>
+    <string name="exercises_empty_body">Burada henüz hareket yok. Başlamak için bir tane ekle.</string>
     <string name="exercises_no_results">Aramana uyan hareket yok.</string>
 
     <!-- Hareket detayı -->
@@ -263,6 +262,7 @@
     <string name="exercise_name">Ad</string>
     <string name="exercise_name_hint">örn. Bench Press</string>
     <string name="exercise_name_suggestions">Yaygın adlar</string>
+    <string name="exercise_built_in_name_locked">Yerleşik hareket · adı değişmez</string>
     <string name="exercise_equipment">Ekipman</string>
     <string name="exercise_bodyweight">Vücut ağırlığı hareketi</string>
     <string name="exercise_bodyweight_hint">Hacim hesaplanırken kilon yüke eklenir.</string>

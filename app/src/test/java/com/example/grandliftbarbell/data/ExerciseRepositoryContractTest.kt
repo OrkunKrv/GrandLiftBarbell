@@ -1,8 +1,10 @@
 package com.example.grandliftbarbell.data
 
+import com.example.grandliftbarbell.domain.model.BUILT_IN_EXERCISES
 import com.example.grandliftbarbell.domain.model.Equipment
 import com.example.grandliftbarbell.domain.model.ExerciseDraft
 import com.example.grandliftbarbell.domain.model.Muscle
+import com.example.grandliftbarbell.domain.model.exerciseNameKey
 import com.example.grandliftbarbell.domain.repository.AddExerciseResult
 import com.example.grandliftbarbell.domain.repository.ExerciseRepository
 import com.example.grandliftbarbell.domain.repository.UpdateExerciseResult
@@ -29,6 +31,19 @@ abstract class ExerciseRepositoryContractTest {
      * @param clock Soft delete zamanı; sıralama testlerinin zamanı kontrol edebilmesi için.
      */
     protected abstract fun createRepository(clock: () -> Instant): ExerciseRepository
+
+    /**
+     * Uygulamayla gelen hareketleri ([BUILT_IN_EXERCISES]) depoya yazar.
+     *
+     * Depo arayüzünde karşılığı yok — yerleşik kayıt kullanıcı verisi değil, uygulamanın kendi
+     * içeriği — ama iki implementasyon da onu yazmanın bir yoluna sahip: Room'da veritabanının
+     * tohumlaması, fake'te kendi `seedBuiltInExercises()` fonksiyonu. Buradaki testler o iki yolun
+     * aynı sonucu vermesini zorluyor.
+     *
+     * @param repository [createRepository]'nin döndürdüğü depo. Parametre olmasının sebebi sıra:
+     * böyle çağrılınca depo (Room tarafında veritabanı) tohumlamadan önce kurulmuş oluyor.
+     */
+    protected abstract suspend fun seedBuiltInExercises(repository: ExerciseRepository)
 
     /** Testler bunu ileri alarak farklı silme zamanları üretir. */
     private var now: Instant = Instant.parse("2026-01-01T09:00:00Z")
@@ -212,6 +227,83 @@ abstract class ExerciseRepositoryContractTest {
         repo.restoreExercise(id)
         assertEquals(listOf(id), repo.observeActiveExercises().first().map { it.id })
     }
+
+    // --- Yerleşik hareketler (karar 4) ----------------------------------------------------------
+
+    @Test
+    fun seed_fillsTheLibraryAndMarksTheExercisesAsBuiltIn() = runTest {
+        seedBuiltInExercises(repo)
+
+        val active = repo.observeActiveExercises().first()
+        assertEquals(BUILT_IN_EXERCISES.size, active.size)
+        assertTrue("hepsi yerleşik olmalı: $active", active.all { it.isBuiltIn })
+        assertEquals(
+            BUILT_IN_EXERCISES.map { exerciseNameKey(it.name) }.sorted(),
+            active.map { exerciseNameKey(it.name) }.sorted(),
+        )
+    }
+
+    /** Tohumlama her açılışta koşuyor; ikinci kez yazsaydı kütüphane kendi kendine şişerdi. */
+    @Test
+    fun seed_runTwice_addsNothingTheSecondTime() = runTest {
+        seedBuiltInExercises(repo)
+        seedBuiltInExercises(repo)
+
+        assertEquals(BUILT_IN_EXERCISES.size, repo.observeActiveExercises().first().size)
+    }
+
+    @Test
+    fun builtIn_cannotBeDeleted() = runTest {
+        seedBuiltInExercises(repo)
+        val builtIn = firstBuiltIn()
+
+        repo.deleteExercise(builtIn.id)
+
+        assertNull(repo.observeExercise(builtIn.id).first()!!.deletedAt)
+        assertTrue(repo.observeDeletedExercises().first().isEmpty())
+    }
+
+    /** Ad tohumlamanın dayanağı: değişseydi aynı hareket bir sonraki açılışta ikinci kez eklenirdi. */
+    @Test
+    fun builtIn_keepsItsNameButTakesOtherEdits() = runTest {
+        seedBuiltInExercises(repo)
+        val builtIn = firstBuiltIn()
+
+        val result = repo.updateExercise(
+            builtIn.id,
+            ExerciseDraft(
+                name = "Something Else",
+                description = "kendi notum",
+                primaryMuscles = setOf(Muscle.CHEST),
+            ),
+        )
+
+        assertEquals(UpdateExerciseResult.Updated, result)
+        val edited = repo.observeExercise(builtIn.id).first()!!
+        assertEquals(builtIn.name, edited.name)
+        assertEquals("kendi notum", edited.description)
+        assertEquals(setOf(Muscle.CHEST), edited.primaryMuscles)
+        assertTrue("düzenleme yerleşikliği düşürmemeli", edited.isBuiltIn)
+    }
+
+    @Test
+    fun builtIn_blocksTheSameNameFromBeingAddedAgain() = runTest {
+        seedBuiltInExercises(repo)
+        val builtIn = firstBuiltIn()
+
+        val result = repo.addExercise(ExerciseDraft(builtIn.name.lowercase()))
+
+        assertEquals(AddExerciseResult.AlreadyExists(builtIn.id), result)
+    }
+
+    @Test
+    fun userAddedExercise_isNotBuiltIn() = runTest {
+        val id = add(ExerciseDraft("Cable Crossover"))
+        assertEquals(false, repo.observeExercise(id).first()!!.isBuiltIn)
+    }
+
+    private suspend fun firstBuiltIn() =
+        repo.observeActiveExercises().first().first { it.isBuiltIn }
 
     // --- Sıralama -------------------------------------------------------------------------------
 

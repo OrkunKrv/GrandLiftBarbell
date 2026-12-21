@@ -60,13 +60,19 @@ class RoomExerciseRepository(
             if (clash != null && clash.id != id) {
                 return@withTransaction UpdateExerciseResult.NameTaken(clash.id, clash.deletedAt != null)
             }
-            dao.update(draft.toEntity(id = id, deletedAt = current.deletedAt))
+            val edited = draft.toEntity(id = id, isBuiltIn = current.isBuiltIn, deletedAt = current.deletedAt)
+            // Yerleşik hareketin adı kayıttaki gibi kalır (karar 43): tohumlama "eksik mi" sorusunu
+            // ada göre soruyor, ad değişseydi aynı hareket bir daha eklenirdi.
+            dao.update(if (current.isBuiltIn) edited.copy(name = current.name, nameKey = current.nameKey) else edited)
             dao.deleteMuscles(id)
             dao.insertMuscles(draft.muscleRows(id))
             UpdateExerciseResult.Updated
         }
 
-    /** Sorgudaki `deletedAt IS NULL` koşulu sayesinde zaten silinmiş kayıt etkilenmez. */
+    /**
+     * Sorgudaki `deletedAt IS NULL` koşulu sayesinde zaten silinmiş kayıt, `isBuiltIn = 0` koşulu
+     * sayesinde de uygulamayla gelen hareket etkilenmez (karar 43).
+     */
     override suspend fun deleteExercise(id: Long) {
         dao.softDelete(id, clock())
     }

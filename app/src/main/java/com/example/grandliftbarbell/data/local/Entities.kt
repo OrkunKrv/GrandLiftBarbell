@@ -1,5 +1,6 @@
 package com.example.grandliftbarbell.data.local
 
+import androidx.room.ColumnInfo
 import androidx.room.Embedded
 import androidx.room.Entity
 import androidx.room.ForeignKey
@@ -27,6 +28,8 @@ enum class MuscleRole {
  *
  * @property nameKey `exerciseNameKey(name)`. Ad benzersizliği bu sütundaki **unique index** ile
  *   garanti edilir; index silinmiş kayıtları da kapsar, yani aynı anahtar hiçbir zaman iki kez olmaz.
+ * @property isBuiltIn Uygulamayla gelen hareket (karar 4). Satırı `BuiltInExerciseSeed` yazar;
+ *   silme sorgusu bu sütuna bakıp yerleşik kaydı atlar, yani koruma iş mantığında değil sorguda.
  * @property deletedAt Soft delete zamanı; `null` ise hareket aktiftir. Kayıt asla gerçekten silinmez,
  *   böylece geçmiş antrenmanlar hareketi görmeye devam eder.
  */
@@ -42,6 +45,8 @@ data class ExerciseEntity(
     val equipment: String,
     val isBodyweight: Boolean,
     val videoUri: String?,
+    // Varsayılan şemada da yazılı: sütun sürüm 2'de ALTER ile eklendi, mevcut satırlar 0 oldu.
+    @ColumnInfo(defaultValue = "0") val isBuiltIn: Boolean = false,
     val deletedAt: Instant?,
 )
 

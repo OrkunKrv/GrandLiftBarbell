@@ -227,8 +227,7 @@
     <string name="exercises_filter_all">All</string>
     <string name="exercises_deleted_footer">Deleted exercises (%d)</string>
     <string name="exercises_empty_title">Your library is empty</string>
-    <string name="exercises_empty_body">Add the exercises you do, using their standard names like Bench Press.</string>
-    <string name="exercises_add_starters">Add %d standard exercises</string>
+    <string name="exercises_empty_body">No exercises here yet. Add one to get started.</string>
     <string name="exercises_no_results">No exercises match your search.</string>
 
     <!-- Hareket detayı -->
@@ -267,6 +266,7 @@
     <string name="exercise_name">Name</string>
     <string name="exercise_name_hint">e.g. Bench Press</string>
     <string name="exercise_name_suggestions">Common names</string>
+    <string name="exercise_built_in_name_locked">Built-in exercise · the name stays the same</string>
     <string name="exercise_equipment">Equipment</string>
     <string name="exercise_bodyweight">Bodyweight exercise</string>
     <string name="exercise_bodyweight_hint">Your body weight is added to the load when volume is calculated.</string>

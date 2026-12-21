@@ -48,6 +48,16 @@ android {
     testOptions {
         unitTests.isIncludeAndroidResources = true
     }
+
+    sourceSets {
+        // `MigrationTestHelper` eski şemaları assets üzerinden okuyor ve birim testleri assets'i
+        // **debug varyantının** birleştirilmiş klasöründen görüyor (test kaynak kümesininki
+        // birleştirilmiyor). O yüzden şemalar debug'a bağlanıyor: migration testleri dosyaları
+        // buluyor, yayın paketine girmiyorlar.
+        getByName("debug") {
+            assets.srcDir("$projectDir/schemas")
+        }
+    }
 }
 
 // Room, ürettiği şemayı buraya yazar; ileride migration testleri bu dosyalara bakar.

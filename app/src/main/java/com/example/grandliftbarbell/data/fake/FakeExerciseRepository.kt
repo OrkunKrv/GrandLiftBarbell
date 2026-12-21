@@ -2,6 +2,7 @@ package com.example.grandliftbarbell.data.fake
 
 import com.example.grandliftbarbell.domain.model.Exercise
 import com.example.grandliftbarbell.domain.model.ExerciseDraft
+import com.example.grandliftbarbell.domain.model.builtInExercisesMissingFrom
 import com.example.grandliftbarbell.domain.model.exerciseNameKey
 import com.example.grandliftbarbell.domain.repository.AddExerciseResult
 import com.example.grandliftbarbell.domain.repository.ExerciseRepository
@@ -63,14 +64,17 @@ class FakeExerciseRepository(
             if (clash != null && clash.id != id) {
                 return UpdateExerciseResult.NameTaken(clash.id, clash.isDeleted)
             }
-            replace(draft.toExercise(id = id, deletedAt = current.deletedAt))
+            val edited = draft.toExercise(id = id, isBuiltIn = current.isBuiltIn, deletedAt = current.deletedAt)
+            // Yerleşik hareketin adı kayıttaki gibi kalır (karar 43).
+            replace(if (current.isBuiltIn) edited.copy(name = current.name) else edited)
             UpdateExerciseResult.Updated
         }
 
+    /** Yerleşik hareket silinmez (karar 43). */
     override suspend fun deleteExercise(id: Long) {
         mutex.withLock {
-            val current = state.value.find { it.id == id }
-            if (current != null && !current.isDeleted) replace(current.copy(deletedAt = clock()))
+            val current = state.value.find { it.id == id } ?: return
+            if (!current.isDeleted && !current.isBuiltIn) replace(current.copy(deletedAt = clock()))
         }
     }
 
@@ -78,6 +82,22 @@ class FakeExerciseRepository(
         mutex.withLock {
             val current = state.value.find { it.id == id }
             if (current != null && current.isDeleted) replace(current.copy(deletedAt = null))
+        }
+    }
+
+    /**
+     * Uygulamayla gelen hareketleri ekler (karar 4). Room tarafında bu işi veritabanının tohumlaması
+     * yapıyor (`data/local/BuiltInExerciseSeed.kt`); kütüphaneyi gerçek uygulamadaki gibi dolu
+     * başlatmak isteyen testler burada aynı kapıyı kullanıyor.
+     *
+     * Depo arayüzünde yeri yok: yerleşik kayıt kullanıcı verisi değil, uygulamanın kendi içeriği.
+     * Tekrar çağrılabilir, eksik olmayan hareketi ikinci kez eklemez.
+     */
+    suspend fun seedBuiltInExercises() {
+        mutex.withLock {
+            val existing = state.value.mapTo(mutableSetOf()) { exerciseNameKey(it.name) }
+            val missing = builtInExercisesMissingFrom(existing)
+            state.value += missing.map { it.toExercise(id = nextId++, isBuiltIn = true) }
         }
     }
 
@@ -91,7 +111,11 @@ class FakeExerciseRepository(
     }
 }
 
-private fun ExerciseDraft.toExercise(id: Long, deletedAt: Instant? = null) = Exercise(
+private fun ExerciseDraft.toExercise(
+    id: Long,
+    isBuiltIn: Boolean = false,
+    deletedAt: Instant? = null,
+) = Exercise(
     id = id,
     name = name.trim(),
     description = description,
@@ -100,5 +124,6 @@ private fun ExerciseDraft.toExercise(id: Long, deletedAt: Instant? = null) = Exe
     primaryMuscles = primaryMuscles,
     secondaryMuscles = secondaryMuscles - primaryMuscles,
     videoUri = videoUri,
+    isBuiltIn = isBuiltIn,
     deletedAt = deletedAt,
 )

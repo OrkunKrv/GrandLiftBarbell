@@ -139,15 +139,22 @@ fun ExerciseEditScreen(
             verticalArrangement = Arrangement.spacedBy(Spacing.xl),
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
+                // Yerleşik hareketin adı kilitli (karar 43): alan görünür ve okunur kalsın diye
+                // devre dışı bırakılmıyor, salt okunur yapılıyor; altındaki satır nedenini söylüyor.
                 OutlinedTextField(
                     value = form.name,
                     onValueChange = onNameChange,
                     modifier = Modifier.fillMaxWidth(),
+                    readOnly = state.isBuiltIn,
                     label = { Text(stringResource(R.string.exercise_name)) },
                     placeholder = { Text(stringResource(R.string.exercise_name_hint)) },
                     singleLine = true,
                     isError = state.nameError != null,
-                    supportingText = state.nameError?.let { error -> { Text(stringResource(error.message)) } },
+                    supportingText = when {
+                        state.nameError != null -> { { Text(stringResource(state.nameError.message)) } }
+                        state.isBuiltIn -> { { Text(stringResource(R.string.exercise_built_in_name_locked)) } }
+                        else -> null
+                    },
                     keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words),
                     shape = MaterialTheme.shapes.small,
                 )
@@ -237,7 +244,8 @@ fun ExerciseEditScreen(
             )
 
             // Silme bilerek en altta ve sade: asıl iş hareketi kaydetmek, silmek nadir.
-            if (!state.isNew) {
+            // Yerleşik harekette hiç yok (karar 43): uygulamayla gelen hareket silinmez.
+            if (!state.isNew && !state.isBuiltIn) {
                 TextButton(
                     onClick = { confirmDelete = true },
                     enabled = !state.isSaving,

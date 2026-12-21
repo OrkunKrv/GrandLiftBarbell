@@ -13,6 +13,9 @@ import kotlinx.coroutines.flow.Flow
  * - Silme soft delete'tir: kayıt durur, `deletedAt` dolar. Geçmiş antrenmanlar hareketi görmeye devam eder.
  * - Kaydedilen ad `trim()` edilmiş haliyle saklanır.
  * - Bir kas hem birincil hem ikincil olamaz; çakışırsa birincil kabul edilir.
+ * - **Yerleşik hareket** ([Exercise.isBuiltIn], karar 4) uygulamayla gelir: silinemez ve adı
+ *   değiştirilemez. Öteki alanları (açıklama, ekipman, kaslar, video) normal şekilde güncellenir.
+ *   Yerleşik kayıt bu arayüzden **oluşturulamaz**; onu veritabanının tohumlaması yazar.
  *
  * Flow'lar veri değiştikçe yeni değer yayar. Listeler ada göre (büyük/küçük harf duyarsız) sıralıdır.
  */
@@ -35,10 +38,13 @@ interface ExerciseRepository {
      */
     suspend fun addExercise(draft: ExerciseDraft): AddExerciseResult
 
-    /** Hareketi günceller. Yeni ad başka bir harekete (aktif ya da silinmiş) aitse güncellemez. */
+    /**
+     * Hareketi günceller. Yeni ad başka bir harekete (aktif ya da silinmiş) aitse güncellemez.
+     * Yerleşik harekette ad yok sayılır, kayıttaki ad korunur; sonuç yine [UpdateExerciseResult.Updated].
+     */
     suspend fun updateExercise(id: Long, draft: ExerciseDraft): UpdateExerciseResult
 
-    /** Soft delete. Zaten silinmişse veya yoksa bir şey yapmaz. */
+    /** Soft delete. Zaten silinmişse, yoksa veya **yerleşikse** bir şey yapmaz. */
     suspend fun deleteExercise(id: Long)
 
     /** Silinmiş hareketi geri getirir. Aktifse veya yoksa bir şey yapmaz. */

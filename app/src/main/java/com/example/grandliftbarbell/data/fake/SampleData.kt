@@ -1,5 +1,6 @@
 package com.example.grandliftbarbell.data.fake
 
+import com.example.grandliftbarbell.domain.model.BUILT_IN_EXERCISES
 import com.example.grandliftbarbell.domain.model.Equipment
 import com.example.grandliftbarbell.domain.model.Exercise
 import com.example.grandliftbarbell.domain.model.Muscle
@@ -8,16 +9,24 @@ import com.example.grandliftbarbell.domain.model.SessionExerciseDraft
 import com.example.grandliftbarbell.domain.model.SetEntry
 import com.example.grandliftbarbell.domain.model.UserProfile
 import com.example.grandliftbarbell.domain.model.WorkoutDraft
+import com.example.grandliftbarbell.domain.model.exerciseNameKey
 import java.time.Duration
 import java.time.Instant
 
 /**
  * Sadece geliştirme ve Compose önizlemeleri için örnek veri.
- * Gerçek uygulamada başlangıç hareket listesi yoktur (bkz. PROJECT_SPEC.md, karar 4).
+ *
+ * Gerçek uygulamada hareket kütüphanesinin çekirdeği veritabanıyla birlikte gelir
+ * (bkz. PROJECT_SPEC.md, karar 4); buradaki liste onu taklit eder, üstüne de kullanıcının
+ * ekleyebileceği türden hareketler koyar.
  */
 object SampleData {
 
     val profile = UserProfile(heightCm = 180, bodyWeightKg = 80.0)
+
+    /** [exercises] içinden önce kurulmalı: aşağıdaki liste bunu okuyarak yerleşikleri işaretliyor. */
+    private val builtInNameKeys: Set<String> =
+        BUILT_IN_EXERCISES.mapTo(mutableSetOf()) { exerciseNameKey(it.name) }
 
     private fun exercise(
         id: Long,
@@ -95,7 +104,9 @@ object SampleData {
             primary = setOf(Muscle.QUADRICEPS),
             deletedAt = Instant.parse("2026-11-01T10:00:00Z"),
         ),
-    )
+        // Yerleşiklik tek tek yazılmıyor: katalogdaki adlar işaretleniyor, böylece örnek veride de
+        // gerçek uygulamadaki gibi hem yerleşik hem kullanıcı hareketi bulunuyor (karar 4).
+    ).map { it.copy(isBuiltIn = exerciseNameKey(it.name) in builtInNameKeys) }
 
     val routines: List<FakeRoutineRepository.RoutineRecord> = listOf(
         FakeRoutineRepository.RoutineRecord(1, RoutineDraft("Push Day", exerciseIds = listOf(1, 2, 3, 4, 5, 6))),

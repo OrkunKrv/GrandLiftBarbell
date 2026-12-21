@@ -79,14 +79,15 @@ Her maddenin amacı yanında yazıyor; bir şey patlarsa nereye bakılacağı be
     (tekrar girince yerinde olmalı). *Karar 46.*
 
 ### C — Ad benzersizliği
-17. "Bench Press" ekle.
-18. Tekrar "bench press" ekle → **yeni kayıt açılmamalı**, uyarı gelmeli, listede tek satır kalmalı. *Karar 10.*
-19. Başka bir hareketin adını "BENCH PRESS" yapmaya çalış → kabul edilmemeli.
+17. "Cable Crossover" ekle.
+18. Tekrar "cable crossover" ekle → **yeni kayıt açılmamalı**, uyarı gelmeli, listede tek satır kalmalı. *Karar 10.*
+19. Başka bir hareketin adını "CABLE CROSSOVER" yapmaya çalış → kabul edilmemeli. "bench press"
+    denemesi de kabul edilmemeli: o ad yerleşik harekette duruyor.
 
 ### D — Soft delete ve geri getirme
-20. "Bench Press"i sil (düzenleme formunun altından, karar 23) → listeden kalkmalı.
+20. "Cable Crossover"ı sil (düzenleme formunun altından, karar 23) → listeden kalkmalı.
 21. Hareket listesinin altındaki "Silinen hareketler" → orada görünmeli.
-22. Tekrar "bench press" ekle → **eski kayıt olduğu gibi geri gelmeli** (açıklama, ekipman, kaslar aynen).
+22. Tekrar "cable crossover" ekle → **eski kayıt olduğu gibi geri gelmeli** (açıklama, ekipman, kaslar aynen).
    Sözleşmenin en ince maddesi bu.
 23. Alternatif: Silinenler ekranından geri getir → aktif listeye dönmeli.
 
@@ -153,14 +154,20 @@ Her maddenin amacı yanında yazıyor; bir şey patlarsa nereye bakılacağı be
     listesindeki yazım animasyon katalogundaki anahtarla birebir aynı.*
 52. Hareketi **düzenlemeye** aç → öneri çıkmamalı; sadece yeni hareket eklerken var.
 
-### O — Standart hareket paketi
-53. Veriyi temizle, onboarding'i geç, Hareketler'i aç → boş kütüphanede "7 standart hareketi ekle"
-    satırı olmalı. Dokun → yedi hareket kaslarıyla ve ekipmanıyla listeye gelmeli, satır kaybolmalı.
-    *Karar 43.*
-54. Eklenen hareketlerin her birinin detayında **yerleşik animasyon** çıkmalı. *Paketin asıl işi bu.*
-55. Paketten bir hareketi sil → satır "1 standart hareketi ekle" diye geri gelmeli. Dokun → hareket
-    eski haliyle (açıklaması, videosu, kasları) **geri gelmeli**, yeni kayıt açılmamalı. *Karar 10.*
-56. Kendi eklediğin hareketlere dokunulmamalı; paket sadece eksikleri ekler.
+### O — Yerleşik hareketler
+53. Veriyi temizle, kayıt ol, onboarding'i geç, Hareketler'i aç → kütüphane **yedi hareketle dolu**
+    açılmalı (Bench Press, Squat, Deadlift, Overhead Press, Barbell Row, Pull-Up, Push-Up), hiçbir
+    şeye dokunmadan. Her biri kasları ve ekipmanıyla gelmeli. *Karar 4.*
+54. Her birinin detayında **yerleşik animasyon** çıkmalı. *Katalog animasyonu olan hareketlerden kurulu.*
+55. Birini düzenlemeye aç → ad alanı **değiştirilemiyor** olmalı ("Yerleşik hareket · adı değişmez"
+    yazmalı), formun altında **silme düğmesi olmamalı**. Açıklama, ekipman, kas ve video normal
+    şekilde değişmeli ve kaydedilmeli. *Karar 43.*
+56. Kendi eklediğin bir harekette ad alanı serbest, silme düğmesi yerinde olmalı: koruma sadece
+    yerleşiklere ait.
+57. Uygulamayı tamamen kapatıp aç → yerleşik hareketler **ikişer kez görünmemeli**. *Tohumlama her
+    açılışta koşuyor ama eksik olmayanı yazmıyor.*
+58. Çıkış yapıp **başka bir hesapla** gir → o hesabın kütüphanesi de yedi hareketle dolu açılmalı;
+    ilk hesapta yaptığın düzenlemeler burada görünmemeli. *Karar 52.*
 
 ## 4. Hata değil, bilinçli davranışlar
 

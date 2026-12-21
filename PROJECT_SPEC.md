@@ -22,7 +22,7 @@ kamera ile hareket formu değerlendirmesi.
 | Hesap | Firebase Auth (BoM 34.19.0, e-posta + parola) |
 | minSdk / targetSdk / compileSdk | 24 / 37 / 37 |
 | AGP | 9.4.1 |
-| Veritabanı | Room 2.8.5 (+ KSP 2.2.10-2.0.2), şema sürüm 1 |
+| Veritabanı | Room 2.8.5 (+ KSP 2.2.10-2.0.2), şema sürüm 2 |
 | Ayarlar | DataStore Preferences 1.3.0 |
 | Video | Media3 / ExoPlayer 1.11.1 (hareket formu videosu) |
 | Test | JUnit4 + coroutines-test; Room/DataStore testleri Robolectric 4.18.1 ile JVM'de koşar |
@@ -59,7 +59,7 @@ dosyasında (karar 52): `di/UserData` bir hesabın bütün depolarını tutar, `
   ikisi de aynı `AppContainer` arayüzünü verdiği için `GrandLiftApplication` içinde tek satırla değişir.
 - `ExerciseRepositoryContractTest` sözleşmeyi test olarak yazar ve **hem fake hem Room**
   implementasyonuna uygulanır (`FakeExerciseRepositoryTest`, `RoomExerciseRepositoryTest`).
-  Sözleşme değişirse tek yerde değişir ve iki implementasyonu birden zorlar.
+  `Sözleşme değişirse tek yerde değişir ve iki implementasyonu birden zorlar.`
 
 ## 3. Özellikler
 
@@ -96,12 +96,10 @@ Not: Veriyi set başına bir satır olarak tutmak (set 1: 60 kg × 10, set 2: 60
 - Create: yeni hareket oluştur (ad, hedef kaslar, açıklama, ekipman).
 - Read: hareket listesi, arama/filtre (kas grubuna göre), detay ekranı.
 - Update: hareketi ve set değerlerini düzenle.
-- Delete: **soft delete**. Hareket listeden kalkar ama geçmiş antrenman kayıtları, ağırlık ve tekrar verileri korunur; geçmişte hareket adı görünmeye devam eder.
-- Kütüphane **boş başlar**; hareketleri kullanıcı ekler, uygulama kendiliğinden hareket oluşturmaz.
-  Hızlandıran iki şey var, ikisi de kullanıcı dokunmadan çalışmaz:
-  - Yeni hareket formunda standart adlar **önerilir** (karar 42); öneri sadece ad alanını doldurur.
-  - Hareket listesinin altındaki satırla **standart paket** eklenir (karar 43): animasyonu olan yedi
-    hareket, kaslarıyla ve ekipmanıyla.
+- Delete: **soft delete**. Hareket listeden kalkar ama geçmiş antrenman kayıtları, ağırlık ve tekrar verileri korunur; geçmişte hareket adı görünmeye devam eder. Yerleşik hareketler silinmez (karar 43).
+- Kütüphane **dolu başlar**: uygulamayla gelen hareketler (karar 4) veritabanının kendi içeriğidir,
+  kullanıcı hiçbir şeye dokunmadan yerindedirler. Üstüne kendi hareketini de ekleyebilir; yeni hareket
+  formunda standart adlar **önerilir** (karar 42).
 - Hareket adları bilinen, standart hareket adlarıdır (Bench Press, Pull-Up vb.); uygulama kendi kafasından ad üretmez.
   Aynı adlı hareket tekrar eklenmeye çalışılırsa (büyük/küçük harf farkı yok) yeni kayıt açılmaz:
   aktif olan varsa uyarılır, soft delete edilmiş olan varsa **geri getirilir**.
@@ -149,7 +147,7 @@ MuscleGroup        // enum: CHEST, BACK, SHOULDERS, ARMS, LEGS, CORE (altıgen e
 Muscle             // detay kas (pectoralis, deltoid...) -> bir MuscleGroup'a bağlı, anatomi görselindeki bölge
 
 Exercise           // id, name (benzersiz, büyük/küçük harf duyarsız), description, equipment, isBodyweight, videoUri?,
-                   // isDeleted, deletedAt?  (soft delete)
+                   // isBuiltIn (uygulamayla gelen hareket, karar 4), isDeleted, deletedAt?  (soft delete)
 ExerciseMuscle     // exerciseId, muscleId, role(PRIMARY|SECONDARY)
 
 Routine            // id, name ("Push Day"), note          (şablon)
@@ -171,11 +169,11 @@ Hesap tarafının Room tablosu **yok**: hesaplar ve oturum Firebase'de (karar 50
 sütunla değil **dosyayla** bağlı: her hesabın kendi `grandlift-<uid>.db` dosyası var (karar 52), bu
 yüzden yukarıdaki tabloların hiçbirinde hesap kimliği geçmiyor.
 
-Room tabloları (`data/local/Entities.kt`) — şema sürüm 1, dosyası `app/schemas/` altında:
+Room tabloları (`data/local/Entities.kt`) — şema sürüm 2, dosyaları `app/schemas/` altında:
 
 ```
 exercises           // id, name, nameKey (UNIQUE index), description, equipment, isBodyweight,
-                    // videoUri?, deletedAt?            (kayıt asla gerçekten silinmez)
+                    // videoUri?, isBuiltIn, deletedAt?  (kayıt asla gerçekten silinmez)
 exercise_muscles    // (exerciseId, muscle) PK, role    -> exercises ON DELETE CASCADE
 routines            // id, name, note
 routine_exercises   // (routineId, exerciseId) PK, position  -> ikisi de CASCADE
@@ -191,6 +189,10 @@ Veritabanı kararları:
   `nameKey = exerciseNameKey(name)`; index silinmiş kayıtları da kapsar, yani aynı ad iki kez olamaz.
 - **Rutin silme** gerçek silmedir; `workouts.routineId` foreign key'i `ON DELETE SET NULL` olduğu için
   o rutinden yapılmış antrenmanlar kendiliğinden korunur (karar 17 iş mantığında değil, şemada).
+- **Yerleşik hareket koruması** da şemada: silme sorgusu `isBuiltIn = 0` şartı taşıyor, yani
+  uygulamayla gelen hareket hangi yoldan silinmeye çalışılırsa çalışılsın etkilenmiyor (karar 43).
+  Satırları `BuiltInExerciseSeed` yazıyor; veritabanı her açıldığında katalogda olup tabloda olmayanlar
+  ekleniyor, adı tutulmuş olana dokunulmuyor.
 - **Enum'lar** sütunlarda ad olarak saklanır ve `Mappers.kt` içinde çözülür. Bilinmeyen ad çökertmez:
   ekipman `OTHER` olur, tanınmayan kas atlanır. Mevcut sabitlerin adı değiştirilmemeli.
 - `Instant` alanları epoch **milisaniye** olarak tutulur (`Converters`); `Instant.now()`'un nanosaniyesi
@@ -270,7 +272,7 @@ Metinler koda gömülmeden string kaynaklarından okunur.
 | 1 | Altıgen eksenleri | Göğüs, Sırt, Omuz, Kol, Bacak, Karın/Core |
 | 2 | Yoğunluk hesabı | Hacim (`set × tekrar × ağırlık`) |
 | 3 | Anatomi görseli | Kendimiz oluşturacağız (özel vektör çizim) |
-| 4 | Başlangıç hareket listesi | Kütüphane boş başlar, kullanıcı hareketleri kendi ekler. Uygulama kendiliğinden hareket oluşturmaz — karar 43'teki paket de ancak kullanıcı isterse eklenir |
+| 4 | Başlangıç hareket listesi | Hareketler **uygulamanın veritabanında hazır** gelir (`domain/model/BuiltInExercises.kt`): kütüphane dolu açılır, kullanıcı hareketi kendi eklemez. Tohumlamayı `data/local/BuiltInExerciseSeed.kt` yapar, veritabanı her açıldığında eksikleri yazar — böylece katalog ileride büyüdüğünde yeni hareketler mevcut kurulumlara da iner, migration gerekmez. Kullanıcı üstüne kendi hareketini ekleyebilir |
 | 5 | Hareket silme | Soft delete; geçmiş ağırlık/tekrar kayıtları korunur |
 | 6 | Birim | kg ve lb, kullanıcı seçer (depolama kg) |
 | 7 | Arayüz dili | Türkçe + İngilizce |
@@ -303,13 +305,13 @@ Metinler koda gömülmeden string kaynaklarından okunur.
 | 34 | İstatistik ekranı | Profil menüsünden açılır. Dönem: son 7 gün / son 30 gün (varsayılan) / tümü; gün sayısına bugün dahil. Üstte özet (antrenman, hacim, set), altıgen grafik, altta grup başına hacim (çoktan aza) |
 | 35 | Takvim | Profil menüsünden açılır. Ay görünümü; haftanın ilk günü cihaz bölgesine göre. Antrenmanlı günler işaretli ve dokunulabilir: dokununca altta o günün antrenmanları, seçim yoksa ayın tümü. Bu aydan ileriye, ilk antrenmanın ayından geriye gidilmez |
 | 36 | Anatomi görseli stili | Ön + arka figür yan yana, kaslar aralarında ince boşluk bırakan ayrı parçalar (stilize harita, gerçekçi çizim değil). Birincil kas vurgu renginde, ikincil kas pasif renk ile vurgu arasında, takip edilmeyen kaslar (tibialis, kalça yanı) pasif. Hareket detayında "Hakkında" bölümünün başında, kas etiketlerinin üstünde |
-| 37 | Veri katmanı | Room (şema sürüm 1) + ayarlar için DataStore, manuel DI (`RoomAppContainer`). Kurallar iş mantığında değil mümkün olduğunca şemada: ad benzersizliği unique index, rutin silindiğinde `workouts.routineId` için `ON DELETE SET NULL`, alt tablolar için cascade. Ayrıntı bölüm 4'te |
+| 37 | Veri katmanı | Room (şema sürüm 2) + ayarlar için DataStore, manuel DI (`RoomAppContainer`). Kurallar iş mantığında değil mümkün olduğunca şemada: ad benzersizliği unique index, rutin silindiğinde `workouts.routineId` için `ON DELETE SET NULL`, alt tablolar için cascade. Ayrıntı bölüm 4'te |
 | 38 | Sözleşme testi | `ExerciseRepositoryContractTest` hem fake hem Room implementasyonuna uygulanır; iki taraf aynı davranışı vermek zorunda |
 | 39 | Form videosu | Hareket düzenleme formundan galeriden seçilir ya da kamerayla çekilir. Dosya hemen uygulamanın alanına kopyalanır, veritabanında `local:<dosyaAdı>` jetonu durur (seçicinin `content://` izni kalıcı değil). Detayda sessiz ve döngüde oynar, dokununca sesli tam ekran. Videolar bulut yedeğine girmez (kota) |
 | 40 | Yerleşik form animasyonu | Videosu olmayan harekette, adı katalogdakilerden birine denk geliyorsa animasyon gösterilir. Eşleşme `exerciseNameKey` ile, yaygın İngilizce/Türkçe yazımlar katalogda; veritabanına hiçbir şey yazılmaz. Eşleşme yoksa hiçbir şey gösterilmez (yanlış hareketi göstermektense boş kalsın) |
 | 41 | Animasyonun çizimi | Yandan görünüş, eklem keyframe'leri (şekil değil eklem yeri saklanır), aradaki kareler interpolasyonla. Çalışan uzuv bir ton açık çizilir. Bar ensede olan harekette (squat) figürün arkasına, ötekilerde önüne çizilir |
-| 42 | Ad önerisi | Yeni hareket formunda ad alanının altında standart hareket adları önerilir (`domain/model/StandardExerciseNames.kt`). Hazır hareket listesi değil (karar 4): veritabanına hiçbir şey yazılmaz, dokunulmadıkça hareket oluşmaz. Kütüphanede zaten olan adlar önerilmez. Liste tek dil (İngilizce), animasyonu olanlar başta; animasyon ada göre eşleştiği için (karar 40) öneri olmadan bulunamıyordu |
-| 43 | Standart hareket paketi | Hareket listesinin altında "N standart hareketi ekle" satırı: dokununca animasyonu olan yedi hareket (`domain/model/StarterExercises.kt`) kaslarıyla ve ekipmanıyla eklenir. Kendiliğinden eklenmez, karar 4 duruyor. Satır sadece pakette eksik hareket varsa görünür; var olan ada dokunulmaz, silinmiş olan geri gelir (karar 10). Açıklama alanı boş: açıklama tek dile çivilenirdi |
+| 42 | Ad önerisi | Yeni hareket formunda ad alanının altında standart hareket adları önerilir (`domain/model/StandardExerciseNames.kt`). Kütüphanede zaten olan adlar önerilmez, dolayısıyla yerleşik hareketler (karar 4) listede çıkmaz; öneri sadece ad alanını doldurur, veritabanına bir şey yazmaz. Liste tek dil (İngilizce), animasyonu olanlar başta; animasyon ada göre eşleştiği için (karar 40) öneri olmadan bulunamıyordu |
+| 43 | Yerleşik hareket korumalı | Uygulamayla gelen hareket (karar 4) **silinemez** ve **adı değiştirilemez**; açıklama, ekipman, kaslar ve video kullanıcıya açık. Silme koruması sorguda (`isBuiltIn = 0`), arayüzde silme düğmesi hiç çizilmiyor, ad alanı salt okunur. Adın sabit kalması tohumlamanın dayanağı: "eksik mi" sorusu ada göre soruluyor, ad serbest olsaydı aynı hareket bir sonraki açılışta ikinci kez eklenirdi. Katalogdaki açıklama alanı boş: açıklama tek dile çivilenirdi |
 | 44 | Animasyonlar arasında tutarlılık | Hepsi tek kutuda (170×160), tek iskeletle (`Limb`: gövde 33, uyluk/baldır 28, üst kol 22, ön kol 19) ve tek ritimde (3,2 sn; uçlarda duraklama). Figür sağa bakar, zemin ortak. Ekranda genişlik ortak olduğu için ölçek de ortak: figür her harekette aynı boyda. Kutunun kullanılmayan üst bandı kırpılıyor (`FormDemo.viewTop`), yani kart hareketin kapladığı kadar yüksek. Bir hareketin pozu iskeletten saparsa birim testi düşer |
 | 45 | Hesap zorunluluğu ve yöntem | Uygulama hesapsız kullanılamaz; "hesapsız devam et" yok. Yöntem sadece **e-posta + parola** (Google/Apple ile giriş yok). Akış: oturum yoksa hesap ekranları → profil yoksa onboarding → ana uygulama. Hesap ile onboarding ayrı kalır: biri kimliği doğrular, öteki boy/kiloyu sorar |
 | 46 | Oturumu kapatma | Ayarlar'daki "Hesap" bölümünden, onay penceresiyle. Cihazdaki antrenman verisine dokunulmaz; onay metni de bunu söyler |
@@ -338,7 +340,13 @@ Hesap tarafında bekleyenler (sunucu seçimi ve oturum kalıcılığı kapandı,
   e-postasının şablonu/gönderen adresi.
 
 Backend tarafında ileride ele alınacaklar (bloklayıcı değil):
-- **Migration:** şema sürüm 1 yayına girmeden serbestçe değişebilir. İlk sürüm kullanıcıya ulaştıktan
-  sonra her şema değişikliği `Migration` + `MigrationTestHelper` testi gerektirir.
+- **Migration:** sürüm 2 ile birlikte yol açıldı — `AppDatabase.MIGRATION_1_2` ve onu doğrulayan
+  `AppDatabaseMigrationTest` (`MigrationTestHelper`, eski şemalar debug assets'inden okunuyor).
+  Bundan sonra her şema değişikliği aynı ikiliyi gerektirir.
+- **Kullanıcının kendi eklediği, adı yerleşikle aynı olan hareket.** Tohumlama adı tutulmuş satıra
+  dokunmuyor (kullanıcının açıklaması ve videosu korunsun diye), yani karar 4'ten önceki bir
+  kurulumda "Bench Press"i kendi eklemiş olan kullanıcıda o hareket yerleşik sayılmıyor: silinebilir
+  kalıyor ve silinirse geri gelmiyor. Kapsamın kenarında; istenirse açılışta "adı katalogda olanları
+  yerleşik say" adımı eklenebilir.
 - **Devam eden antrenman** hâlâ sadece ViewModel'de (karar 16). Uygulama arada kapanırsa kayıp;
   istenirse ayrı bir "taslak antrenman" tablosu eklenebilir.

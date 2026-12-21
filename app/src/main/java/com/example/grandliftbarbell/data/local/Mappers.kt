@@ -37,6 +37,7 @@ internal fun ExerciseWithMuscles.toDomain(): Exercise {
         primaryMuscles = primary,
         secondaryMuscles = musclesWithRole(MuscleRole.SECONDARY) - primary,
         videoUri = exercise.videoUri,
+        isBuiltIn = exercise.isBuiltIn,
         deletedAt = exercise.deletedAt,
     )
 }
@@ -44,8 +45,16 @@ internal fun ExerciseWithMuscles.toDomain(): Exercise {
 private fun ExerciseWithMuscles.musclesWithRole(role: MuscleRole): Set<Muscle> =
     muscles.filter { it.role == role.name }.mapNotNullTo(mutableSetOf()) { musclesByName[it.muscle] }
 
-/** @param deletedAt Güncellemede mevcut soft delete durumu korunmalı; yeni kayıtta `null`. */
-internal fun ExerciseDraft.toEntity(id: Long = 0, deletedAt: Instant? = null) = ExerciseEntity(
+/**
+ * @param isBuiltIn Güncellemede kayıttaki değer korunmalı; kullanıcının açtığı yeni kayıtta `false`.
+ *   Yerleşik satırları form değil `BuiltInExerciseSeed` yazar.
+ * @param deletedAt Güncellemede mevcut soft delete durumu korunmalı; yeni kayıtta `null`.
+ */
+internal fun ExerciseDraft.toEntity(
+    id: Long = 0,
+    isBuiltIn: Boolean = false,
+    deletedAt: Instant? = null,
+) = ExerciseEntity(
     id = id,
     name = name.trim(),
     nameKey = exerciseNameKey(name),
@@ -53,6 +62,7 @@ internal fun ExerciseDraft.toEntity(id: Long = 0, deletedAt: Instant? = null) = 
     equipment = equipment.name,
     isBodyweight = isBodyweight,
     videoUri = videoUri,
+    isBuiltIn = isBuiltIn,
     deletedAt = deletedAt,
 )
 

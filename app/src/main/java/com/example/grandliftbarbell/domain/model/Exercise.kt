@@ -24,7 +24,9 @@ enum class Equipment {
  *   [SetEntry.weightKg] *eklenen* ağırlıktır; efektif yük = vücut ağırlığı + eklenen ağırlık.
  * @property primaryMuscles Ana çalışan kaslar.
  * @property secondaryMuscles Yardımcı kaslar. [primaryMuscles] ile kesişmez.
- * @property deletedAt Soft delete zamanı. `null` ise hareket aktiftir.
+ * @property isBuiltIn Uygulamayla gelen hareket (karar 4, [BUILT_IN_EXERCISES]). Silinemez ve adı
+ *   değiştirilemez; öteki alanları kullanıcıya açıktır.
+ * @property deletedAt Soft delete zamanı. `null` ise hareket aktiftir. Yerleşik harekette hep `null`.
  */
 data class Exercise(
     val id: Long,
@@ -35,12 +37,18 @@ data class Exercise(
     val primaryMuscles: Set<Muscle>,
     val secondaryMuscles: Set<Muscle>,
     val videoUri: String? = null,
+    val isBuiltIn: Boolean = false,
     val deletedAt: Instant? = null,
 ) {
     val isDeleted: Boolean get() = deletedAt != null
 }
 
-/** Hareket oluşturma / düzenleme formunun verisi. */
+/**
+ * Hareket oluşturma / düzenleme formunun verisi.
+ *
+ * `isBuiltIn` burada bilerek **yok**: yerleşiklik kullanıcının yazabileceği bir alan değil, kaydın
+ * kendi özelliği. Tohumlama onu doğrudan yazar, düzenleme kayıttakini olduğu gibi korur.
+ */
 data class ExerciseDraft(
     val name: String,
     val description: String = "",

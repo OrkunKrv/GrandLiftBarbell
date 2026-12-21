@@ -9,4 +9,8 @@ class FakeExerciseRepositoryTest : ExerciseRepositoryContractTest() {
 
     override fun createRepository(clock: () -> Instant): ExerciseRepository =
         FakeExerciseRepository(clock = clock)
+
+    override suspend fun seedBuiltInExercises(repository: ExerciseRepository) {
+        (repository as FakeExerciseRepository).seedBuiltInExercises()
+    }
 }
