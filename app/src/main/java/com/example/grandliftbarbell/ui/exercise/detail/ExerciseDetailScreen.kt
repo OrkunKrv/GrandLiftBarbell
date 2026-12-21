@@ -1,20 +1,25 @@
 package com.example.grandliftbarbell.ui.exercise.detail
 
+import android.content.pm.PackageManager
 import android.net.Uri
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -28,6 +33,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
@@ -71,6 +78,7 @@ fun ExerciseDetailRoute(
     onBack: () -> Unit,
     onEdit: (exerciseId: Long) -> Unit,
     onOpenWorkout: (workoutId: Long) -> Unit,
+    onAnalyzeForm: (exerciseId: Long) -> Unit,
     viewModel: ExerciseDetailViewModel = viewModel(factory = ExerciseDetailViewModel.Factory),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -82,6 +90,7 @@ fun ExerciseDetailRoute(
         onBack = onBack,
         onEdit = onEdit,
         onOpenWorkout = onOpenWorkout,
+        onAnalyzeForm = onAnalyzeForm,
         onMetricSelect = viewModel::onMetricSelect,
         onRestore = viewModel::restore,
     )
@@ -97,6 +106,7 @@ fun ExerciseDetailScreen(
     onBack: () -> Unit,
     onEdit: (exerciseId: Long) -> Unit,
     onOpenWorkout: (workoutId: Long) -> Unit,
+    onAnalyzeForm: (exerciseId: Long) -> Unit,
     onMetricSelect: (ExerciseMetric) -> Unit,
     onRestore: () -> Unit,
     modifier: Modifier = Modifier,
@@ -161,7 +171,11 @@ fun ExerciseDetailScreen(
 
             item {
                 Section(title = stringResource(R.string.exercise_about)) {
-                    About(exercise = exercise, videoUri = state.videoUri)
+                    About(
+                        exercise = exercise,
+                        videoUri = state.videoUri,
+                        onAnalyzeForm = { onAnalyzeForm(exercise.id) },
+                    )
                 }
             }
         }
@@ -340,7 +354,8 @@ private fun SessionCard(session: ExerciseSession, exercise: Exercise, unit: Weig
 // ---------- Hakkında ----------
 
 @Composable
-private fun About(exercise: Exercise, videoUri: Uri?) {
+private fun About(exercise: Exercise, videoUri: Uri?, onAnalyzeForm: () -> Unit) {
+    val context = LocalContext.current
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
         // Önce kullanıcının kendi videosu; yoksa hareketin adına karşılık gelen yerleşik animasyon.
         val formDemo = if (videoUri == null) remember(exercise.name) { formDemoFor(exercise.name) } else null
@@ -357,6 +372,27 @@ private fun About(exercise: Exercise, videoUri: Uri?) {
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 ExerciseFormDemo(demo = formDemo, modifier = Modifier.padding(Spacing.m))
+            }
+        }
+
+        // Form analizi (Faz 7). Videonun ve yerleşik animasyonun hemen altında: ikisi de "nasıl
+        // görünmeli" sorusunu yanıtlıyor, bu düğme "seninki nasıl görünüyor" tarafı.
+        // Kamerası olmayan cihazda çizilmiyor, tıpkı düzenleme formundaki çekim düğmesi gibi.
+        // Silinmiş harekette de yok: düzenleme gibi analiz de geri getirilmesini bekliyor.
+        val hasCamera = remember { context.packageManager.hasSystemFeature(PackageManager.FEATURE_CAMERA_ANY) }
+        if (hasCamera && !exercise.isDeleted) {
+            OutlinedButton(
+                onClick = onAnalyzeForm,
+                shape = MaterialTheme.shapes.small,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_camera),
+                    contentDescription = null,
+                    modifier = Modifier.size(Spacing.l),
+                )
+                Spacer(Modifier.width(Spacing.s))
+                Text(stringResource(R.string.form_analysis_open))
             }
         }
         if (exercise.primaryMuscles.isNotEmpty() || exercise.secondaryMuscles.isNotEmpty()) {
@@ -472,7 +508,7 @@ private fun ExerciseDetailScreenPreview() {
                 selectedMetric = metric,
                 chart = chartPoints(metric, exercise, sessions),
             ),
-            onBack = {}, onEdit = {}, onOpenWorkout = {}, onMetricSelect = {}, onRestore = {},
+            onBack = {}, onEdit = {}, onOpenWorkout = {}, onAnalyzeForm = {}, onMetricSelect = {}, onRestore = {},
         )
     }
 }
@@ -486,7 +522,7 @@ private fun ExerciseDetailNoHistoryPreview() {
                 isLoading = false,
                 exercise = SampleData.exercises.first().copy(deletedAt = Instant.now()),
             ),
-            onBack = {}, onEdit = {}, onOpenWorkout = {}, onMetricSelect = {}, onRestore = {},
+            onBack = {}, onEdit = {}, onOpenWorkout = {}, onAnalyzeForm = {}, onMetricSelect = {}, onRestore = {},
         )
     }
 }

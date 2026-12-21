@@ -90,6 +90,15 @@ dependencies {
     implementation(libs.kotlinx.coroutines.play.services)
     implementation(libs.androidx.media3.exoplayer)
     implementation(libs.androidx.media3.ui)
+    // Form analizi kamerası (Faz 7). `camera-view` PreviewView için: poz iskeletini önizlemenin
+    // üstüne doğru hizalayabilmek kadrajın nasıl kırpıldığını bilmeyi gerektiriyor, PreviewView'ın
+    // FILL_CENTER'ı bu hesabın bilinen tarafı (bkz. ui/form/PoseOverlay.kt).
+    implementation(libs.androidx.camera.core)
+    implementation(libs.androidx.camera.camera2)
+    implementation(libs.androidx.camera.lifecycle)
+    implementation(libs.androidx.camera.view)
+    // Poz algılama cihazda koşar, görüntü hiçbir yere gitmez (karar 55).
+    implementation(libs.mlkit.pose.detection)
     coreLibraryDesugaring(libs.desugar.jdk.libs)
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)

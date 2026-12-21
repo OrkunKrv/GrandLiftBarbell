@@ -284,6 +284,14 @@
     <string name="exercise_video_too_large">This video is larger than 200 MB. Pick a shorter clip.</string>
     <string name="exercise_video_failed">The video could not be read. Try picking it again.</string>
     <string name="exercise_video_fullscreen">Play fullscreen</string>
+
+    <!-- Form analizi (Faz 7) -->
+    <string name="form_analysis_open">Check my form</string>
+    <string name="form_analysis_switch_camera">Switch camera</string>
+    <string name="form_analysis_permission_title">Camera access needed</string>
+    <string name="form_analysis_permission_body">Form analysis reads the camera to find your joints. Everything happens on this device — no frame is saved or uploaded.</string>
+    <string name="form_analysis_permission_grant">Allow camera</string>
+    <string name="form_analysis_permission_settings">Open settings</string>
     <string name="error_name_required">Enter a name.</string>
     <string name="error_name_exists">An exercise with this name already exists.</string>
     <string name="error_name_taken_deleted">This name belongs to a deleted exercise. Restore it from Deleted or choose another name.</string>

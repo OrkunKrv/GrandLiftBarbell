@@ -1,5 +1,6 @@
 package com.example.grandliftbarbell.ui.exercise.edit
 
+import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
 import android.net.Uri
@@ -46,6 +47,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import androidx.core.net.toUri
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -341,6 +343,22 @@ private fun VideoSection(
         if (recorded && target != null) onVideoPicked(target.toUri())
     }
 
+    val startCapture = {
+        val target = context.newVideoCaptureUri()
+        captureTarget = target.toString()
+        captureVideo.launch(target)
+    }
+
+    // Faz 7'de CAMERA izni manifeste girdi (form analizi ekranı için). İzin tanımlıyken
+    // ACTION_VIDEO_CAPTURE verilmiş olmasını şart koşuyor: izinsiz çağrılırsa SecurityException.
+    // Uygulama kamerayı kendisi açmıyor, yine de izin istemek zorunda.
+    val requestCameraPermission = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission(),
+    ) { granted ->
+        // Reddedilirse sessizce vazgeçiliyor: galeriden seçme hâlâ duruyor, çekim ikinci yol.
+        if (granted) startCapture()
+    }
+
     FormSection(
         title = stringResource(R.string.exercise_video),
         hint = stringResource(R.string.exercise_video_hint),
@@ -381,9 +399,15 @@ private fun VideoSection(
                     if (context.packageManager.hasSystemFeature(PackageManager.FEATURE_CAMERA_ANY)) {
                         OutlinedButton(
                             onClick = {
-                                val target = context.newVideoCaptureUri()
-                                captureTarget = target.toString()
-                                captureVideo.launch(target)
+                                val granted = ContextCompat.checkSelfPermission(
+                                    context,
+                                    Manifest.permission.CAMERA,
+                                ) == PackageManager.PERMISSION_GRANTED
+                                if (granted) {
+                                    startCapture()
+                                } else {
+                                    requestCameraPermission.launch(Manifest.permission.CAMERA)
+                                }
                             },
                             shape = MaterialTheme.shapes.small,
                         ) {
