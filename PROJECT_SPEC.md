@@ -7,8 +7,7 @@
 
 Kullanıcının antrenmanlarını kaydedip takip edebildiği bir Android spor uygulaması.
 Referans uygulama: **Hevy**. Temel fikir aynı: hızlı antrenman kaydı, hareket kütüphanesi,
-geçmiş takibi ve ilerleme görselleştirmesi. Farkımız: kas anatomisi görseli ve yerleşik hareket
-formu animasyonları.
+geçmiş takibi ve ilerleme görselleştirmesi. Farkımız: kas anatomisi görseli.
 
 ## 2. Mevcut Teknik Durum
 
@@ -32,7 +31,7 @@ Frontend iskeleti hazır: tema, navigasyon (alt bar: Ana Sayfa · Antrenman · P
 hesap ekranları (karşılama, kayıt, giriş, parola sıfırlama),
 hareket kütüphanesi (liste, detay, ekle/düzenle, sil, Silinenler), onboarding, Ayarlar,
 rutin oluşturma/düzenleme, aktif antrenman kaydı ve antrenman detayı (görüntüleme, düzenleme, silme).
-Hareket detayında kas haritası ve yerleşik form animasyonu (`ui/exercise/anatomy/FormDemos.kt`) var.
+Hareket detayında kas haritası (`ui/exercise/anatomy/MuscleMap.kt`) var.
 Backend hazır: `data/local/` altında Room şeması, DAO'lar ve beş repository implementasyonu,
 `data/prefs/` altında DataStore ayarları, `di/RoomAppContainer` ile bağlanmış durumda. Veri artık kalıcı.
 
@@ -116,8 +115,6 @@ Not: Veriyi set başına bir satır olarak tutmak (set 1: 60 kg × 10, set 2: 60
 - Hareketin çalıştırdığı kaslar **"Muscle Anatomy" görseli** üzerinde vurgulanır:
   - Ön ve arka vücut görünümü.
   - **Birincil kaslar** (ana çalışan) ve **ikincil kaslar** (yardımcı) farklı renk/yoğunlukta.
-- Hareket formu için **yerleşik animasyon** gösterilir: hareketin adı katalogdaki
-  animasyonlardan birine denk geliyorsa (karar 40).
 
 ### 3.4 Geçmiş ve altıgen (hexagon) grafik
 - İdman yapılan günler kaydedilir ve takvim/liste olarak görüntülenir.
@@ -248,7 +245,7 @@ Metinler koda gömülmeden string kaynaklarından okunur.
 | 2 | Rutin ("Push Day") + antrenman kaydı (set/ağırlık/tekrar) | Tamam |
 | 3 | Kas anatomisi görseli + hareket detay ekranı | Tamam (anatomi görseli hareket detayında) |
 | 4 | Geçmiş + altıgen grafik | Tamam (istatistik, takvim) |
-| 5 | Hareket formu animasyonları | Tamam (yedi temel harekette yerleşik animasyon; kullanıcı videosu kaldırıldı, karar 39) |
+| 5 | Hareket formu görselleri | **Kapsamdan çıktı** (kullanıcı videosu karar 39, yerleşik animasyon karar 40 ile kaldırıldı; hareket formu için ekranda bir şey gösterilmiyor) |
 | 6 | Hesap (giriş/kayıt) | Tamam: ekranlar, sözleşme, Firebase Auth (karar 50), hesap başına veri (karar 52), hesap silme (karar 53) |
 
 ## 8. Alınan Kararlar
@@ -293,12 +290,12 @@ Metinler koda gömülmeden string kaynaklarından okunur.
 | 36 | Anatomi görseli stili | Ön + arka figür yan yana, kaslar aralarında ince boşluk bırakan ayrı parçalar (stilize harita, gerçekçi çizim değil). Birincil kas vurgu renginde, ikincil kas pasif renk ile vurgu arasında, takip edilmeyen kaslar (tibialis, kalça yanı) pasif. Hareket detayında "Hakkında" bölümünün başında, kas etiketlerinin üstünde |
 | 37 | Veri katmanı | Room (şema sürüm 2) + ayarlar için DataStore, manuel DI (`RoomAppContainer`). Kurallar iş mantığında değil mümkün olduğunca şemada: ad benzersizliği unique index, rutin silindiğinde `workouts.routineId` için `ON DELETE SET NULL`, alt tablolar için cascade. Ayrıntı bölüm 4'te |
 | 38 | Sözleşme testi | `ExerciseRepositoryContractTest` hem fake hem Room implementasyonuna uygulanır; iki taraf aynı davranışı vermek zorunda |
-| 39 | Form videosu kaldırıldı | Kullanıcının galeriden video eklemesi **geri alındı**: oynatıcı (Media3/ExoPlayer), dosya deposu, `videoUri` sütunu ve yedekleme istisnaları tamamen kalktı. Yerine hareket detayında yalnız yerleşik form animasyonu (karar 40) duruyor. Şema sürüm 3 sütunu düşürüyor (`AppDatabase.MIGRATION_2_3`): tablo yeniden kurulup satırlar `id`'leriyle kopyalanıyor, kas satırlarının bağı korunuyor |
-| 40 | Yerleşik form animasyonu | Hareketin adı katalogdakilerden birine denk geliyorsa animasyon gösterilir. Eşleşme `exerciseNameKey` ile, yaygın İngilizce/Türkçe yazımlar katalogda; veritabanına hiçbir şey yazılmaz. Eşleşme yoksa hiçbir şey gösterilmez (yanlış hareketi göstermektense boş kalsın) |
-| 41 | Animasyonun çizimi | Yandan görünüş, eklem keyframe'leri (şekil değil eklem yeri saklanır), aradaki kareler interpolasyonla. Çalışan uzuv bir ton açık çizilir. Bar ensede olan harekette (squat) figürün arkasına, ötekilerde önüne çizilir |
-| 42 | Ad önerisi | Yeni hareket formunda ad alanının altında standart hareket adları önerilir (`domain/model/StandardExerciseNames.kt`). Kütüphanede zaten olan adlar önerilmez, dolayısıyla yerleşik hareketler (karar 4) listede çıkmaz; öneri sadece ad alanını doldurur, veritabanına bir şey yazmaz. Liste tek dil (İngilizce), animasyonu olanlar başta; animasyon ada göre eşleştiği için (karar 40) öneri olmadan bulunamıyordu |
+| 39 | Form videosu kaldırıldı | Kullanıcının galeriden video eklemesi **geri alındı**: oynatıcı (Media3/ExoPlayer), dosya deposu, `videoUri` sütunu ve yedekleme istisnaları tamamen kalktı. Yerini alan yerleşik animasyon da sonradan kalktı (karar 40); hareket detayında kas haritası kaldı. Şema sürüm 3 sütunu düşürüyor (`AppDatabase.MIGRATION_2_3`): tablo yeniden kurulup satırlar `id`'leriyle kopyalanıyor, kas satırlarının bağı korunuyor |
+| 40 | Yerleşik form animasyonu kaldırıldı | Hareketin adına göre eşleşen yerleşik form animasyonu da **geri alındı**: çizim (`FormDemo.kt`), katalog (`FormDemos.kt`) ve testi tamamen kalktı. Kullanıcı videosu zaten kaldırılmıştı (karar 39), dolayısıyla hareket formu için ekranda artık hiçbir şey yok; hareket detayında "Hakkında" doğrudan kas haritasıyla başlıyor. Veritabanına hiçbir şey yazmadığı için kaldırmanın şemaya etkisi yok |
+| 41 | Animasyonun çizimi | Karar 40 ile düştü |
+| 42 | Ad önerisi | Yeni hareket formunda ad alanının altında standart hareket adları önerilir (`domain/model/StandardExerciseNames.kt`). Kütüphanede zaten olan adlar önerilmez, dolayısıyla yerleşik hareketler (karar 4) listede çıkmaz; öneri sadece ad alanını doldurur, veritabanına bir şey yazmaz. Liste tek dil (İngilizce): ad kullanıcı verisi, cihaz diline göre değişseydi aynı hareket iki farklı adla kaydedilirdi. Öneri adları standart tutuyor (karar 10) |
 | 43 | Yerleşik hareket korumalı | Uygulamayla gelen hareket (karar 4) **silinemez** ve **adı değiştirilemez**; açıklama, ekipman ve kaslar kullanıcıya açık. Silme koruması sorguda (`isBuiltIn = 0`), arayüzde silme düğmesi hiç çizilmiyor, ad alanı salt okunur. Adın sabit kalması tohumlamanın dayanağı: "eksik mi" sorusu ada göre soruluyor, ad serbest olsaydı aynı hareket bir sonraki açılışta ikinci kez eklenirdi. Katalogdaki açıklama alanı boş: açıklama tek dile çivilenirdi |
-| 44 | Animasyonlar arasında tutarlılık | Hepsi tek kutuda (170×160), tek iskeletle (`Limb`: gövde 33, uyluk/baldır 28, üst kol 22, ön kol 19) ve tek ritimde (3,2 sn; uçlarda duraklama). Figür sağa bakar, zemin ortak. Ekranda genişlik ortak olduğu için ölçek de ortak: figür her harekette aynı boyda. Kutunun kullanılmayan üst bandı kırpılıyor (`FormDemo.viewTop`), yani kart hareketin kapladığı kadar yüksek. Bir hareketin pozu iskeletten saparsa birim testi düşer |
+| 44 | Animasyonlar arasında tutarlılık | Karar 40 ile düştü |
 | 45 | Hesap zorunluluğu ve yöntem | Uygulama hesapsız kullanılamaz; "hesapsız devam et" yok. Yöntem sadece **e-posta + parola** (Google/Apple ile giriş yok). Akış: oturum yoksa hesap ekranları → profil yoksa onboarding → ana uygulama. Hesap ile onboarding ayrı kalır: biri kimliği doğrular, öteki boy/kiloyu sorar |
 | 46 | Oturumu kapatma | Ayarlar'daki "Hesap" bölümünden, onay penceresiyle. Cihazdaki antrenman verisine dokunulmaz; onay metni de bunu söyler |
 | 47 | Hesap varlığını sızdırmama | Girişte "hesap yok" ile "parola yanlış" ayrımı yapılmaz, tek mesaj gösterilir (`INVALID_CREDENTIALS`). Parola sıfırlamada hesap olmasa da başarı döner; onay metni "gönderildi" değil "hesap varsa yoldadır" der. Sözleşmenin maddesi, arayüzün tercihi değil |
@@ -308,7 +305,7 @@ Metinler koda gömülmeden string kaynaklarından okunur.
 | 51 | E-posta doğrulama | **Yok.** Kayıt olan hesap doğrudan içeri girer; e-postanın gerçek olduğu doğrulanmaz. Parola sıfırlama ekranı duruyor ve Firebase'in sıfırlama e-postasına bağlı, ama akış kapsamın kenarında: e-posta şablonu Firebase konsolunda |
 | 52 | Yerel verinin hesaba bağlanması | Her hesabın **kendi veritabanı dosyası**: `grandlift-<uid>.db` (`di/UserData`, `di/RoomAppContainer`). Tablolar ve sorgular hesap kimliği taşımaz, ayrım dosya seviyesinde — şema ve DAO'lar değişmedi. Aynı anda tek dosya açık; yeni hesap gelince öncekininki kapanır. Ayarlar (ağırlık birimi) hesaba değil **cihaza** ait, tek DataStore'da kalır. Profil hesaba ait, dolayısıyla onboarding her hesaba ayrı sorulur |
 | 53 | Hesap silme | Ayarlar'daki Hesap bölümünden, **parola sorarak**. Parola iki işe yarıyor: Firebase hassas işlemler için oturumun yakın zamanda doğrulanmış olmasını şart koşuyor (silmeden hemen önce doğrulanınca `ERROR_REQUIRES_RECENT_LOGIN` duvarına hiç çarpılmıyor) ve yanlışlıkla silmeye "emin misiniz"den daha iyi bir fren oluyor. Sıra: **önce sunucudaki hesap, sonra cihazdaki veri** — tersi olsaydı silme başarısızlığında kullanıcı hem verisini kaybeder hem hesabı yerinde kalırdı. Cihaz tarafında hesabın veritabanı dosyası gider (karar 52). Yerel temizlik container'ın kendi scope'unda koşar: hesap silinir silinmez oturum düşüyor ve işi başlatan ViewModel yok ediliyor |
-| 54 | Kataloğun içeriği | Her kas grubunun **en çok kullanılan beş hareketi** (altı grup, 29 hareket — Deadlift hem sırtta hem bacakta sayılıyor). Göğüs: Bench Press, Incline Bench Press, Dumbbell Bench Press, Chest Fly, Push-Up. Sırt: Deadlift, Barbell Row, Pull-Up, Lat Pulldown, Seated Cable Row. Omuz: Overhead Press, Dumbbell Shoulder Press, Lateral Raise, Rear Delt Fly, Face Pull. Kol: Barbell Curl, Dumbbell Curl, Hammer Curl, Triceps Pushdown, Skull Crusher. Bacak: Squat, Deadlift, Leg Press, Romanian Deadlift, Calf Raise. Core: Plank, Crunch, Hanging Leg Raise, Russian Twist, Cable Crunch. Gruba aidiyet **birincil kasa** göre, çünkü listedeki grup filtresi öyle çalışıyor; `BuiltInExercisesTest` grup başına beşi zorluyor. Animasyonu (karar 40) olan sadece ilk yedisi, kalanlar detayda kas haritasıyla yetinir |
+| 54 | Kataloğun içeriği | Her kas grubunun **en çok kullanılan beş hareketi** (altı grup, 29 hareket — Deadlift hem sırtta hem bacakta sayılıyor). Göğüs: Bench Press, Incline Bench Press, Dumbbell Bench Press, Chest Fly, Push-Up. Sırt: Deadlift, Barbell Row, Pull-Up, Lat Pulldown, Seated Cable Row. Omuz: Overhead Press, Dumbbell Shoulder Press, Lateral Raise, Rear Delt Fly, Face Pull. Kol: Barbell Curl, Dumbbell Curl, Hammer Curl, Triceps Pushdown, Skull Crusher. Bacak: Squat, Deadlift, Leg Press, Romanian Deadlift, Calf Raise. Core: Plank, Crunch, Hanging Leg Raise, Russian Twist, Cable Crunch. Gruba aidiyet **birincil kasa** göre, çünkü listedeki grup filtresi öyle çalışıyor; `BuiltInExercisesTest` grup başına beşi zorluyor |
 
 ## 9. Henüz Netleşmeyenler
 

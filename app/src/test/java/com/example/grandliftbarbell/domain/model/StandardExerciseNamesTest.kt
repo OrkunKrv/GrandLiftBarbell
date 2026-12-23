@@ -20,7 +20,7 @@ class StandardExerciseNamesTest {
 
     @Test
     fun emptyQuerySuggestsTheStartOfTheList() {
-        // Liste animasyonu olan hareketlerle başlıyor: alan boşken onlar görünsün.
+        // Liste kataloğun sırasıyla başlıyor: alan boşken listenin başı görünsün.
         val suggestions = suggestExerciseNames("")
 
         assertEquals(EXERCISE_NAME_SUGGESTION_LIMIT, suggestions.size)

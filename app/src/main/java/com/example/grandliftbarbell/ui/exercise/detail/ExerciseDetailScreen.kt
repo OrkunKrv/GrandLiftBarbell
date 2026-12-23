@@ -50,9 +50,7 @@ import com.example.grandliftbarbell.ui.common.label
 import com.example.grandliftbarbell.ui.common.unitLabel
 import com.example.grandliftbarbell.ui.exercise.MuscleRole
 import com.example.grandliftbarbell.ui.exercise.MuscleTagRow
-import com.example.grandliftbarbell.ui.exercise.anatomy.ExerciseFormDemo
 import com.example.grandliftbarbell.ui.exercise.anatomy.MuscleMap
-import com.example.grandliftbarbell.ui.exercise.anatomy.formDemoFor
 import com.example.grandliftbarbell.ui.exercise.exerciseSubtitle
 import com.example.grandliftbarbell.ui.preview.PreviewData
 import com.example.grandliftbarbell.ui.theme.GrandLiftBarbellTheme
@@ -325,13 +323,6 @@ private fun SessionCard(session: ExerciseSession, exercise: Exercise, unit: Weig
 @Composable
 private fun About(exercise: Exercise) {
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
-        // Hareketin adına karşılık gelen yerleşik form animasyonu; eşleşme yoksa hiçbir şey.
-        val formDemo = remember(exercise.name) { formDemoFor(exercise.name) }
-        if (formDemo != null) {
-            GlCard(modifier = Modifier.fillMaxWidth()) {
-                ExerciseFormDemo(demo = formDemo, modifier = Modifier.padding(Spacing.m))
-            }
-        }
         if (exercise.primaryMuscles.isNotEmpty() || exercise.secondaryMuscles.isNotEmpty()) {
             GlCard(modifier = Modifier.fillMaxWidth()) {
                 MuscleMap(

@@ -5,21 +5,15 @@ package com.example.grandliftbarbell.domain.model
  *
  * Kütüphanenin kendisi değil ([BUILT_IN_EXERCISES] orada): buradan veritabanına hiçbir şey yazılmaz,
  * öneri sadece ad alanını doldurur. Kütüphanede zaten olan ad önerilmediği için yerleşik hareketler
- * listede çıkmaz; geriye kullanıcının kendi ekleyebileceği adlar kalır. İki işe yarıyor:
- * - Adlar standart kalıyor (karar 10), aynı hareket iki farklı adla iki kez açılmıyor.
- * - Yerleşik form animasyonu olan hareketler (karar 40) bulunabiliyor. Animasyon ada göre
- *   eşleştiği için "Bacak Squatı" yazan kullanıcı animasyonu hiç göremezdi.
+ * listede çıkmaz; geriye kullanıcının kendi ekleyebileceği adlar kalır. Tek işe yarıyor: adlar
+ * standart kalıyor (karar 10), aynı hareket iki farklı adla iki kez açılmıyor.
  *
  * Liste tek dil (İngilizce): ad kullanıcı verisi, cihaz diline göre değişirse aynı hareket iki
- * farklı adla kaydedilir. Türkçe yazan kullanıcı animasyonu yine görür, karşılıkları animasyon
- * katalogunda anahtar olarak duruyor.
+ * farklı adla kaydedilir.
  *
- * Sıra kataloğunkiyle aynı (önce animasyonu olanlar, sonra kas grubu sırası). Alan boşken listenin
+ * Sıra kataloğunkiyle aynı (önce temel hareketler, sonra kas grubu sırası). Alan boşken listenin
  * başı öneriliyor ama pratikte ilk sıralar eleniyor: yerleşik hareketlerin hepsi zaten kütüphanede,
  * geriye bu listenin kütüphanede olmayan adları kalıyor.
- *
- * Buradaki yazım animasyon katalogundaki (`FormDemos.kt`) anahtarlarla birebir tutmalı; `FormDemoTest`
- * bunu test ediyor.
  */
 val STANDARD_EXERCISE_NAMES: List<String> = listOf(
     "Bench Press",
@@ -71,7 +65,7 @@ const val EXERCISE_NAME_SUGGESTION_LIMIT = 6
 /**
  * [query] ile eşleşen standart adlar, en iyi eşleşme başta.
  *
- * Yazılan ad boşsa listenin başı (animasyonu olan hareketler) önerilir. Kullanıcının yazdığının
+ * Yazılan ad boşsa listenin başı (temel hareketler) önerilir. Kullanıcının yazdığının
  * birebir aynısı önerilmez; [taken] içindeki anahtarlar da elenir, zaten var olan bir hareketin
  * adını önermek "bu ad kullanılıyor" hatasından başka bir şey vermez.
  */

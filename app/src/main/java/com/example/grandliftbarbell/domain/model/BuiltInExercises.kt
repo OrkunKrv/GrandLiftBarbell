@@ -16,9 +16,9 @@ package com.example.grandliftbarbell.domain.model
  * dayanağı: "eksik mi" sorusu ada göre sorulduğu için ad serbest olsaydı aynı hareket ikinci kez
  * eklenirdi. Diğer alanlar (açıklama, kas, ekipman) kullanıcıya açık.
  *
- * Adların yazımı iki yere daha bağlı, ikisi de testle korunuyor: ad önerileri
- * ([STANDARD_EXERCISE_NAMES]) ve yerleşik form animasyonlarının anahtarları (karar 40). Animasyonu
- * olan yedi hareket bu listede; kalanlar animasyonsuz, hareket detayında kas haritasıyla yetinir.
+ * Adların yazımı bir yere daha bağlı, o da testle korunuyor: ad önerileri
+ * ([STANDARD_EXERCISE_NAMES]); öneri olmadan kullanıcı aynı hareketi başka bir adla ikinci kez
+ * açabilir.
  *
  * Açıklama alanı bilerek boş: açıklama kullanıcı verisi, veritabanına tek dilde yazılırdı ve
  * cihaz dili değişince öyle kalırdı. Kas ve ekipman bilgisi ise dilden bağımsız.

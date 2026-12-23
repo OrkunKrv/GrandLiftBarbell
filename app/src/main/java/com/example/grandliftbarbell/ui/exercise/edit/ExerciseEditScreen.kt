@@ -267,7 +267,7 @@ private val NameError.message: Int
     }
 
 /**
- * Ad alanının altındaki standart ad önerileri. Alan boşken listenin başı (animasyonu olan
+ * Ad alanının altındaki standart ad önerileri. Alan boşken listenin başı (temel
  * hareketler), yazdıkça eşleşenler gelir; dokununca ad alanına yazılır.
  */
 @Composable
