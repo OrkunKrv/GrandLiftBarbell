@@ -7,19 +7,6 @@
          tanımlıyor, burada açıkça yazılması neyin ağa çıktığını görünür kılmak için. -->
     <uses-permission android:name="android.permission.INTERNET" />
 
-    <!-- Form analizi ekranı kameradan canlı görüntü okur (Faz 7). Görüntü cihazdan çıkmaz: poz
-         algılama ML Kit ile yerelde koşar, hiçbir kare kaydedilmez ve yüklenmez (karar 55).
-
-         Bu iznin tanımlanması eski video çekme akışını da etkiledi: CAMERA manifestte yazılıysa
-         ACTION_VIDEO_CAPTURE (ExerciseEditScreen'deki `CaptureVideo`) çağrılmadan önce iznin
-         verilmiş olmasını şart koşuyor, yoksa SecurityException atıyor. O yüzden çekim düğmesi de
-         izin isteyip öyle açıyor. -->
-    <uses-permission android:name="android.permission.CAMERA" />
-
-    <!-- Kamerası olmayan cihaz uygulamayı yine de kurabilsin: kamera iki yerde de isteğe bağlı,
-         yokluğunda ilgili düğme çizilmiyor. -->
-    <uses-feature android:name="android.hardware.camera.any" android:required="false" />
-
     <application
         android:name=".GrandLiftApplication"
         android:allowBackup="true"
@@ -42,19 +29,6 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
-
-        <!-- Kamerayla video çekerken hedef dosyayı kamera uygulamasına verebilmek için.
-             Form analizi ekranı bunu kullanmaz: oradaki kare akışı CameraX'ten doğrudan geliyor,
-             diske hiç uğramıyor. -->
-        <provider
-            android:name="androidx.core.content.FileProvider"
-            android:authorities="${applicationId}.fileprovider"
-            android:exported="false"
-            android:grantUriPermissions="true">
-            <meta-data
-                android:name="android.support.FILE_PROVIDER_PATHS"
-                android:resource="@xml/file_paths" />
-        </provider>
     </application>
 
 </manifest>

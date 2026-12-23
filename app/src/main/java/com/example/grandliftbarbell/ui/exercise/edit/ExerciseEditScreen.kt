@@ -1,8 +1,5 @@
 package com.example.grandliftbarbell.ui.exercise.edit
 
-import android.Manifest
-import android.content.Context
-import android.content.pm.PackageManager
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
@@ -42,14 +39,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.core.content.ContextCompat
-import androidx.core.content.FileProvider
-import androidx.core.net.toUri
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.grandliftbarbell.R
 import com.example.grandliftbarbell.domain.model.Equipment
@@ -61,7 +54,6 @@ import com.example.grandliftbarbell.ui.exercise.MuscleRoleSelector
 import com.example.grandliftbarbell.ui.theme.GrandLiftBarbellTheme
 import com.example.grandliftbarbell.ui.theme.GrandLiftTheme
 import com.example.grandliftbarbell.ui.theme.Spacing
-import java.io.File
 
 @Composable
 fun ExerciseEditRoute(
@@ -318,7 +310,7 @@ private val VideoError.message: Int
     }
 
 /**
- * Form videosu: galeriden seçilir ya da kamerayla çekilir. Dosya seçilir seçilmez uygulamanın kendi
+ * Form videosu: galeriden seçilir. Dosya seçilir seçilmez uygulamanın kendi
  * alanına kopyalanır (bkz. [com.example.grandliftbarbell.data.media.ExerciseVideoStore]).
  */
 @Composable
@@ -327,36 +319,10 @@ private fun VideoSection(
     onVideoPicked: (Uri) -> Unit,
     onVideoRemove: () -> Unit,
 ) {
-    val context = LocalContext.current
     val preview = state.videoPreview
 
     val pickVideo = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         if (uri != null) onVideoPicked(uri)
-    }
-
-    // Kamera uygulaması videoyu bu dosyaya yazar; sonuç dönünce depoya kopyalanır.
-    // Process ölümünden sonra sonuç gelebileceği için hedef adres rememberSaveable'da.
-    var captureTarget by rememberSaveable { mutableStateOf<String?>(null) }
-    val captureVideo = rememberLauncherForActivityResult(ActivityResultContracts.CaptureVideo()) { recorded ->
-        val target = captureTarget
-        captureTarget = null
-        if (recorded && target != null) onVideoPicked(target.toUri())
-    }
-
-    val startCapture = {
-        val target = context.newVideoCaptureUri()
-        captureTarget = target.toString()
-        captureVideo.launch(target)
-    }
-
-    // Faz 7'de CAMERA izni manifeste girdi (form analizi ekranı için). İzin tanımlıyken
-    // ACTION_VIDEO_CAPTURE verilmiş olmasını şart koşuyor: izinsiz çağrılırsa SecurityException.
-    // Uygulama kamerayı kendisi açmıyor, yine de izin istemek zorunda.
-    val requestCameraPermission = rememberLauncherForActivityResult(
-        ActivityResultContracts.RequestPermission(),
-    ) { granted ->
-        // Reddedilirse sessizce vazgeçiliyor: galeriden seçme hâlâ duruyor, çekim ikinci yol.
-        if (granted) startCapture()
     }
 
     FormSection(
@@ -396,24 +362,6 @@ private fun VideoSection(
                             ),
                         )
                     }
-                    if (context.packageManager.hasSystemFeature(PackageManager.FEATURE_CAMERA_ANY)) {
-                        OutlinedButton(
-                            onClick = {
-                                val granted = ContextCompat.checkSelfPermission(
-                                    context,
-                                    Manifest.permission.CAMERA,
-                                ) == PackageManager.PERMISSION_GRANTED
-                                if (granted) {
-                                    startCapture()
-                                } else {
-                                    requestCameraPermission.launch(Manifest.permission.CAMERA)
-                                }
-                            },
-                            shape = MaterialTheme.shapes.small,
-                        ) {
-                            Text(stringResource(R.string.exercise_video_record))
-                        }
-                    }
                     if (preview != null) {
                         TextButton(onClick = onVideoRemove) {
                             Text(stringResource(R.string.exercise_video_remove))
@@ -423,19 +371,6 @@ private fun VideoSection(
             }
         }
     }
-}
-
-/**
- * Kamera çekimi için önbellekte boş bir hedef dosya. Önceki çekimlerin artıkları burada temizlenir:
- * kopyalama bittikten sonra geçici dosyanın silinmesini beklemek yerine bir sonraki çekimde siliyoruz.
- */
-private fun Context.newVideoCaptureUri(): Uri {
-    val directory = File(cacheDir, "video_capture").apply {
-        mkdirs()
-        listFiles()?.forEach { it.delete() }
-    }
-    val file = File(directory, "capture.mp4")
-    return FileProvider.getUriForFile(this, "$packageName.fileprovider", file)
 }
 
 /**

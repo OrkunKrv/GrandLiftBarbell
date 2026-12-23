@@ -37,12 +37,6 @@ object Routes {
     }
     @Serializable data object DeletedExercises
 
-    /**
-     * Form analizi kamera ekranı (Faz 7). Hareket detayından açılır; hangi hareketin analiz
-     * edileceğini [exerciseId] söylüyor — ileride kurallar harekete göre seçilecek.
-     */
-    @Serializable data class FormAnalysis(val exerciseId: Long)
-
     /** Çoklu hareket seçici. Sonucu çağıran ekrana `PICKED_EXERCISES_KEY` ile döner. */
     @Serializable data object ExercisePicker
 

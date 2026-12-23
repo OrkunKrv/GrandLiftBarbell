@@ -7,8 +7,8 @@
 
 Kullanıcının antrenmanlarını kaydedip takip edebildiği bir Android spor uygulaması.
 Referans uygulama: **Hevy**. Temel fikir aynı: hızlı antrenman kaydı, hareket kütüphanesi,
-geçmiş takibi ve ilerleme görselleştirmesi. Farkımız: kas anatomisi görseli ve (son aşamada)
-kamera ile hareket formu değerlendirmesi.
+geçmiş takibi ve ilerleme görselleştirmesi. Farkımız: kas anatomisi görseli ve hareket formu
+videoları.
 
 ## 2. Mevcut Teknik Durum
 
@@ -25,8 +25,6 @@ kamera ile hareket formu değerlendirmesi.
 | Veritabanı | Room 2.8.5 (+ KSP 2.2.10-2.0.2), şema sürüm 2 |
 | Ayarlar | DataStore Preferences 1.3.0 |
 | Video | Media3 / ExoPlayer 1.11.1 (hareket formu videosu) |
-| Kamera | CameraX 1.7.0 (form analizi önizlemesi ve kare akışı) |
-| Poz algılama | ML Kit Pose Detection 18.0.0-beta5, cihazda (karar 56) |
 | Test | JUnit4 + coroutines-test; Room/DataStore testleri Robolectric 4.18.1 ile JVM'de koşar |
 | Depo | https://github.com/OrkunKrv/GrandLiftBarbell (private, `main`) |
 
@@ -120,7 +118,7 @@ Not: Veriyi set başına bir satır olarak tutmak (set 1: 60 kg × 10, set 2: 60
 - Hareketin çalıştırdığı kaslar **"Muscle Anatomy" görseli** üzerinde vurgulanır:
   - Ön ve arka vücut görünümü.
   - **Birincil kaslar** (ana çalışan) ve **ikincil kaslar** (yardımcı) farklı renk/yoğunlukta.
-- Hareket formu için **video**: kullanıcı galeriden seçer ya da kamerayla çeker, hareket detayında
+- Hareket formu için **video**: kullanıcı galeriden seçer, hareket detayında
   oynar (karar 39).
 - Videosu olmayan harekette **yerleşik form animasyonu** gösterilir: hareketin adı katalogdaki
   animasyonlardan birine denk geliyorsa (karar 40).
@@ -133,31 +131,6 @@ Not: Veriyi set başına bir satır olarak tutmak (set 1: 60 kg × 10, set 2: 60
 - Yoğunluk **hacme** göre hesaplanır: `set × tekrar × ağırlık` (ağırlık hesapta her zaman kg).
   Birincil kas tam ağırlık, ikincil kas kısmi ağırlık (başlangıç önerisi 0.5) alır.
   Bölge toplamları 0–100 arası normalize edilir (en yüksek bölge = 100).
-
-### 3.5 Kamera ile form analizi — EN SON
-- Kamera ile kullanıcının hareketi izlenir, form değerlendirilir.
-- Yaklaşım karara bağlandı: **CameraX + ML Kit Pose Detection** (karar 56), eklem açıları
-  çıkarılıp hareket bazlı kurallarla (örn. squat'ta diz/kalça açısı) değerlendirilecek.
-- Görüntü cihazda işlenir, hiçbir yere yüklenmez (karar 55). Kamera izni eski video çekme akışını
-  da etkiledi (karar 57).
-
-Faz kendi içinde dört adıma bölündü, çünkü "boru tesisatı" ile "form hakkında hüküm vermek" çok
-farklı zorlukta işler: ilki bilinen bir yol, ikincisi açık uçlu.
-
-| Adım | İçerik | Durum |
-|---|---|---|
-| 7a | CAMERA izni (+ eski çekim akışının onarımı), CameraX önizleme ekranı | Tamam |
-| 7b | ML Kit poz algılama + önizlemenin üstüne canlı iskelet çizimi | Tamam |
-| 7c | Tekrar sayma (squat): diz açısıyla aşağı/yukarı durum makinesi | Bekliyor |
-| 7d | Hareket bazlı form kuralları + telefon yerleşim rehberi | Bekliyor |
-
-7a/7b'nin bitmiş hâli **hiçbir hüküm vermiyor**: kameradan gelen görüntünün üstüne bulunan iskelet
-çiziliyor, o kadar. İskeletin kadrajla hizalı durduğunu gözle doğrulamak 7c ve 7d'nin dayanağı —
-hizalama yanlışsa ölçülecek her açı da yanlış olur.
-
-Kod: `ui/form/` (`PoseFrame` modeli, `PoseAnalyzer` ML Kit köprüsü, `PoseOverlay` çizim,
-`FormAnalysisScreen` izin + kamera). Hareket detayındaki "Formumu incele" düğmesinden açılıyor.
-`PoseFrame` ML Kit tiplerinden bağımsız: kurallar ona bakacak, kütüphaneye değil.
 
 ## 4. Veri Modeli
 
@@ -237,7 +210,6 @@ değiştirmek kurulu uygulamalarda çökmeye yol açar.
   her kas bölgesi ayrı Compose `Path` olarak çizilip birincil/ikincil role göre renklendirilir.
 - **Altıgen grafik:** Compose `Canvas` ile özel çizim (6 eksen radar) — harici kütüphane gerekmez.
 - **Video:** Media3 / ExoPlayer.
-- **Form analizi:** CameraX + ML Kit Pose Detection, cihazda (karar 56).
 
 Paket yapısı (`com.example.grandliftbarbell` altında):
 ```
@@ -253,7 +225,6 @@ ui/
   auth/      // karşılama, giriş, kayıt, parola sıfırlama + marka işareti (kendi NavHost'u)
   workout/   // rutin ve antrenman kaydı ekranları
   exercise/  // hareket listesi, detay, CRUD
-  form/      // form analizi: kamera ekranı, poz modeli, iskelet çizimi (Faz 7)
   history/   // geçmiş, altıgen grafik
   anatomy/   // kas anatomisi bileşeni
   theme/
@@ -272,7 +243,6 @@ Metinler koda gömülmeden string kaynaklarından okunur.
 5. **Hareket detayı:** kişinin bu hareketteki performansı: grafik, kişisel rekorlar, geçmiş setler (tarih, kilo × tekrar). Altta kaslar, açıklama, anatomi görseli ve video.
 6. **Geçmiş:** geçmiş antrenmanlar, takvim.
 7. **İstatistik:** altıgen grafik, dönem seçici.
-8. **(En son)** Form analizi kamera ekranı.
 
 ## 7. Yol Haritası
 
@@ -285,7 +255,6 @@ Metinler koda gömülmeden string kaynaklarından okunur.
 | 4 | Geçmiş + altıgen grafik | Tamam (istatistik, takvim) |
 | 5 | Hareket formu videoları | Tamam (kullanıcı videosu + yedi temel harekette yerleşik animasyon) |
 | 6 | Hesap (giriş/kayıt) | Tamam: ekranlar, sözleşme, Firebase Auth (karar 50), hesap başına veri (karar 52), hesap silme (karar 53) |
-| 7 | Kamera ile form analizi | Sürüyor: kamera ekranı + canlı iskelet hazır (7a, 7b); tekrar sayma ve form kuralları bekliyor (bkz. 3.5) |
 
 ## 8. Alınan Kararlar
 
@@ -329,7 +298,7 @@ Metinler koda gömülmeden string kaynaklarından okunur.
 | 36 | Anatomi görseli stili | Ön + arka figür yan yana, kaslar aralarında ince boşluk bırakan ayrı parçalar (stilize harita, gerçekçi çizim değil). Birincil kas vurgu renginde, ikincil kas pasif renk ile vurgu arasında, takip edilmeyen kaslar (tibialis, kalça yanı) pasif. Hareket detayında "Hakkında" bölümünün başında, kas etiketlerinin üstünde |
 | 37 | Veri katmanı | Room (şema sürüm 2) + ayarlar için DataStore, manuel DI (`RoomAppContainer`). Kurallar iş mantığında değil mümkün olduğunca şemada: ad benzersizliği unique index, rutin silindiğinde `workouts.routineId` için `ON DELETE SET NULL`, alt tablolar için cascade. Ayrıntı bölüm 4'te |
 | 38 | Sözleşme testi | `ExerciseRepositoryContractTest` hem fake hem Room implementasyonuna uygulanır; iki taraf aynı davranışı vermek zorunda |
-| 39 | Form videosu | Hareket düzenleme formundan galeriden seçilir ya da kamerayla çekilir. Dosya hemen uygulamanın alanına kopyalanır, veritabanında `local:<dosyaAdı>` jetonu durur (seçicinin `content://` izni kalıcı değil). Detayda sessiz ve döngüde oynar, dokununca sesli tam ekran. Videolar bulut yedeğine girmez (kota) |
+| 39 | Form videosu | Hareket düzenleme formundan galeriden seçilir. Dosya hemen uygulamanın alanına kopyalanır, veritabanında `local:<dosyaAdı>` jetonu durur (seçicinin `content://` izni kalıcı değil). Detayda sessiz ve döngüde oynar, dokununca sesli tam ekran. Videolar bulut yedeğine girmez (kota) |
 | 40 | Yerleşik form animasyonu | Videosu olmayan harekette, adı katalogdakilerden birine denk geliyorsa animasyon gösterilir. Eşleşme `exerciseNameKey` ile, yaygın İngilizce/Türkçe yazımlar katalogda; veritabanına hiçbir şey yazılmaz. Eşleşme yoksa hiçbir şey gösterilmez (yanlış hareketi göstermektense boş kalsın) |
 | 41 | Animasyonun çizimi | Yandan görünüş, eklem keyframe'leri (şekil değil eklem yeri saklanır), aradaki kareler interpolasyonla. Çalışan uzuv bir ton açık çizilir. Bar ensede olan harekette (squat) figürün arkasına, ötekilerde önüne çizilir |
 | 42 | Ad önerisi | Yeni hareket formunda ad alanının altında standart hareket adları önerilir (`domain/model/StandardExerciseNames.kt`). Kütüphanede zaten olan adlar önerilmez, dolayısıyla yerleşik hareketler (karar 4) listede çıkmaz; öneri sadece ad alanını doldurur, veritabanına bir şey yazmaz. Liste tek dil (İngilizce), animasyonu olanlar başta; animasyon ada göre eşleştiği için (karar 40) öneri olmadan bulunamıyordu |
@@ -345,9 +314,6 @@ Metinler koda gömülmeden string kaynaklarından okunur.
 | 52 | Yerel verinin hesaba bağlanması | Her hesabın **kendi veritabanı dosyası**: `grandlift-<uid>.db` (`di/UserData`, `di/RoomAppContainer`). Tablolar ve sorgular hesap kimliği taşımaz, ayrım dosya seviyesinde — şema ve DAO'lar değişmedi. Videolar da hesap başına ayrı klasörde, yoksa bir hesabın açılış temizliği ötekinin dosyalarını silerdi. Aynı anda tek dosya açık; yeni hesap gelince öncekininki kapanır. Ayarlar (ağırlık birimi) hesaba değil **cihaza** ait, tek DataStore'da kalır. Profil hesaba ait, dolayısıyla onboarding her hesaba ayrı sorulur |
 | 53 | Hesap silme | Ayarlar'daki Hesap bölümünden, **parola sorarak**. Parola iki işe yarıyor: Firebase hassas işlemler için oturumun yakın zamanda doğrulanmış olmasını şart koşuyor (silmeden hemen önce doğrulanınca `ERROR_REQUIRES_RECENT_LOGIN` duvarına hiç çarpılmıyor) ve yanlışlıkla silmeye "emin misiniz"den daha iyi bir fren oluyor. Sıra: **önce sunucudaki hesap, sonra cihazdaki veri** — tersi olsaydı silme başarısızlığında kullanıcı hem verisini kaybeder hem hesabı yerinde kalırdı. Cihaz tarafında hesabın veritabanı dosyası ve video klasörü gider (karar 52). Yerel temizlik container'ın kendi scope'unda koşar: hesap silinir silinmez oturum düşüyor ve işi başlatan ViewModel yok ediliyor |
 | 54 | Kataloğun içeriği | Her kas grubunun **en çok kullanılan beş hareketi** (altı grup, 29 hareket — Deadlift hem sırtta hem bacakta sayılıyor). Göğüs: Bench Press, Incline Bench Press, Dumbbell Bench Press, Chest Fly, Push-Up. Sırt: Deadlift, Barbell Row, Pull-Up, Lat Pulldown, Seated Cable Row. Omuz: Overhead Press, Dumbbell Shoulder Press, Lateral Raise, Rear Delt Fly, Face Pull. Kol: Barbell Curl, Dumbbell Curl, Hammer Curl, Triceps Pushdown, Skull Crusher. Bacak: Squat, Deadlift, Leg Press, Romanian Deadlift, Calf Raise. Core: Plank, Crunch, Hanging Leg Raise, Russian Twist, Cable Crunch. Gruba aidiyet **birincil kasa** göre, çünkü listedeki grup filtresi öyle çalışıyor; `BuiltInExercisesTest` grup başına beşi zorluyor. Animasyonu (karar 40) olan sadece ilk yedisi, kalanlar detayda kas haritasıyla yetinir |
-| 55 | Form analizinde gizlilik | Kameradan gelen kareler **cihazdan çıkmaz**: poz algılama ML Kit ile uygulamanın içinde koşuyor, hiçbir kare diske yazılmıyor ve hiçbir yere gönderilmiyor. Elde kalan tek şey eklem koordinatları, o da sadece bellekte — veritabanına da girmiyor. İzin ekranındaki metin bunu açıkça söylüyor, çünkü "kamera izni" isteyen bir uygulamada kullanıcının ilk sorusu bu |
-| 56 | Poz algılayıcısı | **ML Kit Pose Detection** (`com.google.mlkit:pose-detection`), MediaPipe değil: CameraX'in `ImageAnalysis`'ine doğrudan takılıyor, native build ayarı istemiyor. Bedeli **paket boyutu**: çıkarım motoru (`libxeno_native.so`) ABI başına ~16–22 MB, modeller ~6 MB, yani universal APK'ya ~83 MB ekliyor. Play tarafında App Bundle cihaza tek ABI indirdiği için gerçek maliyet ~27 MB. Unbundled (Play Services) sürümü **yok** — yüz ve barkod algılamanın var, pozun yok — yani model uygulamayla gitmek zorunda. MediaPipe'ın 3B world landmark'ları derinlik sorununu daha iyi çözüyor; kurallar (7d) 2B'nin yetmediğini gösterirse geçiş o zaman tartışılır |
-| 57 | Kamera izni eski çekim akışını da bağladı | CAMERA manifestte tanımlıyken `ACTION_VIDEO_CAPTURE` iznin **verilmiş** olmasını şart koşuyor (izinsiz çağrılırsa `SecurityException`), uygulama kamerayı kendisi açmasa bile. Faz 7 izni eklediği için hareket düzenleme formundaki "Kamerayla çek" düğmesi de artık önce izin istiyor (`ExerciseEditScreen`). Reddedilirse sessizce vazgeçiliyor: galeriden seçmek duruyor, çekim zaten ikinci yoldu |
 
 ## 9. Henüz Netleşmeyenler
 
@@ -376,24 +342,3 @@ Backend tarafında ileride ele alınacaklar (bloklayıcı değil):
   yerleşik say" adımı eklenebilir.
 - **Devam eden antrenman** hâlâ sadece ViewModel'de (karar 16). Uygulama arada kapanırsa kayıp;
   istenirse ayrı bir "taslak antrenman" tablosu eklenebilir.
-
-Form analizi tarafında bekleyenler (7a/7b kapandı, bkz. 3.5):
-
-- **Kamera açısına bağımlılık — asıl risk.** 2B pozun derinliği yok: squat'ta kalça ve diz açısı
-  ancak **tam yandan** doğru ölçülür, kullanıcı telefonu çapraz koyarsa açı yanlış çıkar ve
-  uygulama olmayan bir hataya "sırtın bükülmüş" der. Yanlış uyarı, uyarı vermemekten kötü — karar
-  40'taki duruşun (yanlış göstermektense boş kalsın) burada da geçerli olması lazım. 7d'den önce
-  kapanması gereken soru: kadrajı doğrulayıp (ör. omuz genişliği / kalça genişliği oranından yan
-  duruş çıkarımı) açı uygun değilse hüküm vermemek mi, yoksa kullanıcıyı yerleşim rehberiyle doğru
-  açıya zorlamak mı.
-- **Paket boyutu.** ML Kit'in çıkarım motoru ve modelleri universal APK'ya ~83 MB ekliyor
-  (karar 56). App Bundle cihaza tek ABI indirdiği için gerçek maliyet ~27 MB, ama yayına çıkmadan
-  önce ölçülmeli. Emülatör ABI'leri (`x86`, `x86_64`) yayın için `abiFilters` ile elenebilir;
-  henüz yapılmadı çünkü bu haliyle emülatörde denemek gerekiyor.
-- **Hangi hareketler analiz edilecek.** Şu an ekran her harekette açılıyor ve iskeleti çiziyor.
-  Kural yazıldıkça kuralı olmayan harekette analizin hiç açılmaması gerekecek; eşleşme yerleşik
-  form animasyonlarındaki gibi `exerciseNameKey` üzerinden olmalı (karar 40 ile aynı desen), yoksa
-  iki ayrı katalog bakımı çıkar.
-- **Performans ölçülmedi.** `STREAM_MODE` ve `KEEP_ONLY_LATEST` ile akış düşük uçlu cihazda kaç
-  kare/saniye tutuyor, pil ne kadar gidiyor — gerçek cihazda bakılacak. Gerekirse `pose-detection`
-  yerine daha hafif ayar ya da analiz çözünürlüğünün düşürülmesi gündeme gelir.

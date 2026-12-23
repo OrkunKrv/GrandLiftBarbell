@@ -173,34 +173,6 @@ Her maddenin amacı yanında yazıyor; bir şey patlarsa nereye bakılacağı be
     Pull-Up, Push-Up) detayında **yerleşik animasyon** çıkmalı; kalan yirmi iki harekette "Hakkında"
     doğrudan kas haritasıyla başlamalı. *Karar 40: animasyon ada göre eşleşiyor, olmayınca boş kalır.*
 
-### P — Form analizi (kamera)
-
-> Emülatörde de denenebilir ama kamera görüntüsü sahte olduğu için iskelet çıkmaz; hizalamayı
-> görmek için **gerçek cihaz** gerekiyor. Emülatörde izin akışı ve ekranın açılması test edilebilir.
-
-60. Herhangi bir hareketin detayını aç → "Hakkında" bölümünde, video/animasyonun altında
-    **"Formumu incele"** düğmesi olmalı.
-61. Düğmeye bas → sistem **kamera izni** sorsun. **Reddet** → ekranda "Kamera izni gerekiyor"
-    açıklaması ve **"Ayarları aç"** düğmesi kalmalı; kamera açılmamalı.
-62. "Ayarları aç" → sistem ayarlarından izni ver, geri dön → **önizleme kendiliğinden açılmalı**
-    (ekran öne gelince izin yeniden kontrol ediliyor).
-63. Kadraja gir → gövdenin üstüne **mavi iskelet** çizilmeli. *Asıl bakılacak şey:* eklemler
-    görüntüdeki gerçek eklemlerin **üstünde** durmalı, kaymış olmamalı. Telefonu dik/yatık çevirerek
-    de bak — kadrajın kırpıldığı her iki durumda da hizalı kalmalı. *Hizalama `poseCropTransform`
-    ile hesaplanıyor; `PoseOverlayTest` matematiği, bu adım gerçekle eşleşmesini sınıyor.*
-64. **Ön kameraya geçir** (üst bardaki ikon) → görüntü aynalanır; iskelet de aynalanmalı, yani hâlâ
-    eklemlerin üstünde durmalı. *Aynalama `PoseAnalyzer` içinde çözülüyor; yanlış olsaydı iskelet
-    gövdenin yatay ayna görüntüsünde çıkardı.*
-65. Kadrajdan tamamen çık → iskelet kaybolmalı. Yarı gir (ör. sadece üst gövde) → kadrajda olmayan
-    bacaklar **çizilmemeli**. *Düşük güvenli eklemler eleniyor (`MIN_JOINT_CONFIDENCE`).*
-66. Ekran açıkken bir süre dokunma → **ekran sönmemeli** (analiz sırasında kullanıcı telefona
-    dokunmuyor). Geri çık → ekran normal sönme davranışına dönmeli.
-67. Geri çıkıp tekrar gir, birkaç kez → her seferinde önizleme açılmalı. *Kamera her çıkışta
-    serbest bırakılıyor; bırakılmasaydı ikinci açılışta önizleme siyah kalırdı.*
-68. Analiz ekranındayken **uygulamayı arka plana al** → kamera kapanmalı (cihazın kamera göstergesi
-    sönmeli); öne alınca geri gelmeli.
-69. Silinmiş bir hareketin detayını aç (Silinenler'den) → "Formumu incele" düğmesi **olmamalı**.
-
 ## 4. Hata değil, bilinçli davranışlar
 
 - **Uygulama kapanınca oturum düşer, açtığın hesap kaybolur.** Hesapların backend'i henüz yok;
@@ -213,12 +185,6 @@ Her maddenin amacı yanında yazıyor; bir şey patlarsa nereye bakılacağı be
   olduğunu sızdırmamak için ayrım bilerek yapılmıyor.
 - **Antrenman ortasında uygulama öldürülürse o antrenman kaybolur.** Karar 16: devam eden antrenman
   ViewModel'de tutuluyor, diske yazılmıyor.
-- **Video çekmek artık kamera izni soruyor.** Çekim hâlâ `ACTION_VIDEO_CAPTURE` ile kameranın kendi
-  uygulamasında yapılıyor ama Faz 7 CAMERA iznini manifeste ekledi; izin tanımlıyken sistem bu
-  intent için iznin verilmiş olmasını şart koşuyor (karar 57). İzni reddedersen çekim düğmesi hiçbir
-  şey yapmaz — galeriden seçmek çalışmaya devam eder.
-- **Form analizi hiçbir hüküm vermiyor.** Ekran şu an sadece iskeleti çiziyor; "formun bozuk" ya da
-  "tekrar sayısı" gibi bir çıktı yok. Tekrar sayma ve form kuralları 7c/7d (PROJECT_SPEC 3.5).
 - **Şema değişirse** uygulama açılışta "Room cannot verify the data integrity" ile patlar. Migration
   henüz yok; geliştirme sırasında çözüm `adb shell pm clear` veya uygulamayı kaldırıp kurmak.
   Yayına çıktıktan sonra her şema değişikliği `Migration` + testi gerektirir.

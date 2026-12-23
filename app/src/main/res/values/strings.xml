@@ -274,9 +274,8 @@
     <string name="exercise_muscles_hint">Tap once for primary, twice for secondary.</string>
     <string name="exercise_description_hint">Setup, movement, cues</string>
     <string name="exercise_video">Form video</string>
-    <string name="exercise_video_hint">Record your own set or pick a clip from your gallery.</string>
+    <string name="exercise_video_hint">Pick a clip of your own set from your gallery.</string>
     <string name="exercise_video_pick">Pick from gallery</string>
-    <string name="exercise_video_record">Record</string>
     <string name="exercise_video_replace">Replace</string>
     <string name="exercise_video_remove">Remove</string>
     <string name="exercise_video_copying">Adding video…</string>
@@ -286,12 +285,6 @@
     <string name="exercise_video_fullscreen">Play fullscreen</string>
 
     <!-- Form analizi (Faz 7) -->
-    <string name="form_analysis_open">Check my form</string>
-    <string name="form_analysis_switch_camera">Switch camera</string>
-    <string name="form_analysis_permission_title">Camera access needed</string>
-    <string name="form_analysis_permission_body">Form analysis reads the camera to find your joints. Everything happens on this device — no frame is saved or uploaded.</string>
-    <string name="form_analysis_permission_grant">Allow camera</string>
-    <string name="form_analysis_permission_settings">Open settings</string>
     <string name="error_name_required">Enter a name.</string>
     <string name="error_name_exists">An exercise with this name already exists.</string>
     <string name="error_name_taken_deleted">This name belongs to a deleted exercise. Restore it from Deleted or choose another name.</string>

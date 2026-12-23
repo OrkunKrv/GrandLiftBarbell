@@ -47,7 +47,6 @@ import com.example.grandliftbarbell.ui.exercise.edit.ExerciseEditRoute
 import com.example.grandliftbarbell.ui.exercise.list.ExerciseListRoute
 import com.example.grandliftbarbell.ui.exercise.picker.ExercisePickerRoute
 import com.example.grandliftbarbell.ui.exercise.picker.PICKED_EXERCISES_KEY
-import com.example.grandliftbarbell.ui.form.FormAnalysisRoute
 import com.example.grandliftbarbell.ui.home.HomeRoute
 import com.example.grandliftbarbell.ui.navigation.Routes
 import com.example.grandliftbarbell.ui.navigation.TopLevelDestination
@@ -177,11 +176,7 @@ private fun MainApp(navController: NavHostController = rememberNavController()) 
                     onBack = navController::navigateUp,
                     onEdit = { navController.navigate(Routes.ExerciseEdit(it)) },
                     onOpenWorkout = { navController.navigate(Routes.WorkoutDetail(it)) },
-                    onAnalyzeForm = { navController.navigate(Routes.FormAnalysis(it)) },
                 )
-            }
-            composable<Routes.FormAnalysis> {
-                FormAnalysisRoute(onBack = navController::navigateUp)
             }
             composable<Routes.ExerciseEdit> {
                 ExerciseEditRoute(
