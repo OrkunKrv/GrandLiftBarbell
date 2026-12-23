@@ -121,7 +121,7 @@
     <string name="settings_sign_out_body">Antrenmanların bu cihazda kalır. Onlara ulaşmak için tekrar giriş yapman gerekir.</string>
     <string name="settings_delete_account">Hesabı sil</string>
     <string name="settings_delete_account_title">Hesap silinsin mi?</string>
-    <string name="settings_delete_account_body">Hesabın ve bu cihazdaki her şey silinir: antrenmanların, rutinlerin, hareketlerin ve videoların. Geri alınamaz. Onaylamak için parolanı gir.</string>
+    <string name="settings_delete_account_body">Hesabın ve bu cihazdaki her şey silinir: antrenmanların, rutinlerin ve hareketlerin. Geri alınamaz. Onaylamak için parolanı gir.</string>
     <string name="settings_delete_account_confirm">Kalıcı olarak sil</string>
     <string name="error_height_range">%1$d ile %2$d cm arasında bir boy gir.</string>
     <string name="error_weight_range">%1$d ile %2$d %3$s arasında bir kilo gir.</string>
@@ -269,16 +269,6 @@
     <string name="exercise_muscles">Çalışan kaslar</string>
     <string name="exercise_muscles_hint">Bir dokunuş birincil, iki dokunuş ikincil.</string>
     <string name="exercise_description_hint">Başlangıç pozisyonu, hareket, ipuçları</string>
-    <string name="exercise_video">Form videosu</string>
-    <string name="exercise_video_hint">Kendi setinin videosunu galerinden seç.</string>
-    <string name="exercise_video_pick">Galeriden seç</string>
-    <string name="exercise_video_replace">Değiştir</string>
-    <string name="exercise_video_remove">Kaldır</string>
-    <string name="exercise_video_copying">Video ekleniyor…</string>
-    <string name="exercise_video_error_title">Video eklenmedi</string>
-    <string name="exercise_video_too_large">Bu video 200 MB\'den büyük. Daha kısa bir video seç.</string>
-    <string name="exercise_video_failed">Video okunamadı. Tekrar seçmeyi dene.</string>
-    <string name="exercise_video_fullscreen">Tam ekran oynat</string>
 
     <!-- Form analizi (Faz 7) -->
     <string name="error_name_required">Bir ad gir.</string>

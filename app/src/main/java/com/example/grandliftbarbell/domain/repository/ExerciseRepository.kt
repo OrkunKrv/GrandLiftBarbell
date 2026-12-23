@@ -14,7 +14,7 @@ import kotlinx.coroutines.flow.Flow
  * - Kaydedilen ad `trim()` edilmiş haliyle saklanır.
  * - Bir kas hem birincil hem ikincil olamaz; çakışırsa birincil kabul edilir.
  * - **Yerleşik hareket** ([Exercise.isBuiltIn], karar 4) uygulamayla gelir: silinemez ve adı
- *   değiştirilemez. Öteki alanları (açıklama, ekipman, kaslar, video) normal şekilde güncellenir.
+ *   değiştirilemez. Öteki alanları (açıklama, ekipman, kaslar) normal şekilde güncellenir.
  *   Yerleşik kayıt bu arayüzden **oluşturulamaz**; onu veritabanının tohumlaması yazar.
  *
  * Flow'lar veri değiştikçe yeni değer yayar. Listeler ada göre (büyük/küçük harf duyarsız) sıralıdır.

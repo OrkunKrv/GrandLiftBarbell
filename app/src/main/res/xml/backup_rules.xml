@@ -2,9 +2,4 @@
    API 31 öncesi için yedekleme kuralları. API 31+ data_extraction_rules.xml kullanır;
    bir kural eklerken iki dosyayı birlikte düşünmek gerekir.
 -->
-<full-backup-content>
-    <!-- Hareket videoları buluta yedeklenmez: auto backup kotası 25 MB, tek bir video onu aşar ve
-         kota aşılınca Room veritabanı dahil yedeğin tamamı düşer. Dosyalar kullanıcının kendi
-         videoları, cihazında zaten duruyor; yedekten dönen kayıtta video bölümü gösterilmez. -->
-    <exclude domain="file" path="exercise_videos" />
-</full-backup-content>
+<full-backup-content />

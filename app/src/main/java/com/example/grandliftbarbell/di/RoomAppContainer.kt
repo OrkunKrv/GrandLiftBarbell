@@ -10,7 +10,6 @@ import com.example.grandliftbarbell.data.local.RoomExerciseRepository
 import com.example.grandliftbarbell.data.local.RoomRoutineRepository
 import com.example.grandliftbarbell.data.local.RoomUserProfileRepository
 import com.example.grandliftbarbell.data.local.RoomWorkoutRepository
-import com.example.grandliftbarbell.data.media.ExerciseVideoStore
 import com.example.grandliftbarbell.data.prefs.DataStoreSettingsRepository
 import com.example.grandliftbarbell.domain.model.AuthError
 import com.example.grandliftbarbell.domain.model.AuthResult
@@ -95,7 +94,7 @@ class RoomAppContainer(
         }.await()
 
     /**
-     * [userId] hesabının cihazdaki bütün verisini siler: veritabanı dosyası ve video klasörü.
+     * [userId] hesabının cihazdaki bütün verisini siler: veritabanı dosyası gider.
      * Hesap silmenin yerel yarısı; ayrıca sınanabilsin diye açıkta.
      */
     suspend fun deleteUserData(userId: String) {
@@ -104,7 +103,6 @@ class RoomAppContainer(
             // -shm ve -wal yan dosyalarını da siler.
             appContext.deleteDatabase(AppDatabase.nameFor(userId))
         }
-        ExerciseVideoStore(appContext, userId = userId).deleteAll()
     }
 
     /** Dosya silinmeden önce veritabanının kapanması gerekiyor; açık olan o hesap değilse dokunmaz. */
@@ -127,7 +125,6 @@ private class OpenUserData(context: Context, val userId: String) : UserData {
     override val workoutRepository: WorkoutRepository = RoomWorkoutRepository(database)
     override val userProfileRepository: UserProfileRepository =
         RoomUserProfileRepository(database.userProfileDao())
-    override val exerciseVideoStore: ExerciseVideoStore = ExerciseVideoStore(context, userId = userId)
 
     fun close() = database.close()
 }

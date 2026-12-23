@@ -47,7 +47,7 @@ internal fun seedBuiltInExercises(db: SupportSQLiteDatabase) {
  *
  * Kullanıcının kendi eklediği bir hareket yerleşik hareketle aynı adı taşıyorsa (uygulamanın bu
  * kararı taşımadığı sürümünden gelen kurulumlar) o satıra dokunulmuyor: kullanıcının yazdığı
- * açıklamayı ve videoyu korumak, kaydı silinemez yapmaktan önce geliyor.
+ * açıklamayı korumak, kaydı silinemez yapmaktan önce geliyor.
  */
 private fun existingNameKeys(db: SupportSQLiteDatabase): Set<String> =
     db.query("SELECT nameKey FROM exercises").use { cursor ->
@@ -63,7 +63,6 @@ private fun SupportSQLiteDatabase.insertBuiltIn(draft: ExerciseDraft) {
         put("description", draft.description)
         put("equipment", draft.equipment.name)
         put("isBodyweight", draft.isBodyweight)
-        putNull("videoUri")
         put("isBuiltIn", true)
         putNull("deletedAt")
     }

@@ -88,8 +88,6 @@ dependencies {
     implementation(libs.firebase.auth)
     // Firebase'in Task API'sini suspend fonksiyona çeviren `await()` için.
     implementation(libs.kotlinx.coroutines.play.services)
-    implementation(libs.androidx.media3.exoplayer)
-    implementation(libs.androidx.media3.ui)
     coreLibraryDesugaring(libs.desugar.jdk.libs)
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)

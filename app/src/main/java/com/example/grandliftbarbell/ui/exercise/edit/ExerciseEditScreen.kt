@@ -1,9 +1,5 @@
 package com.example.grandliftbarbell.ui.exercise.edit
 
-import android.net.Uri
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.PickVisualMediaRequest
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -12,16 +8,13 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SuggestionChip
@@ -42,14 +35,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.grandliftbarbell.R
 import com.example.grandliftbarbell.domain.model.Equipment
 import com.example.grandliftbarbell.domain.model.Muscle
 import com.example.grandliftbarbell.ui.common.GrandLiftTopBar
 import com.example.grandliftbarbell.ui.common.label
-import com.example.grandliftbarbell.ui.exercise.ExerciseVideo
 import com.example.grandliftbarbell.ui.exercise.MuscleRoleSelector
 import com.example.grandliftbarbell.ui.theme.GrandLiftBarbellTheme
 import com.example.grandliftbarbell.ui.theme.GrandLiftTheme
@@ -67,20 +58,13 @@ fun ExerciseEditRoute(
 
     ExerciseEditScreen(
         state = state,
-        // Kaydetmeden kapatıldı: bu formda kopyalanan videolar silinmeli.
-        onClose = {
-            viewModel.onCancel()
-            onDone()
-        },
+        onClose = onDone,
         onSave = viewModel::save,
         onNameChange = viewModel::onNameChange,
         onDescriptionChange = viewModel::onDescriptionChange,
         onEquipmentChange = viewModel::onEquipmentChange,
         onBodyweightChange = viewModel::onBodyweightChange,
         onMuscleClick = viewModel::onMuscleClick,
-        onVideoPicked = viewModel::onVideoPicked,
-        onVideoRemove = viewModel::onVideoRemove,
-        onVideoErrorDismiss = viewModel::onVideoErrorDismiss,
         onRestoredDialogDismiss = viewModel::onRestoredDialogDismiss,
         onDelete = viewModel::delete,
     )
@@ -96,9 +80,6 @@ fun ExerciseEditScreen(
     onEquipmentChange: (Equipment) -> Unit,
     onBodyweightChange: (Boolean) -> Unit,
     onMuscleClick: (Muscle) -> Unit,
-    onVideoPicked: (Uri) -> Unit,
-    onVideoRemove: () -> Unit,
-    onVideoErrorDismiss: () -> Unit,
     onRestoredDialogDismiss: () -> Unit,
     onDelete: () -> Unit,
     modifier: Modifier = Modifier,
@@ -231,12 +212,6 @@ fun ExerciseEditScreen(
                 shape = MaterialTheme.shapes.small,
             )
 
-            VideoSection(
-                state = state,
-                onVideoPicked = onVideoPicked,
-                onVideoRemove = onVideoRemove,
-            )
-
             // Silme bilerek en altta ve sade: asıl iş hareketi kaydetmek, silmek nadir.
             // Yerleşik harekette hiç yok (karar 43): uygulamayla gelen hareket silinmez.
             if (!state.isNew && !state.isBuiltIn) {
@@ -271,18 +246,6 @@ fun ExerciseEditScreen(
         )
     }
 
-    state.videoError?.let { error ->
-        AlertDialog(
-            onDismissRequest = onVideoErrorDismiss,
-            title = { Text(stringResource(R.string.exercise_video_error_title)) },
-            text = { Text(stringResource(error.message)) },
-            confirmButton = {
-                TextButton(onClick = onVideoErrorDismiss) { Text(stringResource(R.string.action_ok)) }
-            },
-            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-        )
-    }
-
     state.restoredName?.let { name ->
         AlertDialog(
             onDismissRequest = onRestoredDialogDismiss,
@@ -302,76 +265,6 @@ private val NameError.message: Int
         NameError.EXISTS -> R.string.error_name_exists
         NameError.TAKEN_BY_DELETED -> R.string.error_name_taken_deleted
     }
-
-private val VideoError.message: Int
-    get() = when (this) {
-        VideoError.TOO_LARGE -> R.string.exercise_video_too_large
-        VideoError.FAILED -> R.string.exercise_video_failed
-    }
-
-/**
- * Form videosu: galeriden seçilir. Dosya seçilir seçilmez uygulamanın kendi
- * alanına kopyalanır (bkz. [com.example.grandliftbarbell.data.media.ExerciseVideoStore]).
- */
-@Composable
-private fun VideoSection(
-    state: ExerciseEditUiState,
-    onVideoPicked: (Uri) -> Unit,
-    onVideoRemove: () -> Unit,
-) {
-    val preview = state.videoPreview
-
-    val pickVideo = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
-        if (uri != null) onVideoPicked(uri)
-    }
-
-    FormSection(
-        title = stringResource(R.string.exercise_video),
-        hint = stringResource(R.string.exercise_video_hint),
-    ) {
-        Column(verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
-            if (preview != null) {
-                ExerciseVideo(uri = preview)
-            }
-
-            if (state.isVideoSaving) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(Spacing.s),
-                ) {
-                    CircularProgressIndicator(modifier = Modifier.size(Spacing.l), strokeWidth = 2.dp)
-                    Text(
-                        text = stringResource(R.string.exercise_video_copying),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-            } else {
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
-                    OutlinedButton(
-                        onClick = {
-                            pickVideo.launch(
-                                PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.VideoOnly),
-                            )
-                        },
-                        shape = MaterialTheme.shapes.small,
-                    ) {
-                        Text(
-                            stringResource(
-                                if (preview == null) R.string.exercise_video_pick else R.string.exercise_video_replace,
-                            ),
-                        )
-                    }
-                    if (preview != null) {
-                        TextButton(onClick = onVideoRemove) {
-                            Text(stringResource(R.string.exercise_video_remove))
-                        }
-                    }
-                }
-            }
-        }
-    }
-}
 
 /**
  * Ad alanının altındaki standart ad önerileri. Alan boşken listenin başı (animasyonu olan
@@ -445,7 +338,6 @@ private fun ExerciseEditScreenPreview() {
             ),
             onClose = {}, onSave = {}, onNameChange = {}, onDescriptionChange = {},
             onEquipmentChange = {}, onBodyweightChange = {}, onMuscleClick = {},
-            onVideoPicked = {}, onVideoRemove = {}, onVideoErrorDismiss = {},
             onRestoredDialogDismiss = {}, onDelete = {},
         )
     }

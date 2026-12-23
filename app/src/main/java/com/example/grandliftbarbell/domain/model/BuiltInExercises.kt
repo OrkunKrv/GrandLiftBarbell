@@ -14,7 +14,7 @@ package com.example.grandliftbarbell.domain.model
  *
  * Yerleşik hareketler silinemez ve adları değiştirilemez (karar 43); adın sabit kalması tohumlamanın
  * dayanağı: "eksik mi" sorusu ada göre sorulduğu için ad serbest olsaydı aynı hareket ikinci kez
- * eklenirdi. Diğer alanlar (açıklama, kas, ekipman, video) kullanıcıya açık.
+ * eklenirdi. Diğer alanlar (açıklama, kas, ekipman) kullanıcıya açık.
  *
  * Adların yazımı iki yere daha bağlı, ikisi de testle korunuyor: ad önerileri
  * ([STANDARD_EXERCISE_NAMES]) ve yerleşik form animasyonlarının anahtarları (karar 40). Animasyonu

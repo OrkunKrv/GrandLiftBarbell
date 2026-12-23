@@ -1,6 +1,5 @@
 package com.example.grandliftbarbell.di
 
-import android.content.Context
 import com.example.grandliftbarbell.data.fake.FakeAuthRepository
 import com.example.grandliftbarbell.data.fake.FakeExerciseRepository
 import com.example.grandliftbarbell.data.fake.FakeRoutineRepository
@@ -8,7 +7,6 @@ import com.example.grandliftbarbell.data.fake.FakeSettingsRepository
 import com.example.grandliftbarbell.data.fake.FakeUserProfileRepository
 import com.example.grandliftbarbell.data.fake.FakeWorkoutRepository
 import com.example.grandliftbarbell.data.fake.SampleData
-import com.example.grandliftbarbell.data.media.ExerciseVideoStore
 import com.example.grandliftbarbell.domain.model.AuthResult
 import com.example.grandliftbarbell.domain.repository.AuthRepository
 import com.example.grandliftbarbell.domain.repository.ExerciseRepository
@@ -60,25 +58,18 @@ interface AppContainer {
     val routineRepository: RoutineRepository get() = currentUserData().routineRepository
     val workoutRepository: WorkoutRepository get() = currentUserData().workoutRepository
     val userProfileRepository: UserProfileRepository get() = currentUserData().userProfileRepository
-
-    /** Hareket videolarının dosya deposu; repository'ler sadece jetonu saklar. */
-    val exerciseVideoStore: ExerciseVideoStore get() = currentUserData().exerciseVideoStore
 }
 
 /**
  * Bellekte çalışan sahte repository'ler. Uygulama kapanınca veri kaybolur.
  *
- * Videolar burada da gerçek dosya deposunu kullanır: dosya işlemlerinin sahtesini yazmak yerine
- * uygulamanın kendi alanına yazmak daha az sürpriz üretiyor.
- *
  * @param withSampleData `true` ise örnek hareket/rutin/antrenman ile açılır.
  * @param skipOnboarding `true` ise onboarding'i tamamlanmış örnek profille açılır. Onboarding ekranını
- * denemek için `FakeAppContainer(context, skipOnboarding = false)` verin.
+ * denemek için `FakeAppContainer(skipOnboarding = false)` verin.
  * @param skipAuth `true` ise oturum açılmış başlar. Giriş ekranlarını denemek için
- * `FakeAppContainer(context, skipAuth = false)` verin.
+ * `FakeAppContainer(skipAuth = false)` verin.
  */
 class FakeAppContainer(
-    context: Context,
     withSampleData: Boolean = true,
     skipOnboarding: Boolean = withSampleData,
     skipAuth: Boolean = skipOnboarding,
@@ -112,7 +103,6 @@ class FakeAppContainer(
         )
         override val userProfileRepository: UserProfileRepository =
             FakeUserProfileRepository(initial = if (skipOnboarding) SampleData.profile else null)
-        override val exerciseVideoStore: ExerciseVideoStore = ExerciseVideoStore(context)
     }
 
     override fun userData(userId: String): UserData = sharedUserData

@@ -35,8 +35,7 @@ import com.example.grandliftbarbell.ui.theme.Spacing
 /**
  * Hareketin form animasyonu: yandan görünüşte stilize bir figür hareketi döngüde tekrarlar.
  *
- * Kullanıcının kendi videosu varsa bu gösterilmez (bkz. hareket detayı); yerleşik animasyon video
- * olmayan hareketler için duruyor. Kas haritası gibi bu da dekoratif, metin içermiyor.
+ * Kas haritası gibi bu da dekoratif, metin içermiyor.
  */
 @Composable
 internal fun ExerciseFormDemo(demo: FormDemo, modifier: Modifier = Modifier) {

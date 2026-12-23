@@ -107,7 +107,6 @@ abstract class ExerciseRepositoryContractTest {
             isBodyweight = false,
             primaryMuscles = setOf(Muscle.UPPER_BACK, Muscle.LATS),
             secondaryMuscles = setOf(Muscle.BICEPS, Muscle.REAR_DELTS),
-            videoUri = "content://video/1",
         )
         val id = add(draft)
 
@@ -117,7 +116,6 @@ abstract class ExerciseRepositoryContractTest {
         assertEquals(draft.equipment, exercise.equipment)
         assertEquals(draft.primaryMuscles, exercise.primaryMuscles)
         assertEquals(draft.secondaryMuscles, exercise.secondaryMuscles)
-        assertEquals(draft.videoUri, exercise.videoUri)
         assertNull(exercise.deletedAt)
     }
 

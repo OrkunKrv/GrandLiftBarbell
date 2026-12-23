@@ -36,7 +36,6 @@ internal fun ExerciseWithMuscles.toDomain(): Exercise {
         isBodyweight = exercise.isBodyweight,
         primaryMuscles = primary,
         secondaryMuscles = musclesWithRole(MuscleRole.SECONDARY) - primary,
-        videoUri = exercise.videoUri,
         isBuiltIn = exercise.isBuiltIn,
         deletedAt = exercise.deletedAt,
     )
@@ -61,7 +60,6 @@ internal fun ExerciseDraft.toEntity(
     description = description,
     equipment = equipment.name,
     isBodyweight = isBodyweight,
-    videoUri = videoUri,
     isBuiltIn = isBuiltIn,
     deletedAt = deletedAt,
 )

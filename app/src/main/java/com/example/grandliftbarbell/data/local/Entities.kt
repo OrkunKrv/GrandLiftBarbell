@@ -44,7 +44,6 @@ data class ExerciseEntity(
     val description: String,
     val equipment: String,
     val isBodyweight: Boolean,
-    val videoUri: String?,
     // Varsayılan şemada da yazılı: sütun sürüm 2'de ALTER ile eklendi, mevcut satırlar 0 oldu.
     @ColumnInfo(defaultValue = "0") val isBuiltIn: Boolean = false,
     val deletedAt: Instant?,

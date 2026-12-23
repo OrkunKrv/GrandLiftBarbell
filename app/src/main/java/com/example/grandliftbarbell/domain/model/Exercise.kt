@@ -36,7 +36,6 @@ data class Exercise(
     val isBodyweight: Boolean,
     val primaryMuscles: Set<Muscle>,
     val secondaryMuscles: Set<Muscle>,
-    val videoUri: String? = null,
     val isBuiltIn: Boolean = false,
     val deletedAt: Instant? = null,
 ) {
@@ -56,7 +55,6 @@ data class ExerciseDraft(
     val isBodyweight: Boolean = false,
     val primaryMuscles: Set<Muscle> = emptySet(),
     val secondaryMuscles: Set<Muscle> = emptySet(),
-    val videoUri: String? = null,
 )
 
 /**

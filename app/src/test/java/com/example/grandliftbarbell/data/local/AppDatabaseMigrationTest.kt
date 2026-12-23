@@ -50,6 +50,36 @@ class AppDatabaseMigrationTest {
         }
     }
 
+    /**
+     * Sürüm 3 form videosu sütununu düşürüyor. Tablo yeniden kurulduğu için asıl risk burada:
+     * satırların kendisi (ve `id`'leri, dolayısıyla kas satırlarıyla bağı) yerinde kalmalı.
+     */
+    @Test
+    fun `migrating to 3 drops the video column and keeps the exercises`() {
+        helper.createDatabase(DB_NAME, 2).use { v2 ->
+            v2.execSQL(
+                "INSERT INTO exercises (id, name, nameKey, description, equipment, isBodyweight, videoUri, isBuiltIn, deletedAt) " +
+                    "VALUES (7, 'Cable Crossover', 'cable crossover', 'kendi notum', 'CABLE', 0, 'local:clip.mp4', 0, NULL)",
+            )
+            v2.execSQL("INSERT INTO exercise_muscles (exerciseId, muscle, role) VALUES (7, 'CHEST', 'PRIMARY')")
+        }
+
+        val v3 = helper.runMigrationsAndValidate(DB_NAME, 3, true, AppDatabase.MIGRATION_2_3)
+
+        v3.query("SELECT id, name, description, isBuiltIn FROM exercises").use { row ->
+            assertTrue("hareket kaybolmuş", row.moveToFirst())
+            assertEquals("id değişirse kas satırları başka bir harekete bağlanır", 7, row.getInt(0))
+            assertEquals("Cable Crossover", row.getString(1))
+            assertEquals("kendi notum", row.getString(2))
+            assertEquals(0, row.getInt(3))
+            assertEquals("tek satır beklenirdi", 1, row.count)
+        }
+        v3.query("SELECT muscle FROM exercise_muscles WHERE exerciseId = 7").use { row ->
+            assertTrue("kas satırı kaybolmuş", row.moveToFirst())
+            assertEquals("CHEST", row.getString(0))
+        }
+    }
+
     private companion object {
         /**
          * Tam yol veriliyor, çıplak dosya adı değil: yardımcı sınıf veritabanını verilen adla

@@ -2,10 +2,5 @@
    API 31+ yedekleme/aktarma kuralları. API 31 öncesi backup_rules.xml kullanır.
 -->
 <data-extraction-rules>
-    <cloud-backup>
-        <!-- Bkz. backup_rules.xml: videolar 25 MB'lık yedek kotasını aşıp veritabanının da
-             yedeklenmemesine yol açar. -->
-        <exclude domain="file" path="exercise_videos" />
-    </cloud-backup>
-    <!-- device-transfer bilerek kısıtlanmadı: cihaz değiştirirken kota yok, videolar da gelsin. -->
+    <cloud-backup />
 </data-extraction-rules>

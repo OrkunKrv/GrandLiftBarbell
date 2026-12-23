@@ -123,7 +123,6 @@ private fun ExerciseDraft.toExercise(
     isBodyweight = isBodyweight,
     primaryMuscles = primaryMuscles,
     secondaryMuscles = secondaryMuscles - primaryMuscles,
-    videoUri = videoUri,
     isBuiltIn = isBuiltIn,
     deletedAt = deletedAt,
 )

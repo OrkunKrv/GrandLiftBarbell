@@ -127,7 +127,7 @@ Her maddenin amacı yanında yazıyor; bir şey patlarsa nereye bakılacağı be
 ### L — Kalıcılık
 41. Uygulamayı tamamen kapat ve aç; her şey yerinde olmalı. En az C, D, F ve G'den sonra bir kez yap.
 
-### M — Form videosu ve yerleşik animasyon
+### M — Yerleşik form animasyonu
 42. "Bench Press" ekle, detayını aç → "Hakkında"nın başında **animasyon oynamalı**. Aynısı Squat,
     Deadlift, Overhead Press, Barbell Row, Push-Up, Pull-Up ve Türkçe adlarında (Skuat, Ölü Kaldırış,
     Omuz Presi, Barbell Kürek, Şınav, Barfiks). *Karar 40; eşleşme hareketin adıyla yapılıyor.*
@@ -137,39 +137,32 @@ Her maddenin amacı yanında yazıyor; bir şey patlarsa nereye bakılacağı be
     ayağı zeminde; hepsi aynı tempoda ve uçlarda kısa duraklayarak döner. Kart hareketin kapladığı
     kadar yüksek (şınav alçak, baş üstü press yüksek), figürün üstünde kocaman boşluk kalmamalı.
     *Karar 44.* Squat'ta bar **ensede**, yani başın arkasında kalmalı.
-45. Harekete galeriden video ekle, kaydet → detayda animasyonun yerini video almalı; sessiz ve
-    döngüde oynamalı, dokununca sesli tam ekrana geçmeli. *Karar 39.*
-46. Video seç ama formu **kaydetmeden** geri çık → hareketin videosu değişmemeli. *Kopyalanan ama
-    kaydedilmeyen dosya form kapanırken siliniyor.*
-47. Videoyu "Kaldır" ile sil ve kaydet → yerleşik animasyon geri gelmeli.
-48. Uygulamayı tamamen kapat ve aç → video yerinde olmalı. *Dosya uygulamanın kendi alanında,
-    veritabanında `local:<dosyaAdı>` jetonu duruyor.*
 
 ### N — Ad önerisi
-49. Yeni hareket formunu aç → ad alanının altında "Yaygın adlar" önerileri çıkmalı. Kütüphanede zaten
+45. Yeni hareket formunu aç → ad alanının altında "Yaygın adlar" önerileri çıkmalı. Kütüphanede zaten
     olan ad **önerilmemeli**, yani yerleşik hareketlerin (Bench Press, Squat…) hiçbiri listede
     olmamalı; geriye Dips, Chin-Up, Front Squat, Hip Thrust gibi adlar kalmalı. *Karar 42 + 4.*
-50. "squ" yaz → Front Squat ve Bulgarian Split Squat gelmeli, **Squat gelmemeli** (kütüphanede var).
+46. "squ" yaz → Front Squat ve Bulgarian Split Squat gelmeli, **Squat gelmemeli** (kütüphanede var).
     Öneriye dokun → ad alanına yazılmalı, öneri listesinden o ad düşmeli.
-51. Öneriden seçtiğin adla hareketi kaydet → kütüphaneye normal bir kullanıcı hareketi olarak girmeli
+47. Öneriden seçtiğin adla hareketi kaydet → kütüphaneye normal bir kullanıcı hareketi olarak girmeli
     (ad alanı serbest, silme düğmesi yerinde). *Öneri hareket oluşturmuyor, sadece ad yazıyor.*
-52. Hareketi **düzenlemeye** aç → öneri çıkmamalı; sadece yeni hareket eklerken var.
+48. Hareketi **düzenlemeye** aç → öneri çıkmamalı; sadece yeni hareket eklerken var.
 
 ### O — Yerleşik hareketler
-53. Veriyi temizle, kayıt ol, onboarding'i geç, Hareketler'i aç → kütüphane **29 hareketle dolu**
+49. Veriyi temizle, kayıt ol, onboarding'i geç, Hareketler'i aç → kütüphane **29 hareketle dolu**
     açılmalı, hiçbir şeye dokunmadan. Her biri kasları ve ekipmanıyla gelmeli. *Karar 4.*
-54. Grup filtresinde altı sekmeyi tek tek gez (Göğüs · Sırt · Omuz · Kol · Bacak · Core) →
+50. Grup filtresinde altı sekmeyi tek tek gez (Göğüs · Sırt · Omuz · Kol · Bacak · Core) →
     **her birinde en az beş hareket** olmalı, hiçbiri boş kalmamalı. *Karar 54.*
-55. Birini düzenlemeye aç → ad alanı **değiştirilemiyor** olmalı ("Yerleşik hareket · adı değişmez"
-    yazmalı), formun altında **silme düğmesi olmamalı**. Açıklama, ekipman, kas ve video normal
+51. Birini düzenlemeye aç → ad alanı **değiştirilemiyor** olmalı ("Yerleşik hareket · adı değişmez"
+    yazmalı), formun altında **silme düğmesi olmamalı**. Açıklama, ekipman ve kas normal
     şekilde değişmeli ve kaydedilmeli. *Karar 43.*
-56. Kendi eklediğin bir harekette ad alanı serbest, silme düğmesi yerinde olmalı: koruma sadece
+52. Kendi eklediğin bir harekette ad alanı serbest, silme düğmesi yerinde olmalı: koruma sadece
     yerleşiklere ait.
-57. Uygulamayı tamamen kapatıp aç → yerleşik hareketler **ikişer kez görünmemeli**. *Tohumlama her
+53. Uygulamayı tamamen kapatıp aç → yerleşik hareketler **ikişer kez görünmemeli**. *Tohumlama her
     açılışta koşuyor ama eksik olmayanı yazmıyor.*
-58. Çıkış yapıp **başka bir hesapla** gir → o hesabın kütüphanesi de 29 hareketle dolu açılmalı;
+54. Çıkış yapıp **başka bir hesapla** gir → o hesabın kütüphanesi de 29 hareketle dolu açılmalı;
     ilk hesapta yaptığın düzenlemeler burada görünmemeli. *Karar 52.*
-59. Animasyonu olan yedi hareketin (Bench Press, Squat, Deadlift, Overhead Press, Barbell Row,
+55. Animasyonu olan yedi hareketin (Bench Press, Squat, Deadlift, Overhead Press, Barbell Row,
     Pull-Up, Push-Up) detayında **yerleşik animasyon** çıkmalı; kalan yirmi iki harekette "Hakkında"
     doğrudan kas haritasıyla başlamalı. *Karar 40: animasyon ada göre eşleşiyor, olmayınca boş kalır.*
 

@@ -1,6 +1,5 @@
 package com.example.grandliftbarbell.ui.exercise.detail
 
-import android.net.Uri
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -22,9 +21,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -51,8 +48,6 @@ import com.example.grandliftbarbell.ui.common.formatWeight
 import com.example.grandliftbarbell.ui.common.formatWorkoutDate
 import com.example.grandliftbarbell.ui.common.label
 import com.example.grandliftbarbell.ui.common.unitLabel
-import com.example.grandliftbarbell.ui.exercise.ExerciseVideo
-import com.example.grandliftbarbell.ui.exercise.ExerciseVideoDialog
 import com.example.grandliftbarbell.ui.exercise.MuscleRole
 import com.example.grandliftbarbell.ui.exercise.MuscleTagRow
 import com.example.grandliftbarbell.ui.exercise.anatomy.ExerciseFormDemo
@@ -162,10 +157,7 @@ fun ExerciseDetailScreen(
 
             item {
                 Section(title = stringResource(R.string.exercise_about)) {
-                    About(
-                        exercise = exercise,
-                        videoUri = state.videoUri,
-                    )
+                    About(exercise = exercise)
                 }
             }
         }
@@ -331,17 +323,11 @@ private fun SessionCard(session: ExerciseSession, exercise: Exercise, unit: Weig
 // ---------- Hakkında ----------
 
 @Composable
-private fun About(exercise: Exercise, videoUri: Uri?) {
+private fun About(exercise: Exercise) {
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
-        // Önce kullanıcının kendi videosu; yoksa hareketin adına karşılık gelen yerleşik animasyon.
-        val formDemo = if (videoUri == null) remember(exercise.name) { formDemoFor(exercise.name) } else null
-        if (videoUri != null) {
-            var fullscreen by rememberSaveable { mutableStateOf(false) }
-            ExerciseVideo(uri = videoUri, onClick = { fullscreen = true }, playing = !fullscreen)
-            if (fullscreen) {
-                ExerciseVideoDialog(uri = videoUri, onDismiss = { fullscreen = false })
-            }
-        } else if (formDemo != null) {
+        // Hareketin adına karşılık gelen yerleşik form animasyonu; eşleşme yoksa hiçbir şey.
+        val formDemo = remember(exercise.name) { formDemoFor(exercise.name) }
+        if (formDemo != null) {
             GlCard(modifier = Modifier.fillMaxWidth()) {
                 ExerciseFormDemo(demo = formDemo, modifier = Modifier.padding(Spacing.m))
             }

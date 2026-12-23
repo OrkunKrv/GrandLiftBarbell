@@ -125,7 +125,7 @@
     <string name="settings_sign_out_body">Your workouts stay on this device. You\'ll need to sign in again to reach them.</string>
     <string name="settings_delete_account">Delete account</string>
     <string name="settings_delete_account_title">Delete account?</string>
-    <string name="settings_delete_account_body">This deletes your account and everything on this device: your workouts, routines, exercises and videos. It cannot be undone. Enter your password to confirm.</string>
+    <string name="settings_delete_account_body">This deletes your account and everything on this device: your workouts, routines and exercises. It cannot be undone. Enter your password to confirm.</string>
     <string name="settings_delete_account_confirm">Delete forever</string>
     <string name="error_height_range">Enter a height between %1$d and %2$d cm.</string>
     <string name="error_weight_range">Enter a weight between %1$d and %2$d %3$s.</string>
@@ -273,16 +273,6 @@
     <string name="exercise_muscles">Muscles worked</string>
     <string name="exercise_muscles_hint">Tap once for primary, twice for secondary.</string>
     <string name="exercise_description_hint">Setup, movement, cues</string>
-    <string name="exercise_video">Form video</string>
-    <string name="exercise_video_hint">Pick a clip of your own set from your gallery.</string>
-    <string name="exercise_video_pick">Pick from gallery</string>
-    <string name="exercise_video_replace">Replace</string>
-    <string name="exercise_video_remove">Remove</string>
-    <string name="exercise_video_copying">Adding video…</string>
-    <string name="exercise_video_error_title">Video not added</string>
-    <string name="exercise_video_too_large">This video is larger than 200 MB. Pick a shorter clip.</string>
-    <string name="exercise_video_failed">The video could not be read. Try picking it again.</string>
-    <string name="exercise_video_fullscreen">Play fullscreen</string>
 
     <!-- Form analizi (Faz 7) -->
     <string name="error_name_required">Enter a name.</string>
