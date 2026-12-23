@@ -1,5 +1,10 @@
 package com.example.grandliftbarbell.ui
 
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -81,6 +86,10 @@ fun GrandLiftApp(appViewModel: AppViewModel = viewModel(factory = AppViewModel.F
     }
 }
 
+/** Ekranlar arası geçişin süreleri. Kısa tutuldu: her dokunuşta beklenen bir animasyon can sıkar. */
+private const val NavSlideMs = 260
+private const val NavFadeMs = 180
+
 /** Alt bar + ekranlar arası geçiş. */
 @Composable
 private fun MainApp(navController: NavHostController = rememberNavController()) {
@@ -106,11 +115,26 @@ private fun MainApp(navController: NavHostController = rememberNavController()) 
                 .fillMaxSize()
                 .padding(innerPadding)
                 .consumeWindowInsets(innerPadding),
+            // Alt ekranlar yandan girip yandan çıkar: "içeri girdim / geri döndüm" hissini veren
+            // şey bu. Kayma mesafesi bilerek kısa (ekranın 1/6'sı), tam genişlik kaydırma uzun
+            // ve yavaş duruyor.
+            enterTransition = { slideInHorizontally(tween(NavSlideMs)) { it / 6 } + fadeIn(tween(NavFadeMs)) },
+            exitTransition = { fadeOut(tween(NavFadeMs)) },
+            popEnterTransition = { fadeIn(tween(NavFadeMs)) },
+            popExitTransition = { slideOutHorizontally(tween(NavSlideMs)) { it / 6 } + fadeOut(tween(NavFadeMs)) },
         ) {
-            composable<Routes.Home> {
+            // Sekmeler arasında kayma yok: sekmeler yan yana değil eşit seviyede, kaydırmak
+            // aralarında bir sıra varmış gibi gösterirdi. Yumuşak geçiş yeterli.
+            composable<Routes.Home>(
+                enterTransition = { fadeIn(tween(NavFadeMs)) },
+                popEnterTransition = { fadeIn(tween(NavFadeMs)) },
+            ) {
                 HomeRoute(onWorkoutClick = { navController.navigate(Routes.WorkoutDetail(it)) })
             }
-            composable<Routes.Workout> {
+            composable<Routes.Workout>(
+                enterTransition = { fadeIn(tween(NavFadeMs)) },
+                popEnterTransition = { fadeIn(tween(NavFadeMs)) },
+            ) {
                 WorkoutTabRoute(
                     onStartEmptyWorkout = { navController.navigate(Routes.ActiveWorkout()) },
                     onNewRoutine = { navController.navigate(Routes.RoutineEdit()) },
@@ -118,7 +142,10 @@ private fun MainApp(navController: NavHostController = rememberNavController()) 
                     onStartRoutine = { navController.navigate(Routes.ActiveWorkout(it)) },
                 )
             }
-            composable<Routes.Profile> {
+            composable<Routes.Profile>(
+                enterTransition = { fadeIn(tween(NavFadeMs)) },
+                popEnterTransition = { fadeIn(tween(NavFadeMs)) },
+            ) {
                 ProfileRoute(
                     onOpenExercises = { navController.navigate(Routes.ExerciseList) },
                     onOpenSettings = { navController.navigate(Routes.Settings) },

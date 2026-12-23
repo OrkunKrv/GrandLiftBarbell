@@ -1,5 +1,6 @@
 package com.example.grandliftbarbell.ui.routine
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -235,10 +236,13 @@ private fun RoutineExerciseRow(
     handle: Modifier,
     onRemove: () -> Unit,
 ) {
+    // Sürüklenen satır kendi rengini ve gölgesini taşıdığı için ortak [GlCard] yerine kendi
+    // Surface'ı duruyor; kenarlık öteki kartlarla aynı olsun diye elle veriliyor.
     Surface(
         modifier = Modifier.fillMaxWidth(),
         color = if (isDragging) MaterialTheme.colorScheme.surfaceContainerHigh else MaterialTheme.colorScheme.surfaceContainer,
         shape = MaterialTheme.shapes.medium,
+        border = BorderStroke(1.dp, GrandLiftTheme.colors.divider),
         shadowElevation = if (isDragging) 6.dp else 0.dp,
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {

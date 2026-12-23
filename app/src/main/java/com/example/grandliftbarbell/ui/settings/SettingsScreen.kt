@@ -18,7 +18,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -47,6 +46,7 @@ import com.example.grandliftbarbell.ui.auth.AuthErrorBanner
 import com.example.grandliftbarbell.ui.auth.PasswordField
 import com.example.grandliftbarbell.ui.common.BodyInput
 import com.example.grandliftbarbell.ui.common.BodyWeightField
+import com.example.grandliftbarbell.ui.common.GlCard
 import com.example.grandliftbarbell.ui.common.GrandLiftTopBar
 import com.example.grandliftbarbell.ui.common.HeightField
 import com.example.grandliftbarbell.ui.common.SectionTitle
@@ -257,13 +257,7 @@ private fun SettingsSection(
 
 @Composable
 private fun SettingsCard(content: @Composable ColumnScope.() -> Unit) {
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        color = MaterialTheme.colorScheme.surfaceContainer,
-        shape = MaterialTheme.shapes.medium,
-    ) {
-        Column(content = content)
-    }
+    GlCard(modifier = Modifier.fillMaxWidth(), content = content)
 }
 
 /**

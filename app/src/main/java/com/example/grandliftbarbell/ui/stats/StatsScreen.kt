@@ -14,10 +14,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -34,8 +34,10 @@ import com.example.grandliftbarbell.R
 import com.example.grandliftbarbell.domain.model.MuscleGroup
 import com.example.grandliftbarbell.domain.model.volumeKg
 import com.example.grandliftbarbell.ui.common.ChoiceChip
+import com.example.grandliftbarbell.ui.common.GlCard
 import com.example.grandliftbarbell.ui.common.GrandLiftTopBar
 import com.example.grandliftbarbell.ui.common.RadarChart
+import com.example.grandliftbarbell.ui.common.StatBlock
 import com.example.grandliftbarbell.ui.common.formatVolume
 import com.example.grandliftbarbell.ui.common.label
 import com.example.grandliftbarbell.ui.common.unitLabel
@@ -99,40 +101,24 @@ fun StatsScreen(
 
 @Composable
 private fun Summary(state: StatsUiState) {
-    Surface(
-        color = MaterialTheme.colorScheme.surfaceContainer,
-        shape = MaterialTheme.shapes.medium,
-        modifier = Modifier.fillMaxWidth(),
-    ) {
+    GlCard(modifier = Modifier.fillMaxWidth()) {
         Row(modifier = Modifier.padding(Spacing.l)) {
-            SummaryStat(
+            StatBlock(
                 label = stringResource(R.string.stats_workouts),
                 value = state.workoutCount.toString(),
                 modifier = Modifier.weight(1f),
             )
-            SummaryStat(
+            StatBlock(
                 label = stringResource(R.string.stat_volume),
                 value = "${formatVolume(state.totalVolumeKg, state.weightUnit)} ${unitLabel(state.weightUnit)}",
                 modifier = Modifier.weight(1.4f),
             )
-            SummaryStat(
+            StatBlock(
                 label = stringResource(R.string.stat_sets),
                 value = state.totalSets.toString(),
                 modifier = Modifier.weight(1f),
             )
         }
-    }
-}
-
-@Composable
-private fun SummaryStat(label: String, value: String, modifier: Modifier = Modifier) {
-    Column(modifier = modifier) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        Text(text = value, style = MaterialTheme.typography.titleMedium.tabular)
     }
 }
 
@@ -145,11 +131,7 @@ private fun BalanceCard(state: StatsUiState) {
         state.groups.zip(labels).joinToString { (g, name) -> "$name ${g.relative.roundToInt()}" },
     )
 
-    Surface(
-        color = MaterialTheme.colorScheme.surfaceContainer,
-        shape = MaterialTheme.shapes.medium,
-        modifier = Modifier.fillMaxWidth(),
-    ) {
+    GlCard(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(Spacing.l)) {
             RadarChart(
                 values = state.groups.map { it.relative },
@@ -181,6 +163,9 @@ private fun BalanceCard(state: StatsUiState) {
     }
 }
 
+/** Hacim çubuğunun kalınlığı. 6 dp'de çubuk çizgi gibi duruyordu; 8 dp'de satırı taşımadan okunuyor. */
+private val BarHeight = 8.dp
+
 /** Grup başına hacim, çoktan aza. Çubuk, en çok çalışan gruba göre oran. */
 @Composable
 private fun Breakdown(state: StatsUiState) {
@@ -191,20 +176,14 @@ private fun Breakdown(state: StatsUiState) {
             style = MaterialTheme.typography.titleSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        Surface(
-            color = MaterialTheme.colorScheme.surfaceContainer,
-            shape = MaterialTheme.shapes.medium,
-            modifier = Modifier.fillMaxWidth(),
-        ) {
-            Column {
-                rows.forEachIndexed { index, row ->
-                    GroupRow(row, state)
-                    if (index < rows.lastIndex) {
-                        HorizontalDivider(
-                            modifier = Modifier.padding(horizontal = Spacing.l),
-                            color = GrandLiftTheme.colors.divider,
-                        )
-                    }
+        GlCard(modifier = Modifier.fillMaxWidth()) {
+            rows.forEachIndexed { index, row ->
+                GroupRow(row, state)
+                if (index < rows.lastIndex) {
+                    HorizontalDivider(
+                        modifier = Modifier.padding(horizontal = Spacing.l),
+                        color = GrandLiftTheme.colors.divider,
+                    )
                 }
             }
         }
@@ -233,16 +212,16 @@ private fun GroupRow(row: GroupVolume, state: StatsUiState) {
         Box(
             modifier = Modifier
                 .weight(1f)
-                .height(6.dp)
-                .clip(MaterialTheme.shapes.extraSmall)
+                .height(BarHeight)
+                .clip(CircleShape)
                 .background(MaterialTheme.colorScheme.surfaceContainerHighest),
         ) {
             if (fraction > 0f) {
                 Box(
                     modifier = Modifier
                         .fillMaxWidth(fraction)
-                        .height(6.dp)
-                        .clip(MaterialTheme.shapes.extraSmall)
+                        .height(BarHeight)
+                        .clip(CircleShape)
                         .background(MaterialTheme.colorScheme.primary),
                 )
             }

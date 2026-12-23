@@ -10,10 +10,12 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -49,14 +51,20 @@ fun HomeScreen(state: HomeUiState, onWorkoutClick: (workoutId: Long) -> Unit, mo
         if (topId != null) lastTopId = topId
     }
 
+    val scrolled by remember { derivedStateOf { listState.canScrollBackward } }
+
     Column(modifier = modifier.fillMaxSize()) {
-        TabHeader(title = stringResource(R.string.home_title))
+        TabHeader(title = stringResource(R.string.home_title), scrolled = scrolled)
         when {
             state.isLoading -> Unit
+            // Boş durum kalan alanın ortasında durur; başlığın hemen altına yapışınca
+            // sayfa yarım kalmış gibi görünüyordu.
             state.workouts.isEmpty() -> EmptyState(
                 title = stringResource(R.string.home_empty_title),
                 body = stringResource(R.string.home_empty_body),
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f),
             )
             else -> LazyColumn(
                 state = listState,

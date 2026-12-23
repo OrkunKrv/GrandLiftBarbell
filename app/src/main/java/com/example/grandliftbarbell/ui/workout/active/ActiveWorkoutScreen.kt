@@ -1,6 +1,8 @@
 package com.example.grandliftbarbell.ui.workout.active
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -49,6 +51,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -67,6 +71,7 @@ import com.example.grandliftbarbell.domain.model.SetEntry
 import com.example.grandliftbarbell.domain.model.WeightUnit
 import com.example.grandliftbarbell.ui.common.EmptyState
 import com.example.grandliftbarbell.ui.common.GrandLiftTopBar
+import com.example.grandliftbarbell.ui.common.StatBlock
 import com.example.grandliftbarbell.ui.common.formatDuration
 import com.example.grandliftbarbell.ui.common.formatElapsed
 import com.example.grandliftbarbell.ui.common.formatSet
@@ -281,15 +286,21 @@ private fun StatsBar(state: ActiveWorkoutUiState) {
     ) {
         if (state.isEdit) {
             // Düzenlemede süre değişmez; kayıttaki değer gösterilir.
-            state.durationMinutes?.let { Stat(label = stringResource(R.string.stat_duration), value = formatDuration(it)) }
+            state.durationMinutes?.let {
+                StatBlock(label = stringResource(R.string.stat_duration), value = formatDuration(it))
+            }
         } else {
-            Stat(label = stringResource(R.string.stat_duration), value = elapsedText(state.startedAt), highlight = true)
+            StatBlock(
+                label = stringResource(R.string.stat_duration),
+                value = elapsedText(state.startedAt),
+                highlight = true,
+            )
         }
-        Stat(
+        StatBlock(
             label = stringResource(R.string.stat_volume),
             value = "${formatVolume(state.volumeKg, state.weightUnit)} ${unitLabel(state.weightUnit)}",
         )
-        Stat(label = stringResource(R.string.stat_sets), value = state.completedSets.toString())
+        StatBlock(label = stringResource(R.string.stat_sets), value = state.completedSets.toString())
     }
 }
 
@@ -306,21 +317,6 @@ private fun elapsedText(startedAt: Instant): String {
     return formatElapsed(Duration.between(startedAt, now).seconds)
 }
 
-@Composable
-private fun Stat(label: String, value: String, highlight: Boolean = false) {
-    Column {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        Text(
-            text = value,
-            style = MaterialTheme.typography.titleMedium.tabular,
-            color = if (highlight) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
-        )
-    }
-}
 
 private val SetColumnWidth = 36.dp
 private val DoneColumnWidth = 40.dp
@@ -500,10 +496,17 @@ private fun SetRow(
     onFillFromPrevious: () -> Unit,
 ) {
     val colors = GrandLiftTheme.colors
+    // Satırın yeşile dönüşü anlık değil: ✓'e basınca rengin akması, hangi satırın tamamlandığını
+    // göz takip edebilsin diye.
+    val rowColor by animateColorAsState(
+        targetValue = if (set.isDone) colors.successContainer else MaterialTheme.colorScheme.background,
+        animationSpec = tween(durationMillis = SetFeedbackMs),
+        label = "setRowBackground",
+    )
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .background(if (set.isDone) colors.successContainer else MaterialTheme.colorScheme.background)
+            .background(rowColor)
             .padding(horizontal = Spacing.screen, vertical = Spacing.xs),
         horizontalArrangement = Arrangement.spacedBy(Spacing.s),
         verticalAlignment = Alignment.CenterVertically,
@@ -617,9 +620,27 @@ private fun SetInput(
     )
 }
 
+/** Set tamamlama geri bildiriminin süresi (satır rengi ve ✓ kutusu aynı ritimde döner). */
+private const val SetFeedbackMs = 160
+
+/**
+ * Setin ✓ kutusu. Renk geçişinin yanında **titreşim** de verir: antrenman sırasında telefona
+ * bakmadan, parmağın altından setin sayıldığı anlaşılsın diye.
+ */
 @Composable
 private fun DoneButton(done: Boolean, onClick: () -> Unit) {
     val colors = GrandLiftTheme.colors
+    val haptics = LocalHapticFeedback.current
+    val container by animateColorAsState(
+        targetValue = if (done) colors.success else MaterialTheme.colorScheme.surfaceContainerHigh,
+        animationSpec = tween(durationMillis = SetFeedbackMs),
+        label = "doneContainer",
+    )
+    val tint by animateColorAsState(
+        targetValue = if (done) Color.White else colors.textTertiary,
+        animationSpec = tween(durationMillis = SetFeedbackMs),
+        label = "doneTint",
+    )
     Box(
         modifier = Modifier.width(DoneColumnWidth),
         contentAlignment = Alignment.Center,
@@ -628,14 +649,19 @@ private fun DoneButton(done: Boolean, onClick: () -> Unit) {
             modifier = Modifier
                 .size(30.dp)
                 .clip(MaterialTheme.shapes.small)
-                .background(if (done) colors.success else MaterialTheme.colorScheme.surfaceContainerHigh)
-                .clickable(onClick = onClick),
+                .background(container)
+                .clickable {
+                    haptics.performHapticFeedback(
+                        if (done) HapticFeedbackType.ToggleOff else HapticFeedbackType.ToggleOn,
+                    )
+                    onClick()
+                },
             contentAlignment = Alignment.Center,
         ) {
             Icon(
                 painter = painterResource(R.drawable.ic_check),
                 contentDescription = stringResource(if (done) R.string.active_set_undo else R.string.active_set_done),
-                tint = if (done) Color.White else colors.textTertiary,
+                tint = tint,
                 modifier = Modifier.size(18.dp),
             )
         }

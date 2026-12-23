@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -35,12 +34,9 @@ fun WorkoutSummaryCard(
     modifier: Modifier = Modifier,
     onClick: (() -> Unit)? = null,
 ) {
-    Surface(
-        onClick = onClick ?: {},
-        enabled = onClick != null,
+    GlCard(
         modifier = modifier.fillMaxWidth(),
-        color = MaterialTheme.colorScheme.surfaceContainer,
-        shape = MaterialTheme.shapes.medium,
+        onClick = onClick,
     ) {
         Column(modifier = Modifier.padding(Spacing.l)) {
             Text(
@@ -53,6 +49,7 @@ fun WorkoutSummaryCard(
                 text = formatWorkoutDate(workout.startedAt),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(top = Spacing.xs),
             )
 
             Row(
@@ -60,13 +57,13 @@ fun WorkoutSummaryCard(
                 horizontalArrangement = Arrangement.spacedBy(Spacing.xl),
             ) {
                 workout.durationMinutes?.let {
-                    Stat(label = stringResource(R.string.stat_duration), value = formatDuration(it))
+                    StatBlock(label = stringResource(R.string.stat_duration), value = formatDuration(it))
                 }
-                Stat(
+                StatBlock(
                     label = stringResource(R.string.stat_volume),
                     value = "${formatVolume(workout.volumeKg, weightUnit)} ${unitLabel(weightUnit)}",
                 )
-                Stat(
+                StatBlock(
                     label = stringResource(R.string.stat_sets),
                     value = workout.exercises.sumOf { it.sets.size }.toString(),
                 )
@@ -99,17 +96,6 @@ fun WorkoutSummaryCard(
     }
 }
 
-@Composable
-private fun Stat(label: String, value: String) {
-    Column {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        Text(text = value, style = MaterialTheme.typography.bodyMedium.tabular)
-    }
-}
 
 @Preview
 @Composable

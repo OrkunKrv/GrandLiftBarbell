@@ -15,7 +15,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -37,6 +36,7 @@ import com.example.grandliftbarbell.domain.model.SessionExercise
 import com.example.grandliftbarbell.domain.model.WeightUnit
 import com.example.grandliftbarbell.domain.model.WorkoutSession
 import com.example.grandliftbarbell.domain.model.volumeKg
+import com.example.grandliftbarbell.ui.common.GlCard
 import com.example.grandliftbarbell.ui.common.GrandLiftTopBar
 import com.example.grandliftbarbell.ui.common.TopBarIconButton
 import com.example.grandliftbarbell.ui.common.formatDuration
@@ -207,11 +207,7 @@ private fun ExerciseCard(
     unit: WeightUnit,
     onNameClick: () -> Unit,
 ) {
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        color = MaterialTheme.colorScheme.surfaceContainer,
-        shape = MaterialTheme.shapes.medium,
-    ) {
+    GlCard(modifier = Modifier.fillMaxWidth()) {
         Column {
             Row(
                 modifier = Modifier

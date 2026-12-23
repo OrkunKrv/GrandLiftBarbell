@@ -1,5 +1,7 @@
 package com.example.grandliftbarbell.ui.calendar
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -20,7 +22,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -42,6 +43,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.grandliftbarbell.R
 import com.example.grandliftbarbell.ui.common.EmptyState
+import com.example.grandliftbarbell.ui.common.GlCard
 import com.example.grandliftbarbell.ui.common.GrandLiftTopBar
 import com.example.grandliftbarbell.ui.common.WorkoutSummaryCard
 import com.example.grandliftbarbell.ui.preview.PreviewData
@@ -151,11 +153,7 @@ private fun MonthCard(
     val locale = LocalConfiguration.current.locales[0]
     val firstDay = WeekFields.of(locale).firstDayOfWeek
 
-    Surface(
-        modifier = modifier.fillMaxWidth(),
-        color = MaterialTheme.colorScheme.surfaceContainer,
-        shape = MaterialTheme.shapes.medium,
-    ) {
+    GlCard(modifier = modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(start = Spacing.s, end = Spacing.s, bottom = Spacing.m)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
@@ -218,6 +216,9 @@ private fun MonthCard(
     }
 }
 
+/** Gün seçiminin renk geçişi. */
+private const val DaySelectionMs = 160
+
 /**
  * Gün hücresi. Antrenmanlı gün vurgu zemininde ve dokunulabilir; seçili gün dolu vurgu rengi;
  * bugün ince halka; gelecek günler soluk.
@@ -232,17 +233,27 @@ private fun DayCell(
     onClick: () -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
-    val background = when {
-        isSelected -> colors.primary
-        hasWorkout -> colors.primaryContainer
-        else -> Color.Transparent
-    }
-    val textColor = when {
-        isSelected -> colors.onPrimary
-        hasWorkout -> colors.onPrimaryContainer
-        isFuture -> GrandLiftTheme.colors.textTertiary
-        else -> colors.onSurfaceVariant
-    }
+    // Seçim bir hücreden ötekine geçerken renk akar: hangi günün bırakılıp hangisinin seçildiği
+    // iki ayrı yerde aynı anda yanıp sönmek yerine takip edilebilir oluyor.
+    val background by animateColorAsState(
+        targetValue = when {
+            isSelected -> colors.primary
+            hasWorkout -> colors.primaryContainer
+            else -> Color.Transparent
+        },
+        animationSpec = tween(durationMillis = DaySelectionMs),
+        label = "dayBackground",
+    )
+    val textColor by animateColorAsState(
+        targetValue = when {
+            isSelected -> colors.onPrimary
+            hasWorkout -> colors.onPrimaryContainer
+            isFuture -> GrandLiftTheme.colors.textTertiary
+            else -> colors.onSurfaceVariant
+        },
+        animationSpec = tween(durationMillis = DaySelectionMs),
+        label = "dayText",
+    )
 
     Box(
         modifier = Modifier

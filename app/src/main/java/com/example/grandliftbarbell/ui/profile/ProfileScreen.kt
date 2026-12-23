@@ -11,13 +11,15 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
@@ -30,7 +32,9 @@ import com.example.grandliftbarbell.R
 import com.example.grandliftbarbell.domain.model.UserProfile
 import com.example.grandliftbarbell.domain.model.WeightUnit
 import com.example.grandliftbarbell.ui.common.EmptyState
+import com.example.grandliftbarbell.ui.common.GlCard
 import com.example.grandliftbarbell.ui.common.SectionTitle
+import com.example.grandliftbarbell.ui.common.StatBlock
 import com.example.grandliftbarbell.ui.common.TabHeader
 import com.example.grandliftbarbell.ui.common.WorkoutSummaryCard
 import com.example.grandliftbarbell.ui.common.formatWeight
@@ -39,7 +43,6 @@ import com.example.grandliftbarbell.ui.preview.PreviewData
 import com.example.grandliftbarbell.ui.theme.GrandLiftBarbellTheme
 import com.example.grandliftbarbell.ui.theme.GrandLiftTheme
 import com.example.grandliftbarbell.ui.theme.Spacing
-import com.example.grandliftbarbell.ui.theme.tabular
 
 /**
  * Profil sekmesi: boy/kilo, alt ekranlara girişler (İstatistikler, Takvim, Hareketler, Ayarlar)
@@ -75,31 +78,31 @@ fun ProfileScreen(
     onWorkoutClick: (workoutId: Long) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    LazyColumn(
-        modifier = modifier.fillMaxSize(),
-        contentPadding = PaddingValues(bottom = Spacing.l),
-    ) {
-        item { TabHeader(title = stringResource(R.string.profile_title)) }
+    val listState = rememberLazyListState()
+    val scrolled by remember { derivedStateOf { listState.canScrollBackward } }
 
-        state.profile?.let { profile ->
-            item {
-                BodyStats(
-                    profile = profile,
-                    weightUnit = state.weightUnit,
-                    modifier = Modifier.padding(horizontal = Spacing.screen, vertical = Spacing.s),
-                )
+    Column(modifier = modifier.fillMaxSize()) {
+        TabHeader(title = stringResource(R.string.profile_title), scrolled = scrolled)
+        LazyColumn(
+            state = listState,
+            contentPadding = PaddingValues(bottom = Spacing.l),
+        ) {
+            state.profile?.let { profile ->
+                item {
+                    BodyStats(
+                        profile = profile,
+                        weightUnit = state.weightUnit,
+                        modifier = Modifier.padding(horizontal = Spacing.screen, vertical = Spacing.s),
+                    )
+                }
             }
-        }
 
-        item {
-            Surface(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = Spacing.screen, vertical = Spacing.s),
-                color = MaterialTheme.colorScheme.surfaceContainer,
-                shape = MaterialTheme.shapes.medium,
-            ) {
-                Column {
+            item {
+                GlCard(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = Spacing.screen, vertical = Spacing.s),
+                ) {
                     val rows = listOf(
                         R.string.stats_title to onOpenStats,
                         R.string.calendar_title to onOpenCalendar,
@@ -108,39 +111,47 @@ fun ProfileScreen(
                     )
                     rows.forEachIndexed { index, (title, onClick) ->
                         if (index > 0) {
-                            HorizontalDivider(color = GrandLiftTheme.colors.divider, modifier = Modifier.padding(start = Spacing.l))
+                            HorizontalDivider(
+                                color = GrandLiftTheme.colors.divider,
+                                modifier = Modifier.padding(start = Spacing.l),
+                            )
                         }
                         MenuRow(title = stringResource(title), onClick = onClick)
                     }
                 }
             }
-        }
 
-        if (state.isLoading) return@LazyColumn
+            if (state.isLoading) return@LazyColumn
 
-        item {
-            SectionTitle(
-                text = stringResource(R.string.profile_workouts),
-                modifier = Modifier.padding(start = Spacing.screen, end = Spacing.screen, top = Spacing.l, bottom = Spacing.xs),
-            )
-        }
-
-        if (state.workouts.isEmpty()) {
             item {
-                EmptyState(
-                    title = stringResource(R.string.home_empty_title),
-                    body = stringResource(R.string.home_empty_body),
-                    modifier = Modifier.fillMaxWidth(),
+                SectionTitle(
+                    text = stringResource(R.string.profile_workouts),
+                    modifier = Modifier.padding(
+                        start = Spacing.screen,
+                        end = Spacing.screen,
+                        top = Spacing.l,
+                        bottom = Spacing.xs,
+                    ),
                 )
             }
-        } else {
-            items(state.workouts, key = { it.id }) { workout ->
-                WorkoutSummaryCard(
-                    workout = workout,
-                    weightUnit = state.weightUnit,
-                    onClick = { onWorkoutClick(workout.id) },
-                    modifier = Modifier.padding(horizontal = Spacing.screen, vertical = Spacing.xs + 2.dp),
-                )
+
+            if (state.workouts.isEmpty()) {
+                item {
+                    EmptyState(
+                        title = stringResource(R.string.home_empty_title),
+                        body = stringResource(R.string.home_empty_body),
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
+            } else {
+                items(state.workouts, key = { it.id }) { workout ->
+                    WorkoutSummaryCard(
+                        workout = workout,
+                        weightUnit = state.weightUnit,
+                        onClick = { onWorkoutClick(workout.id) },
+                        modifier = Modifier.padding(horizontal = Spacing.screen, vertical = Spacing.xs + 2.dp),
+                    )
+                }
             }
         }
     }
@@ -168,36 +179,20 @@ private fun MenuRow(title: String, onClick: () -> Unit) {
 
 @Composable
 private fun BodyStats(profile: UserProfile, weightUnit: WeightUnit, modifier: Modifier = Modifier) {
-    Surface(
-        modifier = modifier.fillMaxWidth(),
-        color = MaterialTheme.colorScheme.surfaceContainer,
-        shape = MaterialTheme.shapes.medium,
-    ) {
+    GlCard(modifier = modifier.fillMaxWidth()) {
         Row(
             modifier = Modifier.padding(Spacing.l),
             horizontalArrangement = Arrangement.spacedBy(Spacing.xxl),
         ) {
-            BodyStat(
+            StatBlock(
                 label = stringResource(R.string.profile_height),
                 value = "${profile.heightCm} ${stringResource(R.string.unit_cm)}",
             )
-            BodyStat(
+            StatBlock(
                 label = stringResource(R.string.profile_body_weight),
                 value = "${formatWeight(profile.bodyWeightKg, weightUnit)} ${unitLabel(weightUnit)}",
             )
         }
-    }
-}
-
-@Composable
-private fun BodyStat(label: String, value: String) {
-    Column {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        Text(text = value, style = MaterialTheme.typography.titleMedium.tabular)
     }
 }
 

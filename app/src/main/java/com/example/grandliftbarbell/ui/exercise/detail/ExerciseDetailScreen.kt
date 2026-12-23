@@ -47,6 +47,7 @@ import com.example.grandliftbarbell.data.fake.SampleData
 import com.example.grandliftbarbell.domain.model.Exercise
 import com.example.grandliftbarbell.domain.model.WeightUnit
 import com.example.grandliftbarbell.ui.common.ChoiceChip
+import com.example.grandliftbarbell.ui.common.GlCard
 import com.example.grandliftbarbell.ui.common.GrandLiftTopBar
 import com.example.grandliftbarbell.ui.common.LineChart
 import com.example.grandliftbarbell.ui.common.TopBarIconButton
@@ -207,11 +208,7 @@ private fun ProgressCard(state: ExerciseDetailUiState, onMetricSelect: (Exercise
     var selected by remember(points) { mutableIntStateOf(points.lastIndex) }
     val unit = state.weightUnit
 
-    Surface(
-        color = MaterialTheme.colorScheme.surfaceContainer,
-        shape = MaterialTheme.shapes.medium,
-        modifier = Modifier.fillMaxWidth(),
-    ) {
+    GlCard(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(vertical = Spacing.l)) {
             LazyRow(
                 contentPadding = PaddingValues(horizontal = Spacing.l),
@@ -264,11 +261,7 @@ private fun ProgressCard(state: ExerciseDetailUiState, onMetricSelect: (Exercise
 
 @Composable
 private fun RecordsCard(records: List<PersonalRecord>, exercise: Exercise, unit: WeightUnit) {
-    Surface(
-        color = MaterialTheme.colorScheme.surfaceContainer,
-        shape = MaterialTheme.shapes.medium,
-        modifier = Modifier.fillMaxWidth(),
-    ) {
+    GlCard(modifier = Modifier.fillMaxWidth()) {
         Column {
             records.forEachIndexed { index, record ->
                 Row(
@@ -309,12 +302,7 @@ private fun RecordsCard(records: List<PersonalRecord>, exercise: Exercise, unit:
 
 @Composable
 private fun SessionCard(session: ExerciseSession, exercise: Exercise, unit: WeightUnit, onClick: () -> Unit) {
-    Surface(
-        onClick = onClick,
-        color = MaterialTheme.colorScheme.surfaceContainer,
-        shape = MaterialTheme.shapes.medium,
-        modifier = Modifier.fillMaxWidth(),
-    ) {
+    GlCard(modifier = Modifier.fillMaxWidth(), onClick = onClick) {
         Column(modifier = Modifier.padding(Spacing.l)) {
             Row(verticalAlignment = Alignment.Bottom) {
                 Text(
@@ -366,11 +354,7 @@ private fun About(exercise: Exercise, videoUri: Uri?, onAnalyzeForm: () -> Unit)
                 ExerciseVideoDialog(uri = videoUri, onDismiss = { fullscreen = false })
             }
         } else if (formDemo != null) {
-            Surface(
-                color = MaterialTheme.colorScheme.surfaceContainer,
-                shape = MaterialTheme.shapes.medium,
-                modifier = Modifier.fillMaxWidth(),
-            ) {
+            GlCard(modifier = Modifier.fillMaxWidth()) {
                 ExerciseFormDemo(demo = formDemo, modifier = Modifier.padding(Spacing.m))
             }
         }
@@ -396,11 +380,7 @@ private fun About(exercise: Exercise, videoUri: Uri?, onAnalyzeForm: () -> Unit)
             }
         }
         if (exercise.primaryMuscles.isNotEmpty() || exercise.secondaryMuscles.isNotEmpty()) {
-            Surface(
-                color = MaterialTheme.colorScheme.surfaceContainer,
-                shape = MaterialTheme.shapes.medium,
-                modifier = Modifier.fillMaxWidth(),
-            ) {
+            GlCard(modifier = Modifier.fillMaxWidth()) {
                 MuscleMap(
                     primary = exercise.primaryMuscles,
                     secondary = exercise.secondaryMuscles,
