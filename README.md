@@ -153,8 +153,6 @@ Sadece veri katmanı:
   doğrular.
 - `RoomAppContainerTest` — hesap başına veri izolasyonu ve hesap silmenin adım sırası.
 
-Elle test senaryoları için `TESTING.md`.
-
 ## Proje yapısı
 
 ```
@@ -178,21 +176,9 @@ arayüzün biri gerçek (Room/Firebase), biri bellekte (`data/fake/`) olmak üze
 vardır. ViewModel'ler yalnız arayüzü görür; `GrandLiftApplication` içinde tek satır değiştirerek
 uygulama sahte veriyle koşturulabilir.
 
-## Dokümantasyon
-
-| Dosya | İçerik |
-|---|---|
-| [`PROJECT_SPEC.md`](PROJECT_SPEC.md) | Ürün tanımı, kapsam, özellikler, yol haritası ve numaralı karar tablosu (54 karar, gerekçeleriyle) |
-| [`BACKEND.md`](BACKEND.md) | Veri ve servis katmanı: mimari, Firebase çağrıları, Room şeması, migration, güvenlik ve çevrimdışı davranış |
-| [`TESTING.md`](TESTING.md) | Otomatik testlerin koşturulması + 52 maddelik elle test listesi |
-| [`RAPOR_BRIEF.md`](RAPOR_BRIEF.md) | Projenin rapor için derlenmiş bütün özeti |
-
-Yeni bir özellik geliştirmeden önce `PROJECT_SPEC.md`'ye bakılmalı; kararlar değiştikçe o dosya
-güncellenmeli.
-
 ## Bilinen sınırlar
 
-Bilinçli tercihler ve henüz kapatılmamış boşluklar — ayrıntısı `BACKEND.md` bölüm 8'de:
+Bilinçli tercihler ve henüz kapatılmamış boşluklar:
 
 - **Bulut senkronu yok.** Hesap kimlik doğrular, veri senkronlamaz; cihaz kaybı = veri kaybı
   (Android'in otomatik yedeği dışında). Uygulama içinden dışa/içe aktarma da yok.
